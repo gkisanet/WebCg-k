@@ -1,0 +1,21 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
+const dir=path.dirname(fileURLToPath(import.meta.url));
+const base=JSON.parse(await fs.readFile(path.join(dir,'definition.json'),'utf8'));
+const compressed=await fs.readFile(path.join(dir,'three-engine.gz'));
+const engine=`/*! Three.js 0.180.0 | MIT | see THREE-LICENSE.txt */
+const packed=Uint8Array.from(atob('${compressed.toString('base64')}'),c=>c.charCodeAt(0));
+const source=await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+const engineURL=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
+const THREE=await import(engineURL);URL.revokeObjectURL(engineURL);
+`;
+const js=engine+await fs.readFile(path.join(dir,'surfaces.js'),'utf8')+'\n'+await fs.readFile(path.join(dir,'scene.js'),'utf8');
+if(js.length>500000)throw Error('Document JS limit exceeded');
+const doc={...base,revision:'guryong-fire-overlay-20261106-v2-broadcast',html:await fs.readFile(path.join(dir,'graphic.html'),'utf8'),css:await fs.readFile(path.join(dir,'graphic.css'),'utf8'),js};
+await fs.writeFile(path.join(dir,'document.json'),JSON.stringify(doc,null,2)+'\n');
+await fs.writeFile(path.join(dir,'bundle.js'),js);
+await fs.writeFile(path.join(dir,'build-info.json'),JSON.stringify({threeVersion:'0.180.0',embeddedJSCharacters:js.length,jsSha256:createHash('sha256').update(js).digest('hex'),externalRuntimeRequests:0,source:'bundled Three.js 0.180.0 and procedural surfaces',geography:'illustrative reconstruction, not surveyed GIS'},null,2)+'\n');
+await import('./export.mjs');
+console.log(JSON.stringify({jsCharacters:js.length,steps:doc.steps.length}));

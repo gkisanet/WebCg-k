@@ -1,0 +1,67 @@
+{
+  "id": "webcg-news7-unified-20261115",
+  "exportedAt": "2026-11-15T07:52:57.328Z",
+  "source": "Latest KBS demonstration workspaces and authored HTML documents",
+  "excluded": [
+    "CNN/BBC example workspace, captures and election graphics",
+    "runtime output connections and credentials"
+  ],
+  "examples": [
+    {
+      "id": "starter-nuri-flight",
+      "title": "누리호 · 발사와 비행 과정",
+      "version": "nuri-news-contained-atmosphere-20261109-v6-font-fallback",
+      "source": "examples/broadcast/nuri-flight/document.json",
+      "sha256": "da7cc9f5725d2a106d6c8e7d4fec961f19e3f49e75ff56db49c053e07be82af5",
+      "steps": 11,
+      "publicationRevision": 2
+    },
+    {
+      "id": "starter-guryong-fire",
+      "title": "구룡마을 화재 · 스튜디오 3D",
+      "version": "guryong-fire-overlay-20261106-v2-broadcast",
+      "source": "examples/broadcast/guryong-fire/document.json",
+      "sha256": "0669b933d462dca75ee8b17360337726b72859a16440d698cdbbcdf148c1e037",
+      "steps": 1,
+      "publicationRevision": 1
+    },
+    {
+      "id": "starter-cheongju-flood",
+      "title": "청주 폭우 · 침수 과정",
+      "version": "cheongju-flood-20170716-v2-broadcast",
+      "source": "examples/broadcast/cheongju-flood/document.json",
+      "sha256": "1fa9818a00e356e07f907b0ea59b1fc6da905246741eeae4c04c569b64243ae4",
+      "steps": 5,
+      "publicationRevision": 1
+    }
+  ],
+  "counts": {
+    "workspaces": 2,
+    "memberships": 4,
+    "programs": 4,
+    "assets": 111,
+    "catalog_resources": 24,
+    "drafts": 25,
+    "graphic_resource_metadata": 10,
+    "publications": 43,
+    "publication_assets": 304,
+    "html_catalog_publications": 9,
+    "program_designs": 2,
+    "program_design_releases": 7,
+    "cuesheets": 7,
+    "cuesheet_item_identities": 72,
+    "cuesheet_items": 70,
+    "cuesheet_workflows": 11,
+    "image_asset_metadata": 27,
+    "graphic_origins": 13,
+    "resource_provenance": 76,
+    "resource_lifecycle": 12
+  },
+  "assetFiles": 87,
+  "accounts": [
+    "cj-designer@example.test",
+    "reporter@example.test",
+    "seoul-designer@example.test"
+  ],
+  "fontsPerWorkspace": 42
+}

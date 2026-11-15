@@ -1,0 +1,206 @@
+.gi-tools {
+  margin-top: 6px;
+}
+.gi-applied {
+  width: 5px;
+  height: 5px;
+  background: var(--primary);
+  border-radius: 50%;
+}
+.gi-dialog[data-slot="dialog-content"] {
+  width: min(1000px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow: hidden;
+}
+.gi-dialog [data-slot="dialog-header"] {
+  flex-shrink: 0;
+  padding-right: 24px;
+  text-align: left;
+}
+.gi-dialog [data-slot="dialog-footer"] {
+  flex-shrink: 0;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  flex-direction: row;
+  justify-content: flex-end;
+}
+.gi-dialog-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 250px;
+  gap: 20px;
+  overflow-y: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+.gi-main-preview {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.gi-crop-viewport {
+  width: 100%;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: var(--muted);
+  border-radius: 6px;
+  min-height: 120px;
+}
+.gi-crop-stage {
+  position: relative;
+  width: min(100%, calc(min(43vh, 440px) * var(--image-ratio)));
+}
+.gi-crop-stage > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  pointer-events: none;
+}
+.gi-crop-mask {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.gi-crop-mask > div {
+  position: absolute;
+  box-shadow: 0 0 0 9999px #0009;
+}
+.gi-crop-move {
+  position: absolute;
+  border: 1px solid #fff;
+  outline: 1px solid #222;
+  cursor: move;
+  touch-action: none;
+}
+.gi-crop-thirds {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.gi-crop-thirds::before {
+  content: "";
+  position: absolute;
+  inset: 0 33.333%;
+  border-inline: 1px solid #ffffff80;
+}
+.gi-crop-thirds::after {
+  content: "";
+  position: absolute;
+  inset: 33.333% 0;
+  border-block: 1px solid #ffffff80;
+}
+.gi-crop-handle {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #fff;
+  background: var(--primary);
+  outline: 1px solid #222;
+  transform: translate(-50%, -50%);
+  touch-action: none;
+}
+.gi-crop-nw,
+.gi-crop-se {
+  cursor: nwse-resize;
+}
+.gi-crop-ne,
+.gi-crop-sw {
+  cursor: nesw-resize;
+}
+.gi-crop-move:focus-visible,
+.gi-crop-handle:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+.gi-stage-help {
+  font-size: calc(11px * var(--ui-font-scale));
+  color: var(--muted-foreground);
+}
+.gi-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.gi-controls > * {
+  flex-shrink: 0;
+}
+.gi-color-control {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.gi-color-control input[type="range"] {
+  width: 100%;
+  accent-color: var(--primary);
+}
+.gi-color-preview {
+  width: 100%;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: var(--muted);
+  border-radius: 6px;
+}
+.gi-color-preview > svg {
+  max-height: 46vh;
+  width: 100%;
+}
+.gi-result {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: calc(11px * var(--ui-font-scale));
+  color: var(--muted-foreground);
+}
+.gi-result > svg {
+  height: 130px;
+  max-width: 100%;
+  background:
+    repeating-conic-gradient(#eee 0% 25%, #fff 0% 50%) 0 0 / 12px 12px;
+}
+.gi-image-status {
+  grid-column: 1 / -1;
+  padding: 40px 12px;
+}
+.gi-dialog input[type="number"] {
+  appearance: textfield;
+}
+.gi-dialog input[type="number"]::-webkit-inner-spin-button,
+.gi-dialog input[type="number"]::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+@media (max-width: 680px) {
+  .gi-dialog[data-slot="dialog-content"] {
+    padding: 16px;
+  }
+  .gi-dialog-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .gi-crop-stage {
+    width: min(100%, calc(26vh * var(--image-ratio)));
+  }
+  .gi-color-preview > svg {
+    max-height: 26vh;
+  }
+  .gi-result > svg {
+    height: 100px;
+  }
+}
+@media (pointer: coarse) {
+  .gi-crop-handle {
+    width: 28px;
+    height: 28px;
+  }
+}

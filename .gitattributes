@@ -1,0 +1,12 @@
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+*.woff2 binary
+*.png binary
+*.webp binary
+# Preserve third-party notice bytes, including upstream line endings/spaces.
+*-LICENSE.txt -text -whitespace
+*.LICENSE -text -whitespace
+
+# Content-addressed starter assets must retain exact bytes.
+infra/start-seed/assets/* -text -diff

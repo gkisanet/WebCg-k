@@ -1,0 +1,341 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>뉴스7 로고 · 130×136 영역 맞춤</title><style>html{width:130px;height:136px} /* Manual adaptation of kbs_news7_1C_fix3_center_true3D.svg.
+   Original geometry, 750px perspective, 19 depth slices and 5s animations retained. */
+@font-face { font-family: 'News7 Reference'; font-style: normal; font-weight: 700;
+  font-display: block; src: url(data:font/woff2;base64,d09GMgABAAAAAAMMAA0AAAAABaQAAAK6AAFPGgAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbgRocKgZgAFQKgjiCHAE2AiQDGAsOAAQgBYI4ByAbkwQAHoVxm9Pp5Bb7QnEe20LwwOdl7ycZdJrSKYWlpgviSvIEXWmK2q38vGgCESYgEV2hs0/cjKNlWZ1Pw4AT2Qs3YOfZ1pCjaPzWpf/8/MAP9GCvOocrgcusloXh4uFLEIAKAEgIJHQIBGAiQBypoKiiAevBPUaasUYB+GdUBvUZbsYIjqNgYYnry0mAEYkYCpCmiIICjf9/rgEglpEhK0+55erYQUJAV432QNHvlE6iA12cchus0EykG05KC2OM8nt5sED8qfzXWM9aNM276p89DKvEOyAAlCzdVkCjAhIgA45kBOBIIQeoGJFQ0BSqUq+5iHy236kOta/dBIToiVUwohEs8ZR9kYAnVDXSdoId1pLN5NcXqONNenWC1ThLg9Xvx6b5Dx8y9VFj46NHTO28F68eN1lZyXLBkydimhVNr+RpnXc+ajWmyU9srDre9MaGTVtv/ljb3fzD3H39j9vUH5TgC0vVpRHothqDZyy1XhpGyu0+o9uQ8oFhyeWxRZPqB7hM87ka4fbOWbPO/x6we680aPF9eWmAfuDyoROrRkVm1yYVja2d7LMqcF730OkLL/8cvGr1xyGzLorJGpJua4lN/hfVdsMX9+Z/U9eP/lbi9nZrkF3+SdWu18kgABCAqHY/OGKldzebjK9G2QjAyyFdF+ufOawNrftsTiIwIAEgwLD6nz2MoNH2GfHNZ4ywVDyFcpjxsxPPM1G2/9AIQE8kAYBAwpse6A0AwEAbGaFYABkAIQiRQUgY6U3IJBg8VPYROtytvb6eAMfJ12mocYYboJ/+RtJsQxMnRpx4mnIDDKYpmego5gsiDTSAWZU+xhghmaZOH30BGL5k1ksfmjydBuut940VJV6MVOnyNWhUL11NnjUyt+ithwivvEhYTecyRxigk1k7x1NBzdBGJENc/8OcBAAA) format('woff2'); }
+:host { display: block; width: 100%; height: 100%; background: transparent; }
+body { width: 100%; height: 100%; margin: 0; background: transparent; overflow: hidden; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+        .export-stage {
+          width: 240px;
+          height: 248px;
+          perspective: 750px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: transparent;
+          overflow: visible;
+        }
+        .logo-box {
+          width: 130px;
+          height: 136px;
+          transform-style: preserve-3d;
+          position: relative;
+          transform: scale(1.48);
+        }
+        .bg-frame {
+          position: absolute;
+          inset: 0;
+          width: 130px;
+          height: 136px;
+          border-radius: 4px;
+          overflow: hidden;
+          background: linear-gradient(135deg, #4B9BCE 0%, #1d498f 52%, #132D68 100%);
+          box-shadow:
+            inset 0 0 0 0.8px rgba(255, 255, 255, 0.22),
+            inset 0 0 14px rgba(190, 230, 255, 0.16);
+        }
+        .bg-dissolve-svg {
+          position: absolute;
+          inset: 0;
+          width: 130px;
+          height: 136px;
+          filter: blur(1px);
+          transform: scale(1.06);
+        }
+        .glass-sheen {
+          position: absolute;
+          inset: -45%;
+          background: linear-gradient(
+            115deg,
+            transparent 38%,
+            rgba(255, 255, 255, 0.06) 45%,
+            rgba(200, 240, 255, 0.30) 50%,
+            rgba(255, 255, 255, 0.06) 55%,
+            transparent 62%
+          );
+          transform: translateX(-100%);
+          animation: sheen-pass 5.00s ease-in-out infinite;
+          pointer-events: none;
+        }
+        @keyframes sheen-pass {
+          0%, 36% { transform: translateX(-95%); }
+          72%, 100% { transform: translateX(95%); }
+        }
+        .seven-3d-group {
+          position: absolute;
+          inset: 0;
+          transform-style: preserve-3d;
+          transform-origin: 65px 64px;
+          animation: base-v1-spin 5.00s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        }
+        .seven-slice {
+          position: absolute;
+          inset: 0;
+          width: 130px;
+          height: 136px;
+          overflow: visible;
+          pointer-events: none;
+        }
+        .seven-front {
+          filter:
+            drop-shadow(0 0 0.90px rgba(255, 255, 255, 0.85))
+            drop-shadow(0 0 2.40px rgba(135, 215, 255, 0.45));
+        }
+        .rim-outline {
+          fill: none;
+          stroke: #ffffff;
+          stroke-width: 0.63px;
+          stroke-linejoin: round;
+          stroke-linecap: round;
+          opacity: 0.33;
+          filter: drop-shadow(0 0 1.20px #7ee8fa);
+        }
+        .rim-sweep {
+          fill: none;
+          stroke: #ffffff;
+          stroke-width: 0.90px;
+          stroke-dasharray: 45 260;
+          stroke-linecap: round;
+          filter: drop-shadow(0 0 1.80px #a8f0ff);
+          animation: rim-light-flow 5.00s ease-in-out infinite;
+        }
+        @keyframes base-v1-spin {
+          0% { transform: translateZ(14px) rotateY(0deg) scale(1); }
+          42% { transform: translateZ(24px) rotateY(720deg) scale(1.05); }
+          56%, 100% { transform: translateZ(14px) rotateY(720deg) scale(1); }
+        }
+        @keyframes rim-light-flow {
+          0%, 35% { stroke-dashoffset: 305; opacity: 0; }
+          45% { opacity: 0.57; }
+          85%, 100% { stroke-dashoffset: 0; opacity: 0; }
+        }
+        .news-layer {
+          position: absolute;
+          inset: 0;
+          width: 130px;
+          height: 136px;
+          transform: translateZ(15px) translateX(4.5px);
+          shape-rendering: geometricPrecision;
+          text-rendering: geometricPrecision;
+          pointer-events: none;
+        }
+        .news-group {
+          transform-origin: 54px 125px;
+          transform: scale(1.2);
+        }
+        .news-group.center-origin {
+          transform-origin: 65px 125px;
+        }
+.news7-frame { width: 100%; height: 100%; position: relative; background: transparent;
+  --news7-scale: 0.6756756756756757; --news7-left: -16.08108108108108px; --news7-top: -15.783783783783775px; }
+.news7-coordinate-space { position: absolute; left: var(--news7-left); top: var(--news7-top); width: 240px; height: 248px;
+  transform-origin: 0 0; transform: scale(var(--news7-scale)); }
+.news-layer text { font-family: 'News7 Reference', sans-serif; }
+</style></head><body><div class="news7-frame" role="img" aria-label="KBS NEWS 7 3D 로고"><div class="news7-coordinate-space">
+<div class="export-stage">
+          <div class="logo-box">
+            <div class="bg-frame">
+              <svg class="bg-dissolve-svg" viewBox="0 0 130 136" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="polyGrad1-2" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#69B3E7" stop-opacity="0.95" />
+                    <stop offset="65%" stop-color="#4E91C1" stop-opacity="0.65" />
+                    <stop offset="100%" stop-color="#2B76B2" stop-opacity="0.0" />
+                  </linearGradient>
+                  <linearGradient id="polyGrad2-2" x1="0" y1="0.2" x2="1" y2="0.8">
+                    <stop offset="0%" stop-color="#3888C7" stop-opacity="0.9" />
+                    <stop offset="60%" stop-color="#2B76B2" stop-opacity="0.55" />
+                    <stop offset="100%" stop-color="#132D68" stop-opacity="0.0" />
+                  </linearGradient>
+                  <linearGradient id="polyGrad3-2" x1="1" y1="0.2" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#0F3570" stop-opacity="0.95" />
+                    <stop offset="65%" stop-color="#164D8D" stop-opacity="0.6" />
+                    <stop offset="100%" stop-color="#2B76B2" stop-opacity="0.0" />
+                  </linearGradient>
+                  <radialGradient id="polyGrad4-2" cx="0.2" cy="0.15" r="0.75">
+                    <stop offset="0%" stop-color="#9AD0F5" stop-opacity="0.9" />
+                    <stop offset="60%" stop-color="#72ACD2" stop-opacity="0.45" />
+                    <stop offset="100%" stop-color="#4E91C1" stop-opacity="0.0" />
+                  </radialGradient>
+                </defs>
+                <path d="M0 0H130L65 52Z" fill="url(#polyGrad1-2)" />
+                <path d="M0 10L102 78L0 120Z" fill="url(#polyGrad2-2)" />
+                <path d="M130 14V136L46 80Z" fill="url(#polyGrad3-2)" />
+                <path d="M0 0L72 50L0 42Z" fill="url(#polyGrad4-2)" />
+              </svg>
+              <div class="glass-sheen"></div>
+            </div>
+            <div class="seven-3d-group">
+              
+          <svg class="seven-slice "
+               style="transform: translateZ(-9.45px)"
+               viewBox="0 0 130 136" xmlns="http://www.w3.org/2000/svg">
+            <path d="M33 16H100V39L59 113H32L77 34H33Z" fill="#1B4F8C" />
+            <path d="M34 113L78 34H96L56 113Z" fill="#2B76B2" />
+            
+          </svg>
+        
+          <svg class="seven-slice "
+               style="transform: translateZ(-8.40px)"
+               viewBox="0 0 130 136" xmlns="http://www.w3.org/2000/svg">
+            <path d="M33 16H100V39L59 113H32L77 34H33Z" fill="#1B4F8C" />
+            <path d="M34 113L78 34H96L56 113Z" fill="#2B76B2" />
+            
+          </svg>
+        
+          <svg class="seven-slice "
+               style="transform: translateZ(-7.35px)"
+               viewBox="0 0 130 136" xmlns="http://www.w3.org/2000/svg">
+            <path d="M33 16H100V39L59 113H32L77 34H33Z" fill="#1B4F8C" />
+            <path d="M34 113L78 34H96L56 113Z" fill="#2B76B2" />
+            
+          </svg>
+        
+          <svg class="seven-slice "
+               style="transform: translateZ(-6.30px)"
+               viewBox="0 0 130 136" xmlns="http://www.w3.org/2000/svg">
+            <path d="M33 16H100V39L59 113H32L77 34H33Z" fill="#1B4F8C" />
+            <path d="M34 113L78 34H96L56 113Z" fill="#2B76B2" />
+            
+          </svg>
+        
+          <svg class="seven-slice "
+               style="transform: translateZ(-5.25px)"
+               viewBox="0 0 130 136" xmlns="http://www.w3.org/2000/svg">
+            <path d="M33 16H100V39L59 113H32L77 34H33Z" fill="#1B4F8C" />
+            <path d="M34 113L78 34H96L56 113Z" fill="#2B76B2" />
+            
+          </svg>
+        
+          <svg class="seven-slice "
+               style="transform: translateZ(-4.20px)"
+               viewBox="0 0 130 136" xmlns="http://www.w3.org/2000/svg">
+            <path d="M33 16H100V39L59 113H32L77 34H33Z" fill="#1B4F8C" />
+            <path d="M34 113L78 34H96L56 113Z" fill="#2B76B2" />
+            
+          </svg>
+        
+          <svg class="seven-slice "
+               style="transform: translateZ(-3.15px)"
+               viewBox="0 0 130 136" xmlns="http://www.w3.org/2000/svg">
+            <path d="M33 16H100V39L59 113H32L77 34H33Z" fill="#1B4F8C" />
+            <path d="M34 113L78 34H96L56 113Z" fill="#2B76B2" />
+            
+          </svg>
+        
+          <svg class="seven-slice "
+               style="transform: translateZ(-2.10px)"
+               viewBox="0 0 130 136" xmlns="http://www.w3.org/2000/svg">
+            <path d="M33 16H100V39L59 113H32L77 34H33Z" fill="#1B4F8C" />
+            <path d="M34 113L78 34H96L56 113Z" fill="#2B76B2" />
+            
+          </svg>
+        
+          <svg class="seven-slice "
+               style="transform: translateZ(-1.05px)"
+               viewBox="0 0 130 136" xmlns="http://www.w3.org/2000/svg">
+            <path d="M33 16H100V39L59 113H32L77 34H33Z" fill="#1B4F8C" />
+            <path d="M34 113L78 34H96L56 113Z" fill="#2B76B2" />
+            
+          </svg>
+        
+          <svg class="seven-slice "
+               style="transform: translateZ(0.00px)"
+               viewBox="0 0 130 136" xmlns="http://www.w3.org/2000/svg">
+            <path d="M33 16H100V39L59 113H32L77 34H33Z" fill="#1B4F8C" />
+            <path d="M34 113L78 34H96L56 113Z" fill="#2B76B2" />
+            
+          </svg>
+        
+          <svg class="seven-slice "
+               style="transform: translateZ(1.05px)"
+               viewBox="0 0 130 136" xmlns="http://www.w3.org/2000/svg">
+            <path d="M33 16H100V39L59 113H32L77 34H33Z" fill="#6EA6CE" />
+            <path d="M34 113L78 34H96L56 113Z" fill="#2B76B2" />
+            
+          </svg>
+        
+          <svg class="seven-slice "
+               style="transform: translateZ(2.10px)"
+               viewBox="0 0 130 136" xmlns="http://www.w3.org/2000/svg">
+            <path d="M33 16H100V39L59 113H32L77 34H33Z" fill="#6EA6CE" />
+            <path d="M34 113L78 34H96L56 113Z" fill="#2B76B2" />
+            
+          </svg>
+        
+          <svg class="seven-slice "
+               style="transform: translateZ(3.15px)"
+               viewBox="0 0 130 136" xmlns="http://www.w3.org/2000/svg">
+            <path d="M33 16H100V39L59 113H32L77 34H33Z" fill="#6EA6CE" />
+            <path d="M34 113L78 34H96L56 113Z" fill="#2B76B2" />
+            
+          </svg>
+        
+          <svg class="seven-slice "
+               style="transform: translateZ(4.20px)"
+               viewBox="0 0 130 136" xmlns="http://www.w3.org/2000/svg">
+            <path d="M33 16H100V39L59 113H32L77 34H33Z" fill="#6EA6CE" />
+            <path d="M34 113L78 34H96L56 113Z" fill="#2B76B2" />
+            
+          </svg>
+        
+          <svg class="seven-slice "
+               style="transform: translateZ(5.25px)"
+               viewBox="0 0 130 136" xmlns="http://www.w3.org/2000/svg">
+            <path d="M33 16H100V39L59 113H32L77 34H33Z" fill="#6EA6CE" />
+            <path d="M34 113L78 34H96L56 113Z" fill="#2B76B2" />
+            
+          </svg>
+        
+          <svg class="seven-slice "
+               style="transform: translateZ(6.30px)"
+               viewBox="0 0 130 136" xmlns="http://www.w3.org/2000/svg">
+            <path d="M33 16H100V39L59 113H32L77 34H33Z" fill="#6EA6CE" />
+            <path d="M34 113L78 34H96L56 113Z" fill="#2B76B2" />
+            
+          </svg>
+        
+          <svg class="seven-slice "
+               style="transform: translateZ(7.35px)"
+               viewBox="0 0 130 136" xmlns="http://www.w3.org/2000/svg">
+            <path d="M33 16H100V39L59 113H32L77 34H33Z" fill="#6EA6CE" />
+            <path d="M34 113L78 34H96L56 113Z" fill="#2B76B2" />
+            
+          </svg>
+        
+          <svg class="seven-slice "
+               style="transform: translateZ(8.40px)"
+               viewBox="0 0 130 136" xmlns="http://www.w3.org/2000/svg">
+            <path d="M33 16H100V39L59 113H32L77 34H33Z" fill="#6EA6CE" />
+            <path d="M34 113L78 34H96L56 113Z" fill="#2B76B2" />
+            
+          </svg>
+        
+          <svg class="seven-slice seven-front"
+               style="transform: translateZ(9.45px)"
+               viewBox="0 0 130 136" xmlns="http://www.w3.org/2000/svg">
+            <path d="M33 16H100V39L59 113H32L77 34H33Z" fill="#F5F7FC" />
+            <path d="M34 113L78 34H96L56 113Z" fill="#DBEAF8" />
+            
+              <path class="rim-outline" d="M33 16H100V39L59 113H32L77 34H33Z" />
+              <path class="rim-sweep" d="M33 16H100V39L59 113H32L77 34H33Z" />
+            
+          </svg>
+        
+            </div>
+            <svg class="news-layer" viewBox="0 0 130 136" xmlns="http://www.w3.org/2000/svg">
+              
+            <g class="news-group center-origin">
+              <text x="65" y="129.2"
+                    text-anchor="middle"
+                    fill="#E8F3FF"
+                    font-family="'Montserrat', 'Pretendard', 'Segoe UI', sans-serif"
+                    font-size="10"
+                    font-weight="700"
+                    letter-spacing="8.00">NEWS</text>
+            </g>
+          
+            </svg>
+          </div>
+        </div>
+</div></div></body></html>

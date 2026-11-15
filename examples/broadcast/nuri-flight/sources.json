@@ -1,0 +1,109 @@
+{
+  "title": "누리호 뉴스 설명 그래픽 · 자료와 표현 범위",
+  "reviewedAt": "2026-11-06",
+  "missionBasis": "2023년 누리호 3차 발사 공개 계획",
+  "sources": [
+    {
+      "id": "flight-plan",
+      "publisher": "과학기술정보통신부 / 대한민국 정책브리핑",
+      "title": "우리 땅에서 우주로! 누리호의 여정은?",
+      "url": "https://www.korea.kr/multi/visualNewsView.do?newsId=148915587",
+      "use": "3차 발사 계획의 단계 순서·기준 시각·고도·탑재 구성",
+      "milestones": [
+        {
+          "event": "이륙",
+          "seconds": 0,
+          "altitudeKm": 0
+        },
+        {
+          "event": "1단 분리",
+          "seconds": 125,
+          "altitudeKm": 64.5
+        },
+        {
+          "event": "페어링 분리",
+          "seconds": 234,
+          "altitudeKm": 204
+        },
+        {
+          "event": "2단 분리",
+          "seconds": 272,
+          "altitudeKm": 258
+        },
+        {
+          "event": "주탑재위성 분리",
+          "seconds": 783,
+          "altitudeKm": 550
+        },
+        {
+          "event": "큐브위성 분리",
+          "secondsRange": [
+            803,
+            923
+          ],
+          "altitudeKm": 550
+        }
+      ]
+    },
+    {
+      "id": "target-speed",
+      "publisher": "대한민국 정책브리핑",
+      "title": "누리호 3차 발사, 높은 정밀도 성공 완수",
+      "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148915739",
+      "use": "목표 고도 550km·목표 투입 속도 7.58km/s; 연속 속도 자료가 아님",
+      "targetVelocityKmS": 7.58
+    },
+    {
+      "id": "flight-analysis",
+      "publisher": "한국항공우주연구원 / 과학기술정보통신부",
+      "title": "누리호 3차 발사 비행정보 분석 결과",
+      "url": "https://www.kari.re.kr/kor/article/ATCL87374b48c/17948",
+      "date": "2023-06-23",
+      "use": "발사체 임무 정상 수행과 도요샛 3호 사출관 문 미개방에 따른 미사출을 구별. 정확한 기계적 원인은 단정하지 않음"
+    },
+    {
+      "id": "vehicle",
+      "publisher": "한국항공우주연구원",
+      "title": "한국형발사체 누리호",
+      "url": "https://www.kari.re.kr/kor/contents/51",
+      "use": "3단 구성과 기체 외형의 참고. 절차적 모델은 정밀 CAD가 아님"
+    },
+    {
+      "id": "broadcast-reference",
+      "publisher": "SpaceX",
+      "title": "Launch mission timelines",
+      "url": "https://www.spacex.com/launches/sl-10-38",
+      "use": "카운트다운·비행 이벤트·상태의 결합을 참고. 누리호 사실은 별도 공식 자료 사용; 방송 영상 전체의 모션 분석·외부 로고·영상 복제 없음"
+    },
+    {
+      "id": "earth-texture",
+      "publisher": "NASA/Goddard Space Flight Center Scientific Visualization Studio",
+      "title": "Blue Marble - A Seamless Image Mosaic of the Earth",
+      "url": "https://svs.gsfc.nasa.gov/2915",
+      "assetUrl": "https://svs.gsfc.nasa.gov/vis/a000000/a002900/a002915/bluemarble-1024.png",
+      "credit": "NASA/Goddard Space Flight Center Scientific Visualization Studio; Reto Stockli (NASA/GSFC), NASA Earth Observatory",
+      "use": "지구 표면 텍스처. 원본 PNG 보존, 동일 해상도 JPEG 변환 후 HTML에 내장",
+      "guidelines": "https://www.nasa.gov/nasa-brand-center/images-and-media/"
+    }
+  ],
+  "reconstruction": {
+    "purpose": "뉴스 시청자의 비행 과정 이해를 돕는 방송 그래픽",
+    "liveTelemetry": false,
+    "altitude": "단계 기준값 또는 목표값만 표시; 실시간 관측 고도가 아님",
+    "velocity": "7.58km/s는 목표 투입 속도. 다른 구간은 추진 상태로 표시",
+    "time": "공개 기준점 사이의 재구성 시간. 3단 종료의 정확한 시각은 표시하지 않음",
+    "geometry": "기체·발사대·구름은 절차적 3D, 지구는 NASA Blue Marble 표면 지도. 카메라·거리·크기·배치 비례를 축약",
+    "satellites": "주탑재 1기와 큐브 7기를 도식화. 큐브 위치·모양·화면 순서는 실제 탑재 위치나 사출 순서의 재현이 아님. 화면의 세 번째 큐브를 도요샛 3호 사례 표식으로 사용",
+    "presets": {
+      "nominal": "공개 계획에 따른 정상 과정 설명. 실제 3차 발사에서 위성 8기가 모두 분리됐다는 주장이 아님",
+      "historical": "공개 분석에서 확인된 도요샛 3호 미사출 결과를 반영. 부품 동작과 위성 배열은 설명용",
+      "engine": "가상 추진 이상 상황. 실제 3차 발사의 사고 또는 물리적 궤적 예측이 아님"
+    },
+    "manualConditions": "운영자가 선택한 이상 상황은 가상 상황으로 표시. 확인 대기와 실패를 구별하며 실제 비행의 원인·경로를 추정하지 않음",
+    "contact": "위성 사출에서 교신 성공을 자동 추론하지 않음",
+    "camera": "발사대 발밑의 작은 지면에서 이륙을 확립한 뒤 가속 상승을 추적. 구름은 왼쪽25% 안에서 경계 전에 페이드하고, 초기에는 월드 고정 층을 카메라가 통과한다. 상승 후반에는 추가 하강 이동으로 구름을 화면 아래로 빠르게 퇴장시킨다. 화면 밖 전환 뒤 하단 동체는 수평. 구름 이동·압축 시간·거리·자세는 설명용 연출이며 실측 궤적이 아님",
+    "detachedParts": "분리 부품의 축소·후퇴·약3.5초 내 제거는 다음 단계 가독성을 위한 편집 연출. 실제 분리체 궤적·시간·크기 비율이 아님",
+    "effects": "전경 제한 부피 구름과 원경 임포스터, 점화 후 유한 수명의 증기, 4개 엔진 코어·흐름 난류·지면 빛·투영 그림자. 정밀 기상·유체 시뮬레이션은 아님"
+  },
+  "graphicsReference": "graphics-reference.json"
+}

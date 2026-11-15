@@ -1,0 +1,23 @@
+.home-pgm-dialog {
+  max-width: min(1080px, calc(100vw - 32px));
+  width: min(1080px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+}
+.broadcast-card .playout-monitor-viewport,
+.program-playout-card .playout-monitor-viewport,
+.home-pgm-dialog .playout-monitor-viewport {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  flex: none;
+}
+.broadcast-card .monitor-status {
+  pointer-events: none;
+}
+.broadcast-card .monitor-status button {
+  pointer-events: auto;
+  color: var(--primary-foreground);
+}
+.broadcast-card .playout-monitor-message {
+  font-size: 0.8rem;
+}

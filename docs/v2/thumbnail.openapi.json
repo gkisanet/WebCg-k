@@ -1,0 +1,829 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "WebCG pinned publication thumbnail API",
+    "version": "2.0.0",
+    "description": "Three metadata/PNG/WebM operations. See thumbnail-api.md."
+  },
+  "servers": [
+    {
+      "url": "/api/v2"
+    }
+  ],
+  "paths": {
+    "/workspaces/{workspaceId}/thumbnails/{kind}/{id}/revisions/{revision}": {
+      "get": {
+        "operationId": "getPublicationThumbnail",
+        "summary": "Generate or read a pinned publication thumbnail",
+        "description": "Synchronous GET may capture and cache derived media. Retry metadata after unavailable/busy; no authoring write or operation receipt is created. No pending/202 status. Keep the exact kind, ID, revision and requested dimensions.",
+        "security": [
+          {
+            "UserBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "native",
+                "html"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "revision",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "width",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 384,
+              "type": "integer",
+              "minimum": 64,
+              "maximum": 512
+            }
+          },
+          {
+            "name": "height",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 216,
+              "type": "integer",
+              "minimum": 64,
+              "maximum": 512
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Verified metadata or full derived media buffer; no authoring/publication/output mutation.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "private, no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              },
+              "Cross-Origin-Resource-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "same-origin"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Thumbnail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed kind, revision, dimensions, key or extra query parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid bearer token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current read/asset authority denied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Missing publication/dependency, absent media, missing/corrupt cache or mismatched key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "thumbnail_changed: source identity changed while preparing/capturing; fetch metadata again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 2 MiB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported content type.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid default materialization or asset URL/dependency budget.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Capture unavailable/busy, invalid derived result or stored/response integrity failure; retry metadata with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-body-limit-bytes": 2097152,
+        "x-authority": "Current draft.read and asset.use; publication and every dependency are checked before and after cache/capture access. Cache keys are not access credentials.",
+        "x-recovery": "Synchronous GET may capture and cache derived media. Retry metadata after unavailable/busy; no authoring write or operation receipt is created. No pending/202 status. Keep the exact kind, ID, revision and requested dimensions."
+      }
+    },
+    "/workspaces/{workspaceId}/thumbnails/{kind}/{id}/revisions/{revision}/poster": {
+      "get": {
+        "operationId": "getThumbnailPoster",
+        "summary": "Read verified PNG thumbnail bytes",
+        "description": "Use the metadata key and the same width/height. No capture is started. On 404 (missing/invalid cache or stale key), fetch metadata again; do not substitute another revision.",
+        "security": [
+          {
+            "UserBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "native",
+                "html"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "revision",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "width",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 384,
+              "type": "integer",
+              "minimum": 64,
+              "maximum": 512
+            }
+          },
+          {
+            "name": "height",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 216,
+              "type": "integer",
+              "minimum": 64,
+              "maximum": 512
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Verified metadata or full derived media buffer; no authoring/publication/output mutation.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "private, no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              },
+              "Cross-Origin-Resource-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "same-origin"
+                }
+              },
+              "Content-Length": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 8388608
+                }
+              }
+            },
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed kind, revision, dimensions, key or extra query parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid bearer token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current read/asset authority denied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Missing publication/dependency, absent media, missing/corrupt cache or mismatched key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "thumbnail_changed: source identity changed while preparing/capturing; fetch metadata again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 2 MiB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported content type.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid default materialization or asset URL/dependency budget.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Capture unavailable/busy, invalid derived result or stored/response integrity failure; retry metadata with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-body-limit-bytes": 2097152,
+        "x-authority": "Current draft.read and asset.use; publication and every dependency are checked before and after cache/capture access. Cache keys are not access credentials.",
+        "x-recovery": "Use the metadata key and the same width/height. No capture is started. On 404 (missing/invalid cache or stale key), fetch metadata again; do not substitute another revision.",
+        "x-max-response-bytes": 8388608
+      }
+    },
+    "/workspaces/{workspaceId}/thumbnails/{kind}/{id}/revisions/{revision}/motion": {
+      "get": {
+        "operationId": "getThumbnailMotion",
+        "summary": "Read verified WebM thumbnail bytes",
+        "description": "Only request when metadata.motion is non-null. Use the same key and dimensions. Static captures or evicted cache return 404. Re-fetch metadata before retrying missing media.",
+        "security": [
+          {
+            "UserBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "native",
+                "html"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "revision",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "width",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 384,
+              "type": "integer",
+              "minimum": 64,
+              "maximum": 512
+            }
+          },
+          {
+            "name": "height",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 216,
+              "type": "integer",
+              "minimum": 64,
+              "maximum": 512
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Verified metadata or full derived media buffer; no authoring/publication/output mutation.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "private, no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              },
+              "Cross-Origin-Resource-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "same-origin"
+                }
+              },
+              "Content-Length": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 8388608
+                }
+              }
+            },
+            "content": {
+              "video/webm": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed kind, revision, dimensions, key or extra query parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid bearer token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current read/asset authority denied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Missing publication/dependency, absent media, missing/corrupt cache or mismatched key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "thumbnail_changed: source identity changed while preparing/capturing; fetch metadata again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 2 MiB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported content type.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid default materialization or asset URL/dependency budget.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Capture unavailable/busy, invalid derived result or stored/response integrity failure; retry metadata with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-body-limit-bytes": 2097152,
+        "x-authority": "Current draft.read and asset.use; publication and every dependency are checked before and after cache/capture access. Cache keys are not access credentials.",
+        "x-recovery": "Only request when metadata.motion is non-null. Use the same key and dimensions. Static captures or evicted cache return 404. Re-fetch metadata before retrying missing media.",
+        "x-max-response-bytes": 8388608
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "UserBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "ApiError": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "currentRevision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      "Thumbnail": {
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "type": "number",
+            "const": 1
+          },
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "native",
+              "html"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "revision": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "key": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "method": {
+            "type": "string",
+            "const": "chromium-png-webm-v1"
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 64,
+            "maximum": 512
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 64,
+            "maximum": 512
+          },
+          "durationMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3000
+          },
+          "poster": {
+            "type": "object",
+            "properties": {
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "byteLength": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 8388608
+              },
+              "mimeType": {
+                "type": "string",
+                "const": "image/png"
+              }
+            },
+            "required": [
+              "sha256",
+              "byteLength",
+              "mimeType"
+            ],
+            "additionalProperties": false
+          },
+          "motion": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "byteLength": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 8388608
+                  },
+                  "mimeType": {
+                    "type": "string",
+                    "const": "video/webm"
+                  }
+                },
+                "required": [
+                  "sha256",
+                  "byteLength",
+                  "mimeType"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "workspaceId",
+          "kind",
+          "id",
+          "revision",
+          "key",
+          "method",
+          "width",
+          "height",
+          "durationMs",
+          "poster",
+          "motion"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "x-server-invariants": [
+    "Metadata GET performs synchronous derived capture on cache miss; no polling job, pending response or operation receipt exists. Media GET never generates missing content. Range/conditional requests are not implemented; successful responses contain the complete buffer with status 200.",
+    "Exact publication kind/ID/revision, workspace, dimensions, dependency identities and runtime/capture method determine the key. Current authorization and source/dependency access are rechecked before and after capture/cache lookup. Cache is never an authorization grant.",
+    "PNG and optional WebM are each at most 8 MiB. Length/hash are validated before cache write and after read. Metadata must match the target. Motion null implies duration zero; non-null implies a positive duration up to 3000ms. Decoder correctness is verified with real Chromium acceptance, not inferred solely from hashes.",
+    "Process-local cache coalesces identical keys, caps eight in-flight keys and two capture slots, signals cancellation after 45 seconds, and aborts shared capture only after all observers leave. Captures additionally share DB/domain browser admission with HTML validation: two global, one per workspace/actor, eight queued, ten-second wait. Cache hits/media reads bypass admission. Expired or unavailable permits fail as 503 workload_unavailable; this is not a physical resource cap.",
+    "Best-effort cache sweep after writes retains at most 64 entries/128 MiB and removes files older than seven days unless in flight; no strict TTL-on-read or global disk quota is promised.",
+    "Operator-controlled renderer bundle runs without API tokens/cookies or provider/database credentials in its process environment. Only the bundle origin (excluding /api/) is allowed as network input; assets are supplied as verified bytes."
+  ]
+}

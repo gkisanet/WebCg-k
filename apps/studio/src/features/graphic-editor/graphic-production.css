@@ -1,0 +1,109 @@
+.ga-reference-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  z-index: 30;
+  user-select: none;
+}
+.ga-text-baselines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 20;
+}
+.ga-reference-tools,
+.ga-production-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ga-reference-tools,
+fieldset.ga-production-actions {
+  border: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 4px 0;
+}
+.ga-reference-tools {
+  width: 100%;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+}
+.ga-reference-tools input[type="range"] {
+  width: 76px;
+}
+.ga-reference-tools select {
+  max-width: 112px;
+  font-size: 12px;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 4px;
+}
+.ga-stage-footer:has(.ga-reference-tools) {
+  flex-wrap: wrap;
+}
+.ga-trial-cases {
+  padding: 12px;
+  border-top: 1px solid var(--border);
+}
+.ga-auto-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px;
+  gap: 8px;
+  align-items: center;
+}
+.ga-broadcast-preset-compact {
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  padding: 3px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--background);
+  color: inherit;
+  font-size: 12px;
+}
+.ga-trial-cases label {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.ga-trial-cases input {
+  width: 100%;
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--background);
+}
+.ga-trial-compare {
+  width: min(1200px, 94vw);
+  max-width: 1200px;
+  max-height: 90vh;
+  overflow: auto;
+}
+.ga-trial-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.ga-trial-grid figure {
+  margin: 0;
+  min-width: 0;
+}
+.ga-trial-grid svg {
+  width: 100%;
+  height: auto;
+  background:
+    repeating-conic-gradient(#777 0% 25%, #999 0% 50%) 0 0 / 16px 16px;
+}
+.ga-trial-grid figcaption {
+  padding: 6px;
+  font-size: 13px;
+}

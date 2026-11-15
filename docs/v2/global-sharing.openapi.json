@@ -1,0 +1,1549 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "WebCG global resource sharing",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v2/workspaces/{workspaceId}/global-shares": {
+      "get": {
+        "operationId": "listGlobalShares",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "graphic",
+                "grid",
+                "html",
+                "image",
+                "font"
+              ]
+            }
+          },
+          {
+            "name": "managed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "const": "1"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": "",
+              "type": "string",
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current authorized result. Retained releases survive account/workspace closure; withdrawal stops new access and leaves completed copies intact.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "401": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "403": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "404": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "409": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "413": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "422": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "503": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v2/workspaces/{workspaceId}/global-shares/manage/{kind}/{id}/revisions/{revision}": {
+      "get": {
+        "operationId": "getGlobalShareSettings",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "graphic",
+                "grid",
+                "html",
+                "image",
+                "font"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "revision",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current authorized result. Retained releases survive account/workspace closure; withdrawal stops new access and leaves completed copies intact.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/State"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "401": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "403": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "404": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "409": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "413": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "422": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "503": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "put": {
+        "operationId": "updateGlobalShare",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "graphic",
+                "grid",
+                "html",
+                "image",
+                "font"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "revision",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Write"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current authorized result. Retained releases survive account/workspace closure; withdrawal stops new access and leaves completed copies intact.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/State"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "401": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "403": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "404": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "409": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "413": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "422": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "503": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v2/workspaces/{workspaceId}/global-shares/manage/{kind}/{id}/revisions/{revision}/prepare": {
+      "post": {
+        "operationId": "reviewGlobalShare",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "graphic",
+                "grid",
+                "html",
+                "image",
+                "font"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "revision",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Settings"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current authorized result. Retained releases survive account/workspace closure; withdrawal stops new access and leaves completed copies intact.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Review"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "401": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "403": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "404": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "409": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "413": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "422": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "503": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v2/workspaces/{workspaceId}/global-shares/manage/{kind}/{id}/revisions/{revision}/approve-assets": {
+      "post": {
+        "operationId": "approveGlobalShareFiles",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "graphic",
+                "grid",
+                "html",
+                "image",
+                "font"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "revision",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Approve"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current authorized result. Retained releases survive account/workspace closure; withdrawal stops new access and leaves completed copies intact.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Approved"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "401": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "403": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "404": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "409": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "413": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "422": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "503": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v2/workspaces/{workspaceId}/global-shares/operations/{action}/{key}": {
+      "get": {
+        "operationId": "recoverGlobalShareOperation",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "action",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current authorized result. Retained releases survive account/workspace closure; withdrawal stops new access and leaves completed copies intact.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "401": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "403": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "404": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "409": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "413": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "422": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "503": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v2/workspaces/{workspaceId}/global-shares/{id}": {
+      "get": {
+        "operationId": "getGlobalShare",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current authorized result. Retained releases survive account/workspace closure; withdrawal stops new access and leaves completed copies intact.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Detail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "401": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "403": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "404": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "409": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "413": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "422": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "503": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v2/workspaces/{workspaceId}/global-shares/{id}/imports": {
+      "post": {
+        "operationId": "importGlobalShare",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Import"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current authorized result. Retained releases survive account/workspace closure; withdrawal stops new access and leaves completed copies intact.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Imported"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "401": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "403": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "404": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "409": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "413": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "422": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "503": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v2/workspaces/{workspaceId}/global-shares/{id}/files/{key}/content": {
+      "get": {
+        "operationId": "getGlobalShareFile",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current authorized result. Retained releases survive account/workspace closure; withdrawal stops new access and leaves completed copies intact.",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "401": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "403": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "404": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "409": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "413": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "422": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          },
+          "503": {
+            "description": "Invalid input, denied current authority, hidden/withdrawn resource, changed revision/candidate, blocked transfer or temporary failure."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Settings": {
+        "type": "object",
+        "properties": {
+          "expectedShareRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740990
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "allowFork": {
+            "default": true,
+            "type": "boolean",
+            "const": true
+          },
+          "allowReshare": {
+            "default": false,
+            "type": "boolean",
+            "const": false
+          }
+        },
+        "required": [
+          "expectedShareRevision",
+          "active"
+        ],
+        "additionalProperties": false
+      },
+      "Write": {
+        "type": "object",
+        "properties": {
+          "expectedShareRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740990
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "allowFork": {
+            "default": true,
+            "type": "boolean",
+            "const": true
+          },
+          "allowReshare": {
+            "default": false,
+            "type": "boolean",
+            "const": false
+          },
+          "candidateDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "expectedShareRevision",
+          "active"
+        ],
+        "additionalProperties": false
+      },
+      "Approve": {
+        "type": "object",
+        "properties": {
+          "expectedShareRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740990
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "allowFork": {
+            "default": true,
+            "type": "boolean",
+            "const": true
+          },
+          "allowReshare": {
+            "default": false,
+            "type": "boolean",
+            "const": false
+          },
+          "candidateDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "basis": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "expectedShareRevision",
+          "active",
+          "candidateDigest",
+          "basis"
+        ],
+        "additionalProperties": false
+      },
+      "State": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "allowFork": {
+            "type": "boolean"
+          },
+          "allowReshare": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "active",
+          "allowFork",
+          "allowReshare"
+        ],
+        "additionalProperties": false
+      },
+      "Review": {
+        "type": "object",
+        "properties": {
+          "current": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "active": {
+                "type": "boolean"
+              },
+              "allowFork": {
+                "type": "boolean"
+              },
+              "allowReshare": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "revision",
+              "active",
+              "allowFork",
+              "allowReshare"
+            ],
+            "additionalProperties": false
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "candidateDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "disclosure": {},
+          "assets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "revision": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "name": {
+                  "type": "string"
+                },
+                "sha256": {
+                  "type": "string"
+                },
+                "byteLength": {
+                  "type": "number"
+                },
+                "permissionRevision": {
+                  "type": "number"
+                },
+                "allowed": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "revision",
+                "name",
+                "sha256",
+                "byteLength",
+                "permissionRevision",
+                "allowed"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "current",
+          "title",
+          "description",
+          "candidateDigest",
+          "disclosure",
+          "assets"
+        ],
+        "additionalProperties": false
+      },
+      "Page": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "graphic",
+                    "grid",
+                    "html",
+                    "image",
+                    "font"
+                  ]
+                },
+                "sourceRevision": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "revision": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "title": {
+                  "type": "string",
+                  "maxLength": 160
+                },
+                "description": {
+                  "type": "string",
+                  "maxLength": 4000
+                },
+                "creatorLabel": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 160
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "allowFork": {
+                  "type": "boolean"
+                },
+                "allowReshare": {
+                  "type": "boolean"
+                },
+                "fileCount": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "active": {
+                  "type": "boolean"
+                },
+                "management": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "revision"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "sourceRevision",
+                "revision",
+                "title",
+                "description",
+                "creatorLabel",
+                "createdAt",
+                "allowFork",
+                "allowReshare",
+                "fileCount",
+                "active"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "Detail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "graphic",
+              "grid",
+              "html",
+              "image",
+              "font"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "sourceRevision": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "allowFork": {
+            "type": "boolean"
+          },
+          "allowReshare": {
+            "type": "boolean"
+          },
+          "payload": {},
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "image",
+                    "font"
+                  ]
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "byteLength": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "kind",
+                "sha256",
+                "byteLength",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "description",
+          "revision",
+          "sourceRevision",
+          "allowFork",
+          "allowReshare",
+          "payload",
+          "files"
+        ],
+        "additionalProperties": false
+      },
+      "Import": {
+        "type": "object",
+        "properties": {
+          "expectedShareRevision": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "workspace",
+              "private"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "required": [
+          "expectedShareRevision",
+          "scope",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "Imported": {
+        "type": "object",
+        "properties": {
+          "shareId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "graphic",
+              "grid",
+              "html",
+              "image",
+              "font"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "revision": {
+            "type": "number",
+            "const": 1
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "workspace",
+              "private"
+            ]
+          }
+        },
+        "required": [
+          "shareId",
+          "kind",
+          "id",
+          "revision",
+          "scope"
+        ],
+        "additionalProperties": false
+      },
+      "Approved": {
+        "type": "object",
+        "properties": {
+          "approved": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "approved"
+        ],
+        "additionalProperties": false
+      },
+      "Receipt": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "unknown"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "committed"
+              },
+              "result": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "revision": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "active": {
+                        "type": "boolean"
+                      },
+                      "allowFork": {
+                        "type": "boolean"
+                      },
+                      "allowReshare": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "revision",
+                      "active",
+                      "allowFork",
+                      "allowReshare"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "shareId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "graphic",
+                          "grid",
+                          "html",
+                          "image",
+                          "font"
+                        ]
+                      },
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160
+                      },
+                      "revision": {
+                        "type": "number",
+                        "const": 1
+                      },
+                      "scope": {
+                        "type": "string",
+                        "enum": [
+                          "workspace",
+                          "private"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "shareId",
+                      "kind",
+                      "id",
+                      "revision",
+                      "scope"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "approved": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "approved"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            },
+            "required": [
+              "status",
+              "result"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  }
+}

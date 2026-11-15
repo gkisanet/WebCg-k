@@ -1,0 +1,191 @@
+.personal-preferences-page {
+  max-width: 1120px;
+}
+.personal-preferences-layout {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.personal-preferences-layout > nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: sticky;
+  top: 20px;
+}
+.personal-preferences-layout > nav button {
+  text-align: left;
+  border-radius: 7px;
+  padding: 10px 14px;
+  cursor: pointer;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.personal-preferences-layout > nav button:hover {
+  background: var(--muted);
+}
+.personal-preferences-layout > nav button[aria-current="page"] {
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-weight: 600;
+}
+.personal-preferences-layout > nav button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.personal-preferences-content {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.personal-preference-group {
+  padding: 22px;
+}
+.personal-preference-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+.personal-preference-heading h2 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 0 6px;
+}
+.personal-preference-heading p,
+.personal-preference-note {
+  font-size: 12px;
+  color: var(--muted-foreground);
+  line-height: 1.6;
+  margin: 0;
+}
+.personal-preferences-page .personal-preference-heading > button {
+  flex-shrink: 0;
+}
+.personal-preference-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.personal-preference-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  font-size: 13px;
+}
+.personal-preference-field > span {
+  flex: 1;
+  min-width: 0;
+}
+.personal-preference-field small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.personal-preference-field :is(input, select) {
+  max-width: 240px;
+  width: 45%;
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 8px;
+  background: var(--background);
+  color: var(--foreground);
+}
+.personal-preference-field input[type="color"] {
+  width: 54px;
+  padding: 3px;
+}
+.personal-preference-toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.personal-preference-toggle input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--primary);
+}
+.personal-preference-group [role="alert"] {
+  color: var(--destructive);
+  font-size: 12px;
+}
+.personal-playout-settings {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 13px;
+}
+.personal-playout-settings + .personal-playout-settings {
+  margin-top: 14px;
+}
+.personal-playout-settings legend {
+  font-weight: 600;
+  padding-bottom: 14px;
+}
+.personal-preferences-page .personal-playout-settings > button {
+  justify-self: start;
+}
+.personal-playout-settings > p {
+  font-size: 12px;
+  color: var(--muted-foreground);
+  margin: 0;
+}
+.personal-layout-save,
+.personal-saved-layout,
+.personal-monitor-settings {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.personal-layout-save > input,
+.personal-saved-layout > input {
+  min-width: 0;
+  flex: 1;
+}
+.personal-saved-layout > button:first-child {
+  flex: 1;
+  min-width: 0;
+  justify-content: start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.personal-panel-location {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+.personal-monitor-settings {
+  gap: 24px;
+  padding-top: 4px;
+}
+.preferences-embedded {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+@media (max-width: 760px) {
+  .personal-preferences-layout {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .personal-preferences-layout > nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    position: static;
+  }
+  .personal-preference-group {
+    padding: 16px;
+  }
+}

@@ -1,0 +1,73 @@
+.members-actions,
+.members-search,
+.members-recovery {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.members-page .collection-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+.members-search {
+  width: 320px;
+}
+.members-page select,
+.members-dialog select {
+  display: block;
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--background);
+  color: var(--foreground);
+}
+.members-page .collection-toolbar select {
+  display: inline-block;
+  width: auto;
+}
+.members-invitations {
+  margin-top: 24px;
+  padding: 20px;
+}
+.members-invitations ul {
+  list-style: none;
+  padding: 0;
+}
+.members-invitations li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+.members-dialog {
+  max-width: 640px;
+  max-height: 85vh;
+  overflow: auto;
+}
+.members-capabilities {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.members-capabilities label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.members-issued {
+  display: grid;
+  gap: 8px;
+}
+.members-issued input {
+  font-family: monospace;
+}
+
+.members-page .collection-pagination label {
+  white-space: nowrap;
+}

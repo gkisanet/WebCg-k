@@ -1,0 +1,31 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable", "ES2022.Intl"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    "types": ["node", "vite/client"],
+    "paths": {
+      "@webcg/contracts": ["./packages/contracts/src/index.ts"],
+      "@webcg/scene": ["./packages/scene/src/index.ts"],
+      "@webcg/scene/playout": [
+        "./packages/scene/src/playout/SessionCompositeOutput.ts"
+      ],
+      "@webcg/scene/static-text": ["./packages/scene/src/static-text.ts"],
+      "@webcg/scene/static-rich-text": [
+        "./packages/scene/src/static-rich-text.ts"
+      ],
+      "@webcg/scene/html-runtime": ["./packages/scene/src/html-runtime.ts"]
+    }
+  },
+  "include": ["apps", "packages", "tests/v2", "*.config.ts"]
+}

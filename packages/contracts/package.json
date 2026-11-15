@@ -1,0 +1,12 @@
+{
+  "name": "@webcg/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "polygon-clipping": "0.15.7",
+    "zod": "4.6.7"
+  },
+  "license": "Apache-2.0"
+}

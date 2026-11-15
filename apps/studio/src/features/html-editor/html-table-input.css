@@ -1,0 +1,46 @@
+.html-table-input {
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.html-table-toolbar,
+.html-table-row-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.html-table-toolbar > input {
+  width: 180px;
+}
+.html-table-input table {
+  min-width: 480px;
+}
+.html-table-input td input,
+.html-table-input td select {
+  min-width: 110px;
+  width: 100%;
+}
+.html-table-input td {
+  padding: 5px;
+}
+.html-table-input th {
+  white-space: nowrap;
+}
+.html-table-input textarea {
+  width: 100%;
+}
+.html-table-input .html-table-help {
+  font-size: 12px;
+  color: var(--muted-foreground);
+  margin: 0;
+}
+.html-table-input details > * + * {
+  margin-top: 8px;
+}
+.html-table-row-actions {
+  flex-wrap: nowrap;
+}

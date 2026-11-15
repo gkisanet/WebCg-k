@@ -1,0 +1,18 @@
+{
+  "name": "@webcg/scene",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./static-text": "./src/static-text.ts",
+    "./static-rich-text": "./src/static-rich-text.ts",
+    "./html-runtime": "./src/html-runtime.ts",
+    "./whiteboard": "./src/whiteboard.ts",
+    "./playout": "./src/playout/SessionCompositeOutput.ts"
+  },
+  "dependencies": {
+    "@webcg/contracts": "workspace:*"
+  },
+  "license": "Apache-2.0"
+}

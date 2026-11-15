@@ -1,0 +1,216 @@
+/* The shared panel solver owns all work-area geometry. Existing monitor and
+   timeline components keep their own renderer/scroll state inside stable hosts. */
+body:has(.playout-panel-workspace) .app-column {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+body:has(.playout-panel-workspace) .main-content {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.app-shell[data-layout="work"] .main-content > .playout-panel-workspace {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 3px 4px 0;
+  overflow: hidden;
+}
+.playout-panel-workspace .playout-work-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.playout-panel-workspace .pw-monitors > .playout-center {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.playout-panel-workspace .playout-monitors {
+  display: flex;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  container-type: size;
+  gap: 6px;
+  align-items: start;
+}
+.playout-panel-workspace .playout-monitor {
+  flex: 1;
+  max-width: none;
+  min-height: 0;
+  height: min(100cqh, calc((100cqw - 6px) * 9 / 32 + 34px));
+}
+.playout-panel-workspace .playout-monitor[hidden] {
+  display: none;
+}
+.playout-panel-workspace
+  .playout-monitors:is([data-pvw="false"], [data-pgm="false"])
+  > .playout-monitor {
+  height: min(100cqh, calc(100cqw * 9 / 16 + 34px));
+}
+.playout-panel-workspace .playout-monitors[data-pvw="false"][data-pgm="false"] {
+  display: none;
+}
+.playout-panel-workspace .pw-panel-body > .playout-timeline {
+  height: 100%;
+  min-height: 0;
+  flex: 1;
+  border: 0;
+  border-radius: 0;
+}
+.playout-panel-workspace .pw-panel-body:has(> .playout-timeline) {
+  overflow: hidden;
+}
+.playout-panel-workspace .playout-timeline-panel {
+  min-height: 0;
+}
+.playout-panel-workspace .playout-timeline-scroll {
+  min-height: 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) var(--card);
+}
+.playout-panel-workspace .playout-timeline-scroll::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.playout-panel-workspace .playout-timeline-scroll::-webkit-scrollbar-track,
+.playout-panel-workspace .playout-timeline-scroll::-webkit-scrollbar-corner {
+  background: var(--card);
+}
+.playout-panel-workspace .playout-timeline-scroll::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border: 2px solid var(--card);
+  border-radius: 6px;
+}
+/* Scroll the final track above even a two-row operator dock. */
+.pw-panel-body[data-floating-controls="true"] .playout-timeline-content {
+  padding-bottom: 104px;
+}
+.playout-panel-workspace .pw-panel-body > .playout-inspector {
+  border: 0;
+}
+.playout-panel-workspace .playout-auto-running {
+  flex-shrink: 0;
+}
+.playout-panel-workspace .pw-group-heading {
+  border-radius: 3px 3px 0 0;
+}
+.playout-panel-workspace .pw-tabs [role="tab"] {
+  min-height: 0;
+  height: 30px;
+}
+.playout-view-name {
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.playout-saved-view > button {
+  max-width: 100%;
+  white-space: normal;
+  height: auto;
+  min-height: 30px;
+  overflow-wrap: anywhere;
+}
+.playout-panel-workspace .pw-separator .playout-resize {
+  position: static;
+}
+/* Compact shell actions wrap into their own row below 1180px. Let that row
+   contribute height instead of clipping it under the fixed broadcast header. */
+@media (max-width: 1180px) {
+  body:has(.playout-workspace.playout-panel-workspace)
+    .app-shell[data-layout="work"]
+    .app-header {
+    height: auto;
+  }
+  body:has(.playout-workspace.playout-panel-workspace)
+    .work-header-actions
+    .playout-tools {
+    flex-wrap: wrap;
+  }
+}
+.html-execution-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  min-width: 0;
+}
+.html-execution-target {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.html-execution-panel label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.html-execution-panel select,
+.html-execution-panel input {
+  max-width: 100%;
+  min-width: 0;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 4px;
+}
+.html-execution-panel small,
+.html-execution-panel p {
+  overflow-wrap: anywhere;
+}
+.html-execution-panel .html-control-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+}
+.pw-panel-body:has(> .html-execution-panel) {
+  overflow: hidden;
+}
+.html-execution-panel {
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  gap: 0;
+}
+.html-execution-target {
+  flex-shrink: 0;
+  padding: 8px 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.html-execution-target > small,
+.html-execution-target > [role="status"] {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.html-execution-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.html-execution-body > * {
+  flex-shrink: 0;
+}
+.html-execution-library {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.html-execution-library small {
+  flex-basis: 100%;
+}

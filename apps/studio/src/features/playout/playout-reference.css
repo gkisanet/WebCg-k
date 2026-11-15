@@ -1,0 +1,82 @@
+.project-source-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+  font-size: calc(13px * var(--ui-font-scale));
+}
+.project-source-line > :where(strong, span) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.project-preview-empty {
+  min-height: 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--muted-foreground);
+  font-size: calc(12px * var(--ui-font-scale));
+}
+.project-preview-copy {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.project-preview-copy span {
+  display: block;
+  font-size: calc(10px * var(--ui-font-scale));
+  margin-bottom: 4px;
+}
+.project-source-update {
+  padding: 10px 12px;
+  border-left: 2px solid var(--primary);
+  background: var(--subtle);
+}
+.project-link-form {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  font-size: calc(13px * var(--ui-font-scale));
+}
+.project-link-form label {
+  font-weight: 700;
+}
+.project-link-form select {
+  width: 100%;
+  min-width: 0;
+}
+.project-link-comparison {
+  display: grid;
+  grid-template-columns: 95px minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+.project-link-comparison span {
+  color: var(--muted-foreground);
+}
+.project-link-target {
+  padding: 12px 16px;
+  background: var(--subtle);
+  border-radius: 4px;
+}
+.project-link-target p {
+  margin-top: 6px;
+  font-size: calc(12px * var(--ui-font-scale));
+  color: var(--muted-foreground);
+}
+.project-link-target > span {
+  display: block;
+  margin-bottom: 6px;
+  font-size: calc(11px * var(--ui-font-scale));
+  color: var(--muted-foreground);
+}
+.project-link-note {
+  font-size: calc(12px * var(--ui-font-scale));
+  color: var(--muted-foreground);
+}

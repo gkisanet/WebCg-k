@@ -1,0 +1,192 @@
+/* Local rules keep the library consistent without changing cuesheet inputs. */
+.cue-work-library.cue-catalog {
+  container: cue-catalog / inline-size;
+}
+.cue-catalog .cue-library-controls {
+  gap: 8px;
+  padding: 10px;
+}
+.cue-catalog .cue-library-tabs {
+  width: 100%;
+  min-width: 0;
+}
+.cue-catalog .cue-library-tabs [role="tab"] {
+  min-width: 0;
+  font-size: calc(12px * var(--ui-font-scale));
+  color: var(--muted-foreground);
+}
+.cue-catalog .cue-library-tabs [role="tab"][aria-selected="true"] {
+  color: var(--foreground);
+  border-color: var(--primary);
+}
+.cue-catalog .cue-library-controls form.cue-library-search-form {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+.cue-library-search-form > label,
+.cue-catalog .cue-library-filter > span {
+  color: var(--muted-foreground);
+  font-size: calc(11px * var(--ui-font-scale));
+}
+.cue-library-search-row {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  gap: 6px;
+}
+.cue-library-search-tools {
+  display: flex;
+  align-items: flex-end;
+  min-width: 0;
+  gap: 6px;
+}
+.cue-library-search-tools > form {
+  flex: 1;
+}
+.cue-library-search-row .search-field {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding-left: 8px;
+  gap: 6px;
+}
+.cue-library-search-row .search-field [data-slot="input"] {
+  width: 100%;
+  min-width: 0;
+  height: 30px;
+  min-height: 30px;
+  padding: 0 4px 0 0;
+  border: 0;
+  background: transparent;
+  font-size: calc(12px * var(--ui-font-scale));
+}
+.cue-catalog.cue-work-library .cue-library-controls select,
+.cue-catalog.cue-work-library .cue-library-controls [data-slot="button"],
+.cue-catalog.cue-work-library .connected-cue-library-pages [data-slot="button"],
+.cue-catalog.cue-work-library
+  .cue-work-library-items
+  > :where(article)
+  > select,
+.cue-catalog.cue-work-library
+  .cue-work-library-items
+  > :where(article)
+  > button {
+  height: 32px;
+  min-height: 32px;
+  font-size: calc(12px * var(--ui-font-scale));
+  border-radius: 4px;
+}
+.cue-catalog.cue-work-library .cue-library-controls select {
+  width: 100%;
+  min-width: 0;
+  padding: 4px 6px;
+}
+.cue-catalog .cue-library-controls .search-field [data-slot="button"] {
+  width: 26px;
+  height: 28px;
+  min-height: 28px;
+  margin-right: 1px;
+  flex-shrink: 0;
+}
+.cue-catalog .cue-library-filter {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  min-width: 0;
+}
+.cue-catalog .cue-library-target {
+  margin: 0;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--border);
+  line-height: 1.5;
+  font-size: calc(11px * var(--ui-font-scale));
+  color: var(--muted-foreground);
+}
+.cue-catalog .cue-library-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px 8px;
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: calc(12px * var(--ui-font-scale));
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.cue-catalog .cue-library-state > strong {
+  color: var(--foreground);
+}
+.cue-catalog .cue-library-state > p {
+  margin: 0;
+}
+.cue-catalog .connected-cue-library-pages {
+  gap: 6px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--border);
+  font-size: calc(11px * var(--ui-font-scale));
+}
+.cue-catalog.cue-work-library .cue-work-library-items .cue-library-card {
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 8px;
+  align-items: center;
+}
+.cue-catalog .cue-library-card-copy > strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.cue-catalog .cue-library-card .cue-library-card-action button {
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  transition-property: color, background-color, border-color, box-shadow;
+}
+.cue-library-action-label {
+  display: none;
+}
+@container cue-catalog (max-width: 210px) {
+  .cue-catalog .cue-library-tabs [role="tab"] > svg {
+    display: none;
+  }
+  .cue-library-search-row .search-field > svg {
+    display: none;
+  }
+  .cue-catalog .cue-library-filter {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .cue-catalog.cue-work-library .cue-work-library-items .cue-library-card {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+  .cue-catalog .cue-library-card-action {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+    justify-self: stretch;
+  }
+  .cue-catalog .cue-library-card .cue-library-card-action button {
+    width: 100%;
+    gap: 4px;
+    font-size: calc(11px * var(--ui-font-scale));
+  }
+  .cue-library-action-label {
+    display: inline;
+  }
+  .cue-catalog .connected-cue-library-pages {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .cue-catalog .connected-cue-library-pages > span {
+    order: -1;
+    flex-basis: 100%;
+    text-align: center;
+  }
+}

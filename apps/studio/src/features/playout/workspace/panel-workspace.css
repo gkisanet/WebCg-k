@@ -1,0 +1,151 @@
+.panel-workspace {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  --pw-heading: 34px;
+}
+.panel-workspace[data-controls-docked="true"] {
+  margin-bottom: 48px;
+  overflow: visible;
+}
+.pw-floating-controls {
+  position: absolute;
+  z-index: 35;
+  display: flex;
+  justify-content: center;
+  padding-inline: 12px;
+  transform: translateY(-100%);
+  pointer-events: none;
+}
+.pw-monitors,
+.pw-group-heading,
+.pw-panel-body,
+.pw-separator {
+  position: absolute;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+}
+.pw-monitors {
+  overflow: hidden;
+}
+.pw-group-heading {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 2px;
+  padding: 0 3px;
+  border: 1px solid var(--border);
+  background: var(--card);
+}
+.pw-group-heading .pw-tabs {
+  flex: 1;
+  width: 0;
+  height: 32px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  justify-content: flex-start;
+  padding: 0;
+  gap: 0;
+}
+.pw-tabs [role="tab"] {
+  flex: 0 0 auto;
+  height: 30px;
+  border-radius: 0;
+  padding: 0 9px;
+  font-size: calc(12px * var(--ui-font-scale, 1));
+}
+.pw-tabs [role="tab"]::after {
+  bottom: 0;
+}
+.pw-group-heading > button {
+  width: 25px;
+  height: 26px;
+  flex-shrink: 0;
+}
+.pw-group-heading svg {
+  width: 13px;
+  height: 13px;
+}
+.pw-panel-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border);
+  border-top: 0;
+  background: var(--card);
+}
+.pw-panel-body[hidden] {
+  display: none;
+}
+.pw-panel-body:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -3px;
+}
+.pw-panel-body > * {
+  min-width: 0;
+}
+.pw-separator {
+  z-index: 2;
+}
+.pw-separator hr {
+  display: block;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  touch-action: none;
+}
+.pw-separator-x hr {
+  cursor: col-resize;
+}
+.pw-separator-y hr {
+  cursor: row-resize;
+}
+.pw-separator hr:hover,
+.pw-separator hr:focus-visible {
+  background: var(--primary);
+  outline: none;
+}
+.pw-drop-targets {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(3, 1fr);
+  grid-template-areas: "left right" "leftLower rightLower" "main secondary";
+  gap: 6px;
+  z-index: 10;
+  pointer-events: none;
+}
+.pw-drop-target {
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--primary);
+  background: color-mix(in srgb, var(--background) 90%, transparent);
+  pointer-events: auto;
+  font-size: 13px;
+  color: var(--foreground);
+}
+.pw-drop-target[data-over="true"] {
+  background: color-mix(in srgb, var(--primary) 24%, var(--background));
+  border-style: solid;
+}
+.pw-empty-workspace {
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.panel-workspace,
+.pw-drop-targets {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-inline-size: 0;
+}

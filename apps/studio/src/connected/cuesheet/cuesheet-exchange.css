@@ -1,0 +1,107 @@
+.cue-exchange-dialog {
+  width: min(900px, calc(100vw - 40px));
+  max-width: none;
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+}
+.cue-exchange-dialog :where(label, p) {
+  font-size: calc(12px * var(--ui-font-scale));
+}
+.cue-exchange-options {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+}
+.cue-exchange-options label {
+  flex: 1;
+  min-width: 0;
+}
+.cue-exchange-dialog label {
+  display: grid;
+  gap: 6px;
+}
+.cue-exchange-dialog select {
+  min-width: 0;
+  width: 100%;
+}
+.cue-exchange-sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.cue-exchange-sections label {
+  display: flex;
+  align-items: center;
+}
+.cue-csv-mapping {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  max-height: 240px;
+  overflow: auto;
+}
+.cue-csv-mapping label {
+  grid-template-columns: minmax(0, 1fr) minmax(120px, 1fr);
+  align-items: center;
+}
+.cue-csv-mapping small {
+  display: block;
+  color: var(--muted-foreground);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cue-exchange-review {
+  display: grid;
+  grid-template-columns: minmax(200px, 0.7fr) minmax(0, 1fr);
+  gap: 16px;
+}
+.cue-exchange-items {
+  display: grid;
+  gap: 4px;
+}
+.cue-exchange-items button {
+  justify-content: start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cue-exchange-review nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 8px;
+  font-size: 12px;
+}
+.cue-exchange-review dl {
+  display: grid;
+  gap: 5px;
+  max-height: 160px;
+  overflow: auto;
+  padding: 12px;
+}
+.cue-exchange-review dl div {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr);
+  gap: 8px;
+  font-size: 11px;
+}
+.cue-exchange-review dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.cue-data-start {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  max-width: 760px;
+  padding: 28px;
+}
+.cue-data-start h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.cue-data-start p {
+  margin: 0;
+  color: var(--muted-foreground);
+}

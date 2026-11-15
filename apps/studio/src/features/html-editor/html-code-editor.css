@@ -1,0 +1,160 @@
+.hg-code-panel {
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+}
+.hg-code-panel > :not([data-slot="tabs-content"]) {
+  flex-shrink: 0;
+}
+/* Keep long source inside CodeMirror while tabs and apply actions stay visible. */
+.hg-code-panel > [data-slot="tabs-content"][data-state="active"] {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 320px;
+  min-width: 0;
+}
+.hg-code-editor {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 320px;
+  min-width: 0;
+  gap: 6px;
+}
+.hg-code-editor > :not(.hg-codemirror) {
+  flex-shrink: 0;
+}
+.hg-code-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.hg-codemirror {
+  flex: 1 1 0;
+  min-height: 180px;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--background);
+}
+.hg-codemirror .cm-editor {
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+  color: var(--foreground);
+}
+.hg-codemirror .cm-scroller {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  font:
+    calc(12px * var(--ui-font-scale, 1)) / 1.7 ui-monospace,
+    "SFMono-Regular",
+    Consolas,
+    "SUIT",
+    monospace;
+}
+.hg-codemirror .cm-content {
+  min-height: 180px;
+}
+.hg-codemirror .cm-gutters {
+  background: var(--muted);
+  color: var(--muted-foreground);
+  border-color: var(--border);
+}
+.hg-codemirror .cm-tooltip {
+  max-width: min(480px, 80vw);
+}
+.hg-codemirror .cm-panel.cm-search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px;
+}
+.hg-codemirror .cm-panel.cm-search input {
+  max-width: 100%;
+}
+.hg-codemirror .cm-panels-bottom {
+  max-height: 160px;
+  overflow: auto;
+}
+.hg-codemirror .cm-diagnostic {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.hg-code-status {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px;
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.hg-code-editor > .hg-muted {
+  margin: 0;
+  font-size: 10px;
+}
+@media (max-width: 1000px) {
+  .hg-code-panel > [data-slot="tabs-content"][data-state="active"] {
+    display: block;
+    flex: 0 0 auto;
+    min-height: 0;
+  }
+  .hg-code-editor {
+    flex: none;
+  }
+  .hg-codemirror {
+    flex: none;
+    height: 360px;
+  }
+}
+/* CodeMirror extensions inherit the same product tokens as the surrounding UI. */
+.hg-codemirror .cm-tooltip,
+.hg-codemirror .cm-panels {
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-family: inherit;
+}
+.hg-codemirror .cm-tooltip-autocomplete > ul > li[aria-selected] {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+.hg-codemirror .cm-textfield {
+  background: var(--background);
+  color: var(--foreground);
+  border: 1px solid var(--input);
+  border-radius: 4px;
+  min-height: 30px;
+  padding: 4px 8px;
+  font: inherit;
+}
+.hg-codemirror .cm-button {
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  min-height: 30px;
+  padding: 4px 8px;
+  font: inherit;
+  text-transform: none;
+  cursor: pointer;
+}
+.hg-codemirror .cm-search label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+.hg-codemirror .cm-search input[type="checkbox"] {
+  accent-color: var(--primary);
+}
+.hg-codemirror .cm-button:focus-visible,
+.hg-codemirror .cm-textfield:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}

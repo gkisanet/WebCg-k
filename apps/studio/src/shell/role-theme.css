@@ -1,0 +1,113 @@
+/* Resolve on body so portals and the local broadcast workspace share identity. */
+:where(:root[data-role-theme]) body {
+  --background: #f4f5f6;
+  --foreground: #272c35;
+  --card: #ffffff;
+  --sidebar: #f1f2f4;
+  --secondary: #eceef1;
+  --muted: #eef0f2;
+  --muted-foreground: #58616e;
+  --border: #d9dde3;
+  --line-strong: #b7bec8;
+  --subtle: #fafbfc;
+  --role-primary: var(--role-light);
+  --role-on-primary: #ffffff;
+  --role-surface: color-mix(in srgb, var(--role-primary) 10%, var(--card));
+  --role-glow: color-mix(in srgb, var(--role-primary) 12%, transparent);
+  --primary: var(--role-primary);
+  --primary-foreground: var(--role-on-primary);
+  --accent: var(--role-surface);
+  --identity: var(--role-light);
+  --ring: var(--role-primary);
+}
+
+:where(:root.dark[data-role-theme]) body {
+  --background: #191b20;
+  --foreground: #e5e7ed;
+  --card: #23262d;
+  --sidebar: #1e2026;
+  --secondary: #2c3039;
+  --muted: #2a2e36;
+  --muted-foreground: #b1b8c4;
+  --border: #3d424e;
+  --line-strong: #606a7b;
+  --subtle: #282c34;
+}
+
+:root.dark[data-role-theme] body,
+:root[data-role-theme] body:has(.playout-workspace) {
+  --role-primary: var(--role-dark);
+  --role-on-primary: #171b23;
+}
+
+.app-header {
+  border-bottom: 1px solid var(--border);
+  box-shadow: none;
+  background: var(--card);
+  backdrop-filter: none;
+}
+
+/* No height change, including the compact 36px broadcast header. */
+.app-header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--role-primary);
+  pointer-events: none;
+}
+
+.person-switch {
+  position: relative;
+  isolation: isolate;
+  background: var(--card);
+}
+
+.person-switch::before {
+  content: "";
+  position: absolute;
+  inset: -6px -10px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse, var(--role-glow), transparent 72%);
+}
+
+.person-switch small {
+  color: var(--role-primary);
+  background: var(--role-surface);
+  border-radius: 3px;
+  padding-inline: 4px;
+  align-self: flex-start;
+}
+
+[data-role-theme] .workspace-mark {
+  color: var(--role-primary);
+  background: var(--role-surface);
+  border-color: transparent;
+}
+
+[data-role-theme] .nav-item[aria-current="page"] {
+  color: var(--role-primary);
+  background: var(--role-surface);
+}
+
+[data-role-theme] .nav-active {
+  left: 0;
+  background: var(--role-primary);
+}
+
+[data-role-theme] .footer-dot,
+[data-role-theme] .presence-dot {
+  background: var(--role-primary);
+}
+
+@media (forced-colors: active) {
+  [data-role-theme] .nav-item[aria-current="page"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .app-header::before,
+  .person-switch::before {
+    display: none;
+  }
+}

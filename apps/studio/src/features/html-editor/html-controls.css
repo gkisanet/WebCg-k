@@ -1,0 +1,62 @@
+.html-controls {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.html-controls > legend {
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.html-control-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 12px;
+}
+.html-control-card {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 12px 12px;
+  background: var(--card);
+}
+.html-control-card > legend {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  padding: 0 4px;
+}
+.html-control-value {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.html-control-actions,
+.html-control-choice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.html-control-choice {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.html-control-batch {
+  grid-column: 1 / -1;
+}
+.html-control-actions button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-height: 32px;
+  height: auto;
+}
+.html-controls button[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--secondary);
+  color: var(--foreground);
+}

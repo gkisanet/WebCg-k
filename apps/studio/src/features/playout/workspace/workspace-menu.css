@@ -1,0 +1,179 @@
+.playout-workspace-menu {
+  z-index: 50;
+  width: min(408px, calc(100vw - 24px));
+  max-height: min(680px, var(--radix-popover-content-available-height));
+  overflow: auto;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 12px 36px #0004;
+  font-size: 12px;
+}
+.playout-workspace-menu-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.playout-workspace-menu-heading h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.playout-workspace-current {
+  flex: 1;
+  min-width: 0;
+  color: var(--muted-foreground);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+}
+.playout-workspace-section {
+  min-width: 0;
+  margin: 0 0 18px;
+  padding: 0;
+  border: 0;
+}
+.playout-workspace-section legend {
+  margin: 0 0 9px;
+  padding: 0;
+  color: var(--muted-foreground);
+  font-size: 11px;
+  font-weight: 500;
+}
+.playout-workspace-presets {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.playout-workspace-preset {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  padding: 9px 5px 7px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: var(--muted);
+  cursor: pointer;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.playout-workspace-preset svg {
+  width: 100%;
+  height: 34px;
+}
+.playout-workspace-preset .preview-monitor {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 18;
+  opacity: 0.5;
+}
+.playout-workspace-preset .preview-panel {
+  fill: currentColor;
+  opacity: 0.35;
+}
+.playout-workspace-preset[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--accent);
+  color: var(--primary);
+}
+.playout-workspace-panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 10px;
+}
+.playout-workspace-panels label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 7px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.playout-workspace-panels input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--primary);
+  flex-shrink: 0;
+}
+.playout-workspace-panels label > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.playout-workspace-panels small {
+  margin-left: auto;
+  color: var(--muted-foreground);
+  font-size: 10px;
+}
+.playout-workspace-saved {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  max-height: 90px;
+  overflow: auto;
+  margin-bottom: 10px;
+}
+.playout-workspace-saved button {
+  max-width: 100%;
+  padding: 4px 8px;
+  border-radius: 5px;
+  background: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.playout-workspace-saved button[aria-pressed="true"] {
+  color: var(--primary);
+  background: var(--accent);
+}
+.playout-workspace-save {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.playout-workspace-save input {
+  min-width: 0;
+  flex: 1;
+  height: 32px;
+  font-size: 12px;
+}
+.playout-workspace-menu button[data-slot="button"] {
+  font-size: 12px;
+}
+.playout-workspace-menu
+  :is(.playout-workspace-preset, .playout-workspace-saved button):hover,
+.playout-workspace-panels label:hover {
+  background: var(--accent);
+}
+.playout-workspace-menu :is(button, input):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.playout-workspace-feedback {
+  margin: 7px 0 0;
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.playout-workspace-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 6px;
+}
+.playout-workspace-footer button {
+  padding-left: 0;
+}
+.playout-workspace-menu .playout-workspace-footer > span {
+  color: var(--muted-foreground);
+  font-size: 10px;
+}

@@ -1,0 +1,45 @@
+.html-usage-preview .hg-viewport {
+  width: 100%;
+  height: auto;
+  min-height: 200px;
+  aspect-ratio: 16 / 9;
+}
+.html-playback-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-block: 8px;
+}
+.html-playback-controls select {
+  flex: 1;
+  min-width: 90px;
+  width: auto;
+}
+.html-cue-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 16px;
+}
+.html-cue-fields form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.html-cue-fields :is(input, textarea, select) {
+  max-width: 100%;
+}
+.html-cue-fields label {
+  display: grid;
+  gap: 6px;
+}
+.html-publication-page {
+  max-width: 1080px;
+  margin: auto;
+}
+.cue-library-format {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}

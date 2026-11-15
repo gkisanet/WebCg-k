@@ -1,0 +1,18 @@
+.workspace-management-dialog,
+.account-offboarding-dialog {
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+}
+.workspace-management-dialog label,
+.account-offboarding-dialog label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+}
+.workspace-management-dialog p,
+.account-offboarding-dialog p {
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}

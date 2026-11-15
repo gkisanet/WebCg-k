@@ -1,0 +1,22 @@
+.app-header a.header-return-link {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 6px;
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  border-radius: 3px;
+}
+.app-header a.header-return-link:hover {
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+}
+.app-header a.header-return-link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.app-header a.header-return-link svg {
+  flex-shrink: 0;
+  color: currentColor;
+}

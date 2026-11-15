@@ -1,0 +1,91 @@
+.work-notification-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 36px;
+  min-width: 36px;
+  height: 32px;
+}
+[data-slot="dialog-content"].playout-activity-dialog {
+  width: min(1080px, calc(100vw - 48px));
+  max-width: min(1080px, calc(100vw - 48px));
+  max-height: calc(100dvh - 64px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow: hidden;
+}
+.playout-activity-body {
+  min-height: 0;
+  overflow: auto;
+}
+.playout-activity-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.playout-activity-toolbar > input {
+  flex: 1;
+  min-width: 0;
+}
+.playout-activity-toolbar select {
+  height: 32px;
+  padding: 0 8px;
+  color: var(--foreground);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.playout-activity-list .connected-table {
+  margin: 0;
+}
+.playout-activity-target {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-width: 480px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.playout-activity-target small,
+.playout-activity-caption {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.playout-activity-caption {
+  margin: 10px 0 0;
+}
+.playout-activity-dialog .playout-dirty-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0 0 14px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.playout-activity-dialog .playout-dirty-summary > span {
+  flex-basis: 100%;
+}
+body:has(.playout-panel-workspace) .work-header-actions .playout-save-state {
+  min-width: 160px;
+  max-width: 160px;
+  justify-content: flex-start;
+  cursor: pointer;
+}
+.playout-save-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.work-notification-slot .header-notification-count {
+  position: absolute;
+  top: -2px;
+  right: -4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+}

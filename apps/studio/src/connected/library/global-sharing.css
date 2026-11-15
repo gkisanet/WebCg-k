@@ -1,0 +1,129 @@
+.global-share-dialog {
+  width: min(760px, 94vw);
+  max-width: 760px;
+}
+.global-share-scope {
+  min-height: 32px;
+  max-width: 100%;
+  border: 1px solid var(--input);
+  border-radius: 6px;
+  background: var(--background);
+  padding: 4px 8px;
+  font-size: 13px;
+}
+.global-share-scope:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.global-share-scope:disabled {
+  opacity: 0.5;
+}
+.global-share-browser {
+  width: min(1200px, 94vw);
+  max-width: 1200px;
+  max-height: 90dvh;
+  overflow-y: auto;
+}
+.global-share-body {
+  display: grid;
+  gap: 12px;
+  max-height: 60dvh;
+  overflow-y: auto;
+  padding: 2px;
+}
+.global-share-body p,
+.global-share-detail p {
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.global-share-body h3,
+.global-share-detail h3 {
+  margin: 0;
+  font-size: 14px;
+}
+.global-share-body pre {
+  max-height: 220px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+}
+.global-share-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.global-share-check input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primary);
+}
+.global-share-approval {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.global-share-approval textarea {
+  width: 100%;
+  padding: 8px;
+  background: var(--background);
+  border: 1px solid var(--input);
+  border-radius: 6px;
+}
+.global-share-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+  gap: 20px;
+  min-height: 250px;
+}
+.global-share-results,
+.global-share-detail {
+  min-width: 0;
+}
+.global-share-detail {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  border-left: 1px solid var(--border);
+  padding-left: 20px;
+}
+.global-share-detail select {
+  min-height: 32px;
+  border: 1px solid var(--input);
+  border-radius: 6px;
+  background: var(--background);
+  padding: 4px 8px;
+}
+.global-share-preview {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--muted);
+  border-radius: 6px;
+}
+.global-share-preview img,
+.global-share-preview canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.global-share-preview .html-artwork {
+  width: 100%;
+  height: 100%;
+}
+@media (max-width: 900px) {
+  .global-share-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .global-share-detail {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+    padding: 16px 0 0;
+  }
+}

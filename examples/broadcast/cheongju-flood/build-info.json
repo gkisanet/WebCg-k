@@ -1,0 +1,11 @@
+{
+  "threeVersion": "0.180.0",
+  "threeSource": "https://registry.npmjs.org/three/-/three-0.180.0.tgz",
+  "engineGzipBytes": 130972,
+  "embeddedJSCharacters": 202575,
+  "jsSha256": "98bde8b18bd69b2cd3ad9ac7f3b59bc33da1f404f8be173db4cd8fc9dfa0d5f0",
+  "externalRuntimeRequests": 0,
+  "chapters": 5,
+  "durationSeconds": 90,
+  "geography": "illustrative reconstruction, not surveyed GIS"
+}

@@ -1,0 +1,39 @@
+.ga-effects {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ga-effect-row {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.ga-effect-trigger {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+}
+.ga-effect-trigger small {
+  margin-left: auto;
+  color: var(--muted-foreground);
+  font-size: calc(10px * var(--ui-font-scale));
+}
+.ga-effect-trigger i {
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+.ga-effect-enabled {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ga-effects-popover input[type="number"] {
+  appearance: textfield;
+}
+.ga-effects-popover input[type="number"]::-webkit-inner-spin-button,
+.ga-effects-popover input[type="number"]::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}

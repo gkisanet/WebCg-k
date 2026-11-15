@@ -1,0 +1,31 @@
+.language-preference {
+  min-width: 0;
+}
+.language-select {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+.language-select select {
+  min-height: 32px;
+  min-width: 100px;
+  padding: 4px 24px 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: inherit;
+  background: var(--background);
+}
+.language-select select:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+.language-preference > small {
+  display: block;
+  margin-top: 4px;
+}
+.login-auth > .language-preference {
+  margin: 12px 0;
+  align-self: flex-start;
+}

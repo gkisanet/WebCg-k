@@ -1,0 +1,85 @@
+.connected-cue-workspace .connected-cue-status {
+  align-items: center;
+}
+.connected-cue-playout-summary {
+  max-width: 100%;
+  min-width: 144px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  justify-content: flex-start;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.connected-cue-playout-summary[data-active="true"] {
+  color: var(--primary);
+}
+.connected-cue-playout-summary[data-attention="true"] {
+  color: var(--destructive);
+}
+.connected-cue-playout-dialog {
+  width: min(520px, calc(100% - 32px));
+  grid-template-columns: minmax(0, 1fr);
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+}
+.connected-cue-playout-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted-foreground);
+  font-size: calc(12px * var(--ui-font-scale));
+}
+.connected-cue-playout-projects {
+  display: grid;
+  gap: 16px;
+  font-size: calc(13px * var(--ui-font-scale));
+}
+.connected-cue-playout-projects > div {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+.connected-cue-playout-projects > div > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.connected-cue-playout-projects p,
+.connected-cue-playout-projects small {
+  margin: 4px 0;
+  color: var(--muted-foreground);
+  font-size: calc(12px * var(--ui-font-scale));
+}
+.connected-cue-playout-projects small {
+  display: block;
+}
+.connected-cue-playout-projects ul {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0;
+  padding-inline-start: 20px;
+}
+.connected-cue-playout-confirmation {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.connected-cue-playout-projects [data-confirmed="true"] {
+  color: var(--primary);
+}
+.cue-tree-label .cue-tree-playout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.cue-tree-playout[data-confirmed="true"] {
+  color: var(--primary);
+}
+.cue-tree-playout > svg {
+  flex-shrink: 0;
+}

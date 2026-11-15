@@ -1,0 +1,108 @@
+.playout-alert-slot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 0 0 28px;
+  min-width: 0;
+  height: 28px;
+  min-height: 28px;
+  padding-top: 2px;
+}
+.playout-workspace .playout-monitor.pgm {
+  position: relative;
+}
+.playout-alert-slot[data-overlay="true"] {
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  right: 4px;
+  z-index: 6;
+  pointer-events: none;
+}
+.playout-alert-band {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 26px;
+  min-height: 0;
+  gap: 6px;
+  padding: 0 6px;
+  color: var(--warning-text);
+  background: var(--warning-bg);
+  border: 1px solid color-mix(in srgb, var(--warning-text) 30%, var(--border));
+  border-left: 3px solid var(--warning-text);
+  font-size: 12px;
+  line-height: 1.2;
+  animation: playout-alert-enter 180ms ease-out;
+}
+.playout-alert-slot[data-overlay="true"] > .playout-alert-band {
+  pointer-events: auto;
+}
+.playout-alert-band > svg,
+.playout-alert-label {
+  flex: 0 0 auto;
+}
+.playout-alert-label {
+  font-size: 11px;
+  font-weight: 700;
+}
+.playout-alert-band .playout-alert-message {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  min-height: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: 3px 0;
+  font: inherit;
+  cursor: pointer;
+}
+.playout-alert-message:hover {
+  text-decoration: underline;
+}
+.playout-alert-message:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.playout-alert-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 2px;
+}
+.playout-alert-actions:empty {
+  display: none;
+}
+.playout-workspace
+  .playout-alert-band
+  .playout-alert-actions
+  [data-slot="button"] {
+  color: inherit;
+  font-size: 11px;
+  line-height: 1;
+  height: 22px;
+  min-height: 22px;
+  padding: 0 5px;
+}
+.playout-alert-dialog p {
+  overflow-wrap: anywhere;
+}
+@keyframes playout-alert-enter {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .playout-alert-band {
+    animation: none;
+  }
+}

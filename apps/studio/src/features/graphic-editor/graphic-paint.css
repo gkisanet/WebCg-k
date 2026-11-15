@@ -1,0 +1,376 @@
+.ga-paint-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px;
+}
+
+.ga-color-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+button.ga-color-value {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 0 8px 0 0;
+  font: inherit;
+  color: var(--muted-foreground);
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  font-size: calc(11px * var(--ui-font-scale));
+}
+
+.ga-field-group .ga-color-swatch-button[data-slot="input-group-control"] {
+  flex: none;
+  width: 28px;
+  height: 24px;
+  min-height: 24px;
+  padding: 2px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s ease;
+}
+
+.ga-field-group
+  .ga-color-swatch-button[data-slot="input-group-control"]:hover:not(
+    :disabled
+  ) {
+  border-color: var(--primary);
+}
+
+.ga-field-group
+  .ga-color-swatch-button[data-slot="input-group-control"]:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.ga-color-swatch-inner {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  background-image: repeating-conic-gradient(#bbb 0% 25%, #fff 0% 50%);
+  background-size: 6px 6px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.ga-color-input-bridge {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  opacity: 0.001;
+  pointer-events: none;
+}
+
+button.ga-color-value:hover:not(:disabled) {
+  color: var(--foreground);
+}
+
+.ga-alpha-control {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ga-alpha-slider-wrap {
+  position: relative;
+  height: 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background-image: repeating-conic-gradient(#bbb 0% 25%, #fff 0% 50%);
+  background-size: 8px 8px;
+  overflow: hidden;
+}
+
+.ga-alpha-slider {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  background: linear-gradient(
+    to right,
+    transparent,
+    var(--ga-alpha-color, #000)
+  );
+  cursor: pointer;
+}
+
+.ga-alpha-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--primary);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+}
+
+.ga-alpha-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--primary);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+}
+
+.ga-paint-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  min-height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font-size: calc(11px * var(--ui-font-scale));
+  background: var(--card);
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+}
+
+.ga-paint-value:hover:not(:disabled) {
+  border-color: var(--primary);
+}
+
+.ga-paint-value:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ga-paint-value > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ga-paint-value small {
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+
+.ga-paint-swatch {
+  width: 23px;
+  height: 23px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  flex-shrink: 0;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--muted) 0 5px,
+    var(--card) 5px 10px
+  );
+}
+
+.ga-paint-popover {
+  --ga-checker: repeating-conic-gradient(#ddd 0% 25%, #fff 0% 50%);
+  position: relative;
+  z-index: 80;
+  width: min(280px, calc(100vw - 24px));
+  max-height: min(720px, var(--radix-popover-content-available-height));
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  color: var(--foreground);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  box-shadow: 0 8px 35px #0003;
+  font-size: calc(12px * var(--ui-font-scale));
+  outline: none;
+}
+
+.ga-paint-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+}
+
+.ga-paint-body > * {
+  flex-shrink: 0;
+}
+
+.ga-paint-popover select {
+  min-width: 0;
+}
+
+.ga-paint-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ga-paint-heading span {
+  font-size: calc(10px * var(--ui-font-scale));
+  color: var(--muted-foreground);
+}
+
+.ga-paint-ramp-zone {
+  padding: 10px 10px 8px;
+}
+
+.ga-paint-ramp {
+  position: relative;
+  height: 30px;
+  border: 1px solid #7777;
+  border-radius: 4px;
+  background-size:
+    100% 100%,
+    12px 12px;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.ga-paint-stop {
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 38px;
+  transform: translate(-50%, -50%);
+  border: 2px solid #fff;
+  border-radius: 4px;
+  background: var(--stop-color);
+  box-shadow: 0 0 0 1px #444;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.ga-paint-stop[aria-pressed="true"] {
+  z-index: 2;
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.ga-paint-stop:focus-visible,
+.ga-gradient-point:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.ga-paint-stop-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ga-paint-stop-actions > span {
+  margin-right: auto;
+  color: var(--muted-foreground);
+}
+
+.ga-paint-native-color {
+  width: 28px;
+  height: 28px;
+  margin-left: 8px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ga-paint-error {
+  color: var(--warning-text);
+}
+
+.ga-paint-geometry {
+  font-size: calc(11px * var(--ui-font-scale));
+}
+
+.ga-paint-geometry summary {
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+
+.ga-paint-geometry .ga-property-pair {
+  margin-top: 8px;
+}
+
+.ga-paint-footer {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+}
+
+.ga-gradient-handles {
+  position: absolute;
+  pointer-events: none;
+}
+
+.ga-gradient-handles svg {
+  overflow: visible;
+  position: absolute;
+  inset: 0;
+}
+
+.ga-gradient-handles line {
+  stroke: #fff;
+  stroke-width: 1.5px;
+}
+
+.ga-gradient-handles .ga-gradient-line-under {
+  stroke: #252525;
+  stroke-width: 3px;
+}
+
+.ga-gradient-point {
+  pointer-events: auto;
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  transform: translate(-50%, -50%);
+  border: 2px solid #fff;
+  outline: 1px solid #252525;
+  background: var(--primary);
+  border-radius: 50%;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.ga-gradient-end {
+  border-radius: 3px;
+}
+
+@media (max-width: 680px) {
+  .ga-paint-popover {
+    width: min(330px, calc(100vw - 24px));
+  }
+}
+
+@media (pointer: coarse) {
+  .ga-paint-stop {
+    width: 24px;
+    height: 44px;
+  }
+
+  .ga-gradient-point {
+    width: 32px;
+    height: 32px;
+  }
+}

@@ -1,0 +1,159 @@
+.source-review-panel {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.source-review-panel p {
+  font-size: calc(12px * var(--ui-font-scale));
+  line-height: 1.55;
+}
+.source-review-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  font-size: calc(12px * var(--ui-font-scale));
+}
+.source-review-toolbar > span {
+  margin-right: auto;
+}
+.source-review-panel .source-review-alert {
+  padding: 8px;
+  background: var(--muted);
+  border-left: 2px solid var(--primary);
+  border-radius: 3px;
+}
+.source-review-block {
+  border-top: 1px solid var(--border);
+}
+.source-review-block > summary {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  gap: 4px 8px;
+  align-items: center;
+  padding: 10px 0;
+  cursor: pointer;
+  list-style: none;
+  font-size: calc(12px * var(--ui-font-scale));
+}
+.source-review-block > summary::-webkit-details-marker {
+  display: none;
+}
+.source-review-block > summary > span {
+  grid-column: 2;
+  color: var(--muted-foreground);
+  font-size: calc(11px * var(--ui-font-scale));
+}
+.source-review-block > summary > svg {
+  transition: transform 120ms ease;
+  transform: rotate(-90deg);
+}
+.source-review-block[open] > summary > svg {
+  transform: rotate(0deg);
+}
+.source-review-block > summary:focus-visible,
+.source-review-values > summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.source-review-facet {
+  padding: 4px 0 12px;
+  border-bottom: 1px solid var(--border);
+}
+.source-review-panel .source-review-check {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 8px 0 4px;
+  cursor: pointer;
+}
+.source-review-panel .source-review-check > input {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  margin: 2px 0 0;
+  accent-color: var(--primary);
+}
+.source-review-check:has(input:disabled) {
+  cursor: default;
+}
+.source-review-panel .source-review-comparison {
+  margin: 4px 0 8px;
+  color: var(--muted-foreground);
+}
+.source-review-values > summary {
+  width: fit-content;
+  cursor: pointer;
+  font-size: calc(12px * var(--ui-font-scale));
+}
+.source-review-values dl {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0;
+}
+.source-review-values dl > div {
+  min-width: 0;
+  padding: 8px;
+  background: var(--muted);
+  border-radius: 4px;
+}
+.source-review-values dt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-size: calc(11px * var(--ui-font-scale));
+  color: var(--muted-foreground);
+}
+.source-review-values dt > small {
+  font: inherit;
+}
+.source-review-values dd {
+  margin: 4px 0 0;
+  max-height: 180px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: calc(12px * var(--ui-font-scale));
+  line-height: 1.55;
+}
+.source-review-panel .source-review-choice {
+  gap: 4px;
+  margin: 12px 0 0;
+}
+.source-review-panel .source-review-choice > small {
+  color: var(--muted-foreground);
+  line-height: 1.45;
+}
+.source-review-apply,
+.source-review-additions {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.source-review-additions h4 {
+  font-size: calc(12px * var(--ui-font-scale));
+  margin: 0 0 8px;
+}
+.source-review-apply > button {
+  width: 100%;
+  min-width: 0;
+  white-space: normal;
+  height: auto;
+  min-height: 30px;
+  padding-block: 8px;
+}
+.source-review-placement {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px;
+  margin: 8px 0;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+}
+.source-review-placement :where(input, select) {
+  width: 100%;
+  min-width: 0;
+}

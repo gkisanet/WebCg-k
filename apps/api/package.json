@@ -1,0 +1,30 @@
+{
+  "name": "@webcg/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "migrate": "tsx src/migrate.ts",
+    "bootstrap": "tsx src/bootstrap.ts",
+    "asset-permission": "tsx src/approve-external-asset.ts",
+    "local": "tsx src/local-dev.ts",
+    "member-job-role": "tsx src/member-job-role.ts",
+    "local:demo": "tsx src/local-demo.ts",
+    "automation-worker": "tsx src/automation-worker.ts"
+  },
+  "dependencies": {
+    "@webcg/contracts": "workspace:*",
+    "fastify": "5.12.7",
+    "fontkit": "2.0.4",
+    "pg": "8.23.1",
+    "playwright": "1.63.0",
+    "sharp": "0.35.5",
+    "tsx": "4.23.15",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/pg": "8.23.1"
+  },
+  "license": "Apache-2.0"
+}

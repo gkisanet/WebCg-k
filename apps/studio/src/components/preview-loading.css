@@ -1,0 +1,14 @@
+.preview-loading,
+.preview-loading-inline {
+  color: var(--muted-foreground);
+  font-size: calc(11px * var(--ui-font-scale));
+}
+.preview-loading {
+  position: absolute;
+  inset-inline: 8px;
+  bottom: 4px;
+  color: #ced8dd;
+}
+.preview-loading-inline {
+  margin-inline-start: 8px;
+}

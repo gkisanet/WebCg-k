@@ -1,0 +1,213 @@
+.ai-management {
+  min-width: 0;
+}
+.ai-tabs {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+  overflow-x: auto;
+}
+.ai-tabs a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 2px;
+  color: var(--muted-foreground);
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+}
+.ai-tabs a[aria-current="page"] {
+  color: var(--primary);
+  border-color: var(--primary);
+  font-weight: 700;
+}
+.ai-session-note {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  color: var(--muted-foreground);
+  font-size: calc(11px * var(--ui-font-scale));
+}
+.ai-toolbar {
+  margin-bottom: 16px;
+}
+.ai-toolbar select,
+.ai-fields select {
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 5px;
+  padding: 8px 10px;
+  min-height: 40px;
+  max-width: 100%;
+}
+.ai-capabilities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  color: var(--muted-foreground);
+  font-size: calc(11px * var(--ui-font-scale));
+}
+.ai-status-ready {
+  color: var(--positive-text);
+  background: var(--positive-bg);
+  border-color: transparent;
+}
+.ai-muted,
+.ai-footnote {
+  color: var(--muted-foreground);
+}
+.ai-footnote {
+  margin-top: 16px;
+  font-size: calc(11px * var(--ui-font-scale));
+  line-height: 1.7;
+}
+.ai-empty {
+  background: var(--card);
+  border: 1px solid var(--border);
+  text-align: center;
+  padding: 32px 16px;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+.ai-error {
+  padding: 12px;
+  border-radius: 5px;
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.ai-notice {
+  margin-bottom: 12px;
+  color: var(--positive-text);
+}
+.ai-dialog {
+  width: min(640px, calc(100vw - 24px));
+  max-width: min(640px, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  overflow: hidden;
+}
+.ai-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  overflow: auto;
+}
+.ai-fields {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+.ai-fields > label {
+  display: grid;
+  gap: 8px;
+  font-size: calc(12px * var(--ui-font-scale));
+}
+.ai-fields :where(label) small {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: calc(11px * var(--ui-font-scale));
+  font-weight: 400;
+}
+.ai-fields .ai-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  line-height: 1.6;
+}
+.ai-check input {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  margin-top: 3px;
+  accent-color: var(--primary);
+}
+.ai-model-choices,
+.ai-capability-options {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.ai-model-choices legend,
+.ai-capability-options legend {
+  padding: 0 4px;
+  font-weight: 700;
+}
+.ai-capability-options {
+  grid-template-columns: 1fr 1fr;
+}
+.ai-impact {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  line-height: 1.7;
+}
+.ai-impact p {
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+.ai-impact small {
+  color: var(--muted-foreground);
+}
+.ai-inline-note {
+  padding: 10px 12px;
+  background: var(--secondary);
+  color: var(--muted-foreground);
+  border-radius: 5px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.ai-form [data-slot="dialog-footer"] {
+  position: sticky;
+  bottom: 0;
+  padding: 12px 0 0;
+  background: var(--background);
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+@media (max-width: 680px) {
+  .ai-tabs {
+    gap: 16px;
+  }
+  .ai-session-note {
+    align-items: flex-start;
+  }
+  .ai-session-note button {
+    flex-shrink: 0;
+  }
+  .ai-toolbar select {
+    flex: 1;
+    min-width: 0;
+  }
+  .ai-dialog {
+    padding: 20px 16px;
+  }
+  .ai-form [data-slot="dialog-footer"] {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .ai-fields .ai-check {
+    min-height: 40px;
+    align-items: center;
+  }
+}
+.ai-usage-dialog {
+  width: min(1220px, calc(100vw - 24px));
+  max-width: 1220px;
+  max-height: 90dvh;
+  overflow-y: auto;
+}

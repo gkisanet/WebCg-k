@@ -1,0 +1,815 @@
+[
+  {
+    "key": "required",
+    "draft": {
+      "schemaVersion": 1,
+      "workspaceId": "webcg-v2-local",
+      "id": "0510457a-6d09-47e5-b75a-f64ab882c283",
+      "revision": 3,
+      "graphicId": "e918706b-ce89-4947-952f-3d78fa1cf329",
+      "basePublication": {
+        "id": "e918706b-ce89-4947-952f-3d78fa1cf329",
+        "revision": 1
+      },
+      "metadata": {
+        "title": "항목 편집 원본 8c551d92",
+        "programIds": [],
+        "purposeRef": null
+      },
+      "scene": {
+        "schemaVersion": 5,
+        "id": "8f1077c3-566a-408f-865a-a4c5e8c17cfd",
+        "revision": 6,
+        "width": 1920,
+        "height": 1080,
+        "background": "#00000000",
+        "fonts": [
+          {
+            "id": "font-black-han-sans-regular",
+            "revision": 1,
+            "url": "/api/v2/workspaces/webcg-v2-local/assets/font-black-han-sans-regular/revisions/1/content",
+            "weight": 400,
+            "style": "normal"
+          }
+        ],
+        "assets": [],
+        "fields": [
+          {
+            "id": "f494d63d-4bb4-4208-a9b7-6b0c1741fbc4",
+            "label": "문구 입력",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "assetFamilies": [],
+        "elements": [
+          {
+            "id": "269c42f4-fb57-4a52-9a22-98595212e896",
+            "x": 160,
+            "y": 760,
+            "width": 960,
+            "height": 160,
+            "rotationDeg": 0,
+            "origin": {
+              "x": 0.5,
+              "y": 0.5
+            },
+            "clip": null,
+            "opacity": 1,
+            "blendMode": "normal",
+            "mask": null,
+            "effects": [],
+            "type": "text",
+            "text": "텍스트",
+            "fieldId": "f494d63d-4bb4-4208-a9b7-6b0c1741fbc4",
+            "font": {
+              "id": "font-black-han-sans-regular",
+              "revision": 1
+            },
+            "fontSize": 64,
+            "lineHeight": 80,
+            "letterSpacing": 0,
+            "align": "left",
+            "verticalAlign": "middle",
+            "wrap": "grapheme",
+            "overflow": "clip",
+            "color": "#ffffff",
+            "layoutItem": null,
+            "layoutText": null,
+            "textFormatting": null
+          }
+        ]
+      },
+      "form": [
+        {
+          "fieldId": "f494d63d-4bb4-4208-a9b7-6b0c1741fbc4",
+          "help": "",
+          "semanticId": null
+        }
+      ],
+      "elementMetadata": [
+        {
+          "nodeId": "269c42f4-fb57-4a52-9a22-98595212e896",
+          "label": "텍스트",
+          "locked": false
+        }
+      ],
+      "exposedProperties": [
+        {
+          "id": "269c42f4-fb57-4a52-9a22-98595212e896:fontSize",
+          "nodeId": "269c42f4-fb57-4a52-9a22-98595212e896",
+          "property": "fontSize"
+        },
+        {
+          "id": "269c42f4-fb57-4a52-9a22-98595212e896:x",
+          "nodeId": "269c42f4-fb57-4a52-9a22-98595212e896",
+          "property": "x"
+        }
+      ]
+    }
+  },
+  {
+    "key": "rich",
+    "draft": {
+      "schemaVersion": 1,
+      "workspaceId": "webcg-v2-local",
+      "id": "164b9304-cbe0-41a4-a56e-5dedff87aba1",
+      "revision": 2,
+      "graphicId": "22d10383-e35a-445f-b6e2-8552e5b59f18",
+      "basePublication": null,
+      "metadata": {
+        "title": "직접 문자 검증 5053bcd2",
+        "programIds": [],
+        "purposeRef": null
+      },
+      "scene": {
+        "schemaVersion": 5,
+        "id": "a663e98d-b9a8-444c-bbb3-17ddfefad4cc",
+        "revision": 8,
+        "width": 1920,
+        "height": 1080,
+        "background": "#00000000",
+        "fonts": [
+          {
+            "id": "font-suit-regular",
+            "revision": 1,
+            "url": "/api/v2/workspaces/webcg-v2-local/assets/font-suit-regular/revisions/1/content",
+            "weight": 400,
+            "style": "normal"
+          }
+        ],
+        "assets": [],
+        "fields": [],
+        "assetFamilies": [],
+        "elements": [
+          {
+            "id": "a021fd6f-1860-419f-b99c-4e6d44ae7b12",
+            "x": 160,
+            "y": 760,
+            "width": 960,
+            "height": 160,
+            "rotationDeg": 0,
+            "origin": {
+              "x": 0.5,
+              "y": 0.5
+            },
+            "clip": null,
+            "opacity": 1,
+            "blendMode": "normal",
+            "mask": null,
+            "effects": [],
+            "type": "text",
+            "text": "방송 그래픽 직접 편집",
+            "fieldId": null,
+            "font": {
+              "id": "font-suit-regular",
+              "revision": 1
+            },
+            "fontSize": 64,
+            "lineHeight": 80,
+            "letterSpacing": 0,
+            "align": "left",
+            "verticalAlign": "middle",
+            "wrap": "grapheme",
+            "overflow": "clip",
+            "color": "#ffffff",
+            "layoutItem": null,
+            "layoutText": null,
+            "textFormatting": {
+              "sourceText": "방송 그래픽 직접 편집",
+              "runs": [
+                {
+                  "start": 0,
+                  "end": 2,
+                  "style": {
+                    "color": "#ff0000"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "form": [],
+      "elementMetadata": [
+        {
+          "nodeId": "a021fd6f-1860-419f-b99c-4e6d44ae7b12",
+          "label": "텍스트",
+          "locked": false
+        }
+      ],
+      "exposedProperties": []
+    }
+  },
+  {
+    "key": "field-default",
+    "draft": {
+      "schemaVersion": 1,
+      "workspaceId": "webcg-v2-local",
+      "id": "a4ea17e6-9497-4d5a-8dad-5cad3390f61b",
+      "revision": 3,
+      "graphicId": "f1b41002-0985-48fe-9309-3ed09ec61fe6",
+      "basePublication": null,
+      "metadata": {
+        "title": "저녁의 이야기 / 이름 자막",
+        "programIds": [],
+        "purposeRef": null
+      },
+      "scene": {
+        "schemaVersion": 5,
+        "id": "855e6c5c-3fa6-4bd7-8420-8285fa45ac57",
+        "revision": 4,
+        "width": 1920,
+        "height": 1080,
+        "background": "#00000000",
+        "fonts": [
+          {
+            "id": "font-suit-regular",
+            "revision": 1,
+            "url": "/api/v2/workspaces/webcg-v2-local/assets/font-suit-regular/revisions/1/content",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "id": "font-suit-bold",
+            "revision": 1,
+            "url": "/api/v2/workspaces/webcg-v2-local/assets/font-suit-bold/revisions/1/content",
+            "weight": 700,
+            "style": "normal"
+          }
+        ],
+        "assets": [],
+        "fields": [
+          {
+            "id": "name",
+            "label": "이름",
+            "type": "string",
+            "required": false,
+            "default": "김하늘"
+          },
+          {
+            "id": "role",
+            "label": "직함",
+            "type": "string",
+            "required": false,
+            "default": "문화기획자"
+          }
+        ],
+        "assetFamilies": [],
+        "elements": [
+          {
+            "id": "ae0f593d-22eb-440e-b7af-13bb2369f591",
+            "x": 160,
+            "y": 738,
+            "width": 590,
+            "height": 230,
+            "rotationDeg": 0,
+            "origin": {
+              "x": 0.5,
+              "y": 0.5
+            },
+            "clip": null,
+            "opacity": 1,
+            "blendMode": "normal",
+            "mask": null,
+            "effects": [],
+            "type": "rect",
+            "fill": "#205b61",
+            "layoutItem": null
+          },
+          {
+            "id": "fda2b31d-38ff-43cc-b94c-68b2bba8993b",
+            "x": 160,
+            "y": 738,
+            "width": 22,
+            "height": 230,
+            "rotationDeg": 0,
+            "origin": {
+              "x": 0.5,
+              "y": 0.5
+            },
+            "clip": null,
+            "opacity": 1,
+            "blendMode": "normal",
+            "mask": null,
+            "effects": [],
+            "type": "rect",
+            "fill": "#dbc995",
+            "layoutItem": null
+          },
+          {
+            "id": "61179417-2f15-4cf9-862b-7a1f9b39a4b4",
+            "x": 230,
+            "y": 760,
+            "width": 346,
+            "height": 126,
+            "rotationDeg": 0,
+            "origin": {
+              "x": 0.5,
+              "y": 0.5
+            },
+            "clip": null,
+            "opacity": 1,
+            "blendMode": "normal",
+            "mask": null,
+            "effects": [],
+            "type": "text",
+            "text": "김하늘",
+            "fieldId": "name",
+            "font": {
+              "id": "font-suit-bold",
+              "revision": 1
+            },
+            "fontSize": 130,
+            "lineHeight": 126,
+            "letterSpacing": 0,
+            "align": "left",
+            "verticalAlign": "middle",
+            "wrap": "grapheme",
+            "overflow": "clip",
+            "color": "#ffffff",
+            "layoutItem": null,
+            "layoutText": null,
+            "textFormatting": null
+          },
+          {
+            "id": "faf1abf1-ba1d-4b45-b881-5b7a984b90d6",
+            "x": 236,
+            "y": 888,
+            "width": 470,
+            "height": 54,
+            "rotationDeg": 0,
+            "origin": {
+              "x": 0.5,
+              "y": 0.5
+            },
+            "clip": null,
+            "opacity": 1,
+            "blendMode": "normal",
+            "mask": null,
+            "effects": [],
+            "type": "text",
+            "text": "문화기획자",
+            "fieldId": "role",
+            "font": {
+              "id": "font-suit-bold",
+              "revision": 1
+            },
+            "fontSize": 40,
+            "lineHeight": 52,
+            "letterSpacing": 0,
+            "align": "left",
+            "verticalAlign": "middle",
+            "wrap": "grapheme",
+            "overflow": "clip",
+            "color": "#ffffff",
+            "layoutItem": null,
+            "layoutText": null,
+            "textFormatting": null
+          }
+        ]
+      },
+      "form": [
+        {
+          "fieldId": "name",
+          "help": "",
+          "semanticId": null
+        },
+        {
+          "fieldId": "role",
+          "help": "",
+          "semanticId": null
+        }
+      ],
+      "elementMetadata": [
+        {
+          "nodeId": "ae0f593d-22eb-440e-b7af-13bb2369f591",
+          "label": "배경",
+          "locked": false
+        },
+        {
+          "nodeId": "fda2b31d-38ff-43cc-b94c-68b2bba8993b",
+          "label": "장식선",
+          "locked": true
+        },
+        {
+          "nodeId": "61179417-2f15-4cf9-862b-7a1f9b39a4b4",
+          "label": "이름",
+          "locked": false
+        },
+        {
+          "nodeId": "faf1abf1-ba1d-4b45-b881-5b7a984b90d6",
+          "label": "직함",
+          "locked": false
+        }
+      ],
+      "exposedProperties": []
+    }
+  },
+  {
+    "key": "group-family-damaged",
+    "draft": {
+      "schemaVersion": 1,
+      "workspaceId": "webcg-v2-local",
+      "id": "local-auth-check-0644c6b1-c5d2-45e1-b86b-14edd5fa1cea",
+      "revision": 1,
+      "graphicId": "local-auth-graphic-623e4e94-20a9-44b0-bf43-2577b81eaddb",
+      "basePublication": null,
+      "metadata": {
+        "title": "로컬 인증 연결 검증 — 합성 초안",
+        "programIds": ["weekend"],
+        "purposeRef": null
+      },
+      "scene": {
+        "schemaVersion": 5,
+        "id": "studio-media-fixture",
+        "revision": 1,
+        "width": 1920,
+        "height": 1080,
+        "background": "#172b32",
+        "fonts": [
+          {
+            "id": "suit",
+            "revision": 1,
+            "url": "/SUIT-Regular.woff2",
+            "weight": 400,
+            "style": "normal"
+          }
+        ],
+        "assets": [
+          {
+            "id": "hd",
+            "revision": 1,
+            "url": "/media-hd.png"
+          },
+          {
+            "id": "uhd",
+            "revision": 1,
+            "url": "/media-uhd.png"
+          },
+          {
+            "id": "alpha-mask",
+            "revision": 1,
+            "url": "/alpha-mask.png"
+          }
+        ],
+        "fields": [
+          {
+            "id": "title-field",
+            "label": "제목",
+            "type": "string",
+            "required": false,
+            "default": "이미지와 데이터를 함께 확인합니다"
+          },
+          {
+            "id": "photo-field",
+            "label": "사진",
+            "type": "image",
+            "required": false,
+            "default": {
+              "type": "family",
+              "family": {
+                "id": "photo",
+                "revision": 1
+              }
+            }
+          }
+        ],
+        "assetFamilies": [
+          {
+            "id": "photo",
+            "revision": 1,
+            "compositionId": "quadrants",
+            "canonicalWidth": 3840,
+            "canonicalHeight": 2160,
+            "variants": [
+              {
+                "id": "hd",
+                "asset": {
+                  "id": "hd",
+                  "revision": 1
+                },
+                "pixelWidth": 1920,
+                "pixelHeight": 1080,
+                "sha256": "83653e0015e4fb4a22cfda95ba81ecbce85d830249795d00ee9d45126dde9ecf",
+                "compositionId": "quadrants",
+                "orientation": "normalized"
+              },
+              {
+                "id": "uhd",
+                "asset": {
+                  "id": "uhd",
+                  "revision": 1
+                },
+                "pixelWidth": 3840,
+                "pixelHeight": 2160,
+                "sha256": "c61adcd9ac7de2b9139b36bfa2bbd7931be4629067655ad4a38cfc6eecfc5469",
+                "compositionId": "quadrants",
+                "orientation": "normalized"
+              }
+            ]
+          }
+        ],
+        "elements": [
+          {
+            "id": "media-group",
+            "x": 160,
+            "y": 120,
+            "width": 1600,
+            "height": 840,
+            "rotationDeg": 0,
+            "origin": {
+              "x": 0,
+              "y": 0
+            },
+            "clip": null,
+            "opacity": 1,
+            "blendMode": "normal",
+            "mask": null,
+            "effects": [],
+            "type": "group",
+            "layoutItem": null,
+            "layout": null,
+            "background": null,
+            "children": [
+              {
+                "id": "photo",
+                "x": 0,
+                "y": 0,
+                "width": 960,
+                "height": 540,
+                "rotationDeg": 0,
+                "origin": {
+                  "x": 0.5,
+                  "y": 0.5
+                },
+                "clip": null,
+                "opacity": 1,
+                "blendMode": "normal",
+                "mask": null,
+                "effects": [],
+                "type": "image",
+                "fieldId": "photo-field",
+                "source": {
+                  "type": "family",
+                  "family": {
+                    "id": "photo",
+                    "revision": 1
+                  }
+                },
+                "crop": {
+                  "x": 0.25,
+                  "y": 0.25,
+                  "width": 0.5,
+                  "height": 0.5
+                },
+                "fit": "contain",
+                "layoutItem": null
+              },
+              {
+                "id": "title",
+                "x": 0,
+                "y": 600,
+                "width": 1600,
+                "height": 180,
+                "rotationDeg": 0,
+                "origin": {
+                  "x": 0.5,
+                  "y": 0.5
+                },
+                "clip": null,
+                "opacity": 1,
+                "blendMode": "normal",
+                "mask": null,
+                "effects": [],
+                "type": "text",
+                "text": "작성 원본 제목",
+                "fieldId": "title-field",
+                "font": {
+                  "id": "suit",
+                  "revision": 1
+                },
+                "fontSize": 86,
+                "lineHeight": 108,
+                "letterSpacing": -1,
+                "align": "left",
+                "verticalAlign": "middle",
+                "wrap": "grapheme",
+                "overflow": "clip",
+                "color": "#ffffff",
+                "layoutItem": null,
+                "layoutText": null,
+                "textFormatting": null
+              }
+            ]
+          }
+        ]
+      },
+      "form": [
+        {
+          "fieldId": "title-field",
+          "help": "",
+          "semanticId": null
+        },
+        {
+          "fieldId": "photo-field",
+          "help": "",
+          "semanticId": null
+        }
+      ],
+      "elementMetadata": [
+        {
+          "nodeId": "title",
+          "label": "출연자 이름",
+          "locked": false
+        }
+      ],
+      "exposedProperties": [
+        {
+          "id": "visibility",
+          "nodeId": "media-group",
+          "property": "opacity"
+        },
+        {
+          "id": "title-color",
+          "nodeId": "title",
+          "property": "color"
+        },
+        {
+          "id": "title-size",
+          "nodeId": "title",
+          "property": "fontSize"
+        },
+        {
+          "id": "photo-fit",
+          "nodeId": "photo",
+          "property": "fit"
+        },
+        {
+          "id": "photo-crop",
+          "nodeId": "photo",
+          "property": "crop"
+        }
+      ]
+    }
+  },
+  {
+    "key": "required-default-authoring",
+    "draft": {
+      "schemaVersion": 1,
+      "workspaceId": "webcg-v2-local",
+      "id": "d6999cb3-52bb-4e39-8dba-80b5b5397843",
+      "revision": 1,
+      "graphicId": "5944d376-4ee5-41be-9d17-a99e53a6150c",
+      "basePublication": null,
+      "metadata": {
+        "title": "버전 검증 1b4fad8f",
+        "programIds": ["1f9fed6a-90c0-4a95-ae1d-3a6ba71d3d97"],
+        "purposeRef": null
+      },
+      "scene": {
+        "schemaVersion": 5,
+        "id": "c8c4e989-7ecf-4909-a80d-8d02d6f31e27",
+        "revision": 8,
+        "width": 1920,
+        "height": 1080,
+        "background": "#00000000",
+        "fonts": [
+          {
+            "id": "font-black-han-sans-regular",
+            "revision": 1,
+            "url": "/api/v2/workspaces/webcg-v2-local/assets/font-black-han-sans-regular/revisions/1/content",
+            "weight": 400,
+            "style": "normal"
+          }
+        ],
+        "assets": [
+          {
+            "id": "d6a9fe02-fa15-4208-8e3f-904b23a3f913",
+            "revision": 1,
+            "url": "/api/v2/workspaces/webcg-v2-local/assets/d6a9fe02-fa15-4208-8e3f-904b23a3f913/revisions/1/content"
+          }
+        ],
+        "fields": [
+          {
+            "id": "96584f95-9b0d-4f95-90c2-4c840a9af555",
+            "label": "문구 입력",
+            "type": "string",
+            "required": true,
+            "default": "출연자 이름"
+          },
+          {
+            "id": "d1dbed25-ef20-4f53-bab7-cc5d7f0d83df",
+            "label": "이미지 입력",
+            "type": "image",
+            "required": true,
+            "default": {
+              "type": "asset",
+              "asset": {
+                "id": "d6a9fe02-fa15-4208-8e3f-904b23a3f913",
+                "revision": 1
+              }
+            }
+          }
+        ],
+        "assetFamilies": [],
+        "elements": [
+          {
+            "id": "8a29d172-db39-4fcc-914b-f0788a6d4645",
+            "x": 160,
+            "y": 760,
+            "width": 960,
+            "height": 160,
+            "rotationDeg": 0,
+            "origin": {
+              "x": 0.5,
+              "y": 0.5
+            },
+            "clip": null,
+            "opacity": 1,
+            "blendMode": "normal",
+            "mask": null,
+            "effects": [],
+            "type": "text",
+            "text": "텍스트",
+            "fieldId": "96584f95-9b0d-4f95-90c2-4c840a9af555",
+            "font": {
+              "id": "font-black-han-sans-regular",
+              "revision": 1
+            },
+            "fontSize": 64,
+            "lineHeight": 80,
+            "letterSpacing": 0,
+            "align": "left",
+            "verticalAlign": "middle",
+            "wrap": "grapheme",
+            "overflow": "clip",
+            "color": "#ffffff",
+            "layoutItem": null,
+            "layoutText": null,
+            "textFormatting": null
+          },
+          {
+            "id": "fd75a470-9850-4a3a-95fa-4d97c0c393f7",
+            "x": 160,
+            "y": 760,
+            "width": 320,
+            "height": 320,
+            "rotationDeg": 0,
+            "origin": {
+              "x": 0.5,
+              "y": 0.5
+            },
+            "clip": null,
+            "opacity": 1,
+            "blendMode": "normal",
+            "mask": null,
+            "effects": [],
+            "type": "image",
+            "fieldId": "d1dbed25-ef20-4f53-bab7-cc5d7f0d83df",
+            "source": {
+              "type": "asset",
+              "asset": {
+                "id": "d6a9fe02-fa15-4208-8e3f-904b23a3f913",
+                "revision": 1
+              }
+            },
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "contain",
+            "layoutItem": null
+          }
+        ]
+      },
+      "form": [
+        {
+          "fieldId": "96584f95-9b0d-4f95-90c2-4c840a9af555",
+          "help": "",
+          "semanticId": null
+        },
+        {
+          "fieldId": "d1dbed25-ef20-4f53-bab7-cc5d7f0d83df",
+          "help": "",
+          "semanticId": null
+        }
+      ],
+      "elementMetadata": [
+        {
+          "nodeId": "8a29d172-db39-4fcc-914b-f0788a6d4645",
+          "label": "텍스트",
+          "locked": false
+        },
+        {
+          "nodeId": "fd75a470-9850-4a3a-95fa-4d97c0c393f7",
+          "label": "이미지",
+          "locked": false
+        }
+      ],
+      "exposedProperties": []
+    }
+  }
+]

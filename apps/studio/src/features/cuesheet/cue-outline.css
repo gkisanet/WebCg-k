@@ -1,0 +1,192 @@
+.cue-outline-tree,
+.cue-outline-tree ul,
+.cue-outline-tree li {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.cue-outline-tree {
+  --cue-tree-stroke: 2px;
+  --cue-tree-corner: 8px;
+  padding: 8px;
+  min-width: 0;
+}
+.cue-tree-keyboard-help {
+  margin: 0;
+  padding: 8px 12px 0;
+  font-size: calc(11px * var(--ui-font-scale));
+  line-height: 1.6;
+  color: var(--muted-foreground);
+}
+.cue-outline-tree [role="treeitem"] {
+  outline: none;
+}
+.cue-outline-tree
+  :where([role="treeitem"]:focus)
+  > [data-slot="tree-view-item"] {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.cue-outline-tree [data-slot="tree-view-item"] {
+  --cue-tree-line: color-mix(in srgb, var(--foreground) 45%, var(--card));
+  min-height: 58px;
+  height: auto;
+  gap: 2px;
+  border-radius: 8px;
+  margin: 2px 0;
+  border: 1px solid transparent;
+  color: var(--foreground);
+}
+.cue-tree-guides {
+  position: absolute;
+  inset: -4px 0;
+  pointer-events: none;
+  color: var(--cue-tree-line);
+}
+.cue-tree-guide,
+.cue-tree-guide-stem {
+  position: absolute;
+  inset-block: 0;
+  width: 22px;
+}
+.cue-tree-guide::before,
+.cue-tree-guide-stem::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  border-inline-start: var(--cue-tree-stroke) solid currentColor;
+}
+.cue-tree-guide[data-elbow]::after {
+  content: "";
+  position: absolute;
+  inset-block: 0 50%;
+  inset-inline: 0;
+  border-inline-start: var(--cue-tree-stroke) solid currentColor;
+  border-block-end: var(--cue-tree-stroke) solid currentColor;
+  border-end-start-radius: var(--cue-tree-corner);
+}
+.cue-tree-guide[data-elbow][data-last]::before {
+  display: none;
+}
+.cue-tree-guide-stem {
+  inset-block-start: calc(50% + 16px);
+}
+.cue-outline-tree .cue-tree-section {
+  background: var(--secondary);
+  border-color: var(--border);
+  min-height: 60px;
+  margin-top: 12px;
+}
+.cue-outline-tree > li:first-child > .cue-tree-section {
+  margin-top: 0;
+}
+.cue-outline-tree .cue-tree-graphic {
+  background: var(--card);
+}
+.cue-tree-graphic:hover {
+  --cue-tree-line: color-mix(in srgb, var(--primary) 55%, var(--border));
+}
+.cue-outline-tree [data-selected="true"] .cue-tree-guide[data-elbow],
+.cue-outline-tree [data-selected="true"] .cue-tree-guide-stem {
+  color: var(--primary);
+}
+.cue-outline-tree [data-selected="true"] {
+  background: color-mix(in srgb, var(--primary) 9%, var(--card));
+  border-color: var(--primary);
+  box-shadow: inset 3px 0 var(--primary);
+}
+.cue-outline-tree .cue-tree-section[data-selected="true"] {
+  background: color-mix(in srgb, var(--primary) 14%, var(--secondary));
+}
+.cue-outline-tree .cue-tree-select {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  gap: 8px;
+  padding: 8px 4px;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  background: transparent;
+}
+.cue-tree-select > svg {
+  flex-shrink: 0;
+}
+.cue-tree-section .cue-tree-select > svg {
+  color: var(--primary);
+}
+.cue-tree-label {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+.cue-tree-label strong {
+  font-size: calc(12px * var(--ui-font-scale));
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+  font-weight: 500;
+}
+.cue-tree-section .cue-tree-label strong {
+  font-weight: 750;
+}
+.cue-tree-label small {
+  display: block;
+  font-size: calc(10px * var(--ui-font-scale));
+  color: var(--muted-foreground);
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.cue-outline-tree .cue-tree-toggle,
+.cue-tree-chevron-space {
+  width: 32px;
+  flex: 0 0 32px;
+}
+.cue-tree-count {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+.cue-outline-tree .cue-drag-handle {
+  align-self: stretch;
+  width: 25px;
+  flex: 0 0 25px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: grab;
+}
+.cue-outline-tree [data-drop="before"] {
+  box-shadow: inset 0 3px var(--primary);
+}
+.cue-outline-tree [data-drop="after"] {
+  box-shadow: inset 0 -3px var(--primary);
+}
+.cue-outline-tree [data-drop="inside"] {
+  outline: 2px dashed var(--primary);
+  outline-offset: -3px;
+}
+.cue-tree-group-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.cue-outline-tree .cue-work-order {
+  font-size: calc(11px * var(--ui-font-scale));
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+.cue-outline-tree .cue-drag-handle:active {
+  cursor: grabbing;
+}

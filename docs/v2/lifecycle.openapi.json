@@ -1,0 +1,1736 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "WebCG managed resource lifecycle API",
+    "version": "2.0.0",
+    "description": "Seven operations across nine managed kinds. Long-term archive, explicit deletion scheduling, restore, logical purge, inspection and actor-owned recovery. Maintenance is internal. See resource-lifecycle-api.md."
+  },
+  "servers": [
+    {
+      "url": "/api/v2"
+    }
+  ],
+  "paths": {
+    "/workspaces/{workspaceId}/resources/{kind}/trash": {
+      "get": {
+        "operationId": "listArchivedResources",
+        "summary": "List accessible archived resources",
+        "description": "ID cursor after access filtering. Continue with nextCursor; no frozen snapshot. blockedReason in this list is not recomputed; inspect before a mutation.",
+        "security": [
+          {
+            "UserBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "graphic",
+                "image",
+                "font",
+                "grid",
+                "html",
+                "bundle",
+                "cuesheet",
+                "program",
+                "project"
+              ]
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lifecycle state or historical operation receipt. Purge success does not imply physical deletion of retained referenced data.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request/schema or lifecycle action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid user token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current kind-specific capability or membership is insufficient.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Missing/inaccessible/purged source; a historical receipt may still be recovered.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision/idempotency/state conflict or resource_in_use. Preserve local intent and inspect current state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "JSON body exceeds 2 MiB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported content type; writes require application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service/integrity/response outcome uncertain; query original receipt before retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-body-limit-bytes": 2097152,
+        "x-authority": "Current kind-specific capabilities and workspace membership. Private sources require ownership, or explicit original workspace sharing for images. Publication output grants do not authorize lifecycle management.",
+        "x-recovery": "ID cursor after access filtering. Continue with nextCursor; no frozen snapshot. blockedReason in this list is not recomputed; inspect before a mutation."
+      }
+    },
+    "/workspaces/{workspaceId}/resources/{kind}/{resourceId}/lifecycle": {
+      "get": {
+        "operationId": "inspectResourceLifecycle",
+        "summary": "Inspect current resource and lifecycle revisions",
+        "description": "Use both revision and lifecycleRevision for the next change. blockedReason is an advisory snapshot for archive/purge; the server rechecks under locks. Purged resource returns 404.",
+        "security": [
+          {
+            "UserBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "graphic",
+                "image",
+                "font",
+                "grid",
+                "html",
+                "bundle",
+                "cuesheet",
+                "program",
+                "project"
+              ]
+            }
+          },
+          {
+            "name": "resourceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lifecycle state or historical operation receipt. Purge success does not imply physical deletion of retained referenced data.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request/schema or lifecycle action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid user token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current kind-specific capability or membership is insufficient.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Missing/inaccessible/purged source; a historical receipt may still be recovered.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision/idempotency/state conflict or resource_in_use. Preserve local intent and inspect current state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "JSON body exceeds 2 MiB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported content type; writes require application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service/integrity/response outcome uncertain; query original receipt before retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-body-limit-bytes": 2097152,
+        "x-authority": "Current kind-specific capabilities and workspace membership. Private sources require ownership, or explicit original workspace sharing for images. Publication output grants do not authorize lifecycle management.",
+        "x-recovery": "Use both revision and lifecycleRevision for the next change. blockedReason is an advisory snapshot for archive/purge; the server rechecks under locks. Purged resource returns 404."
+      }
+    },
+    "/workspaces/{workspaceId}/resources/{kind}/operations/{action}/{key}": {
+      "get": {
+        "operationId": "getResourceLifecycleReceipt",
+        "summary": "Recover an actor-owned lifecycle operation",
+        "description": "Retain the original actor/workspace/kind/action/key/resourceId/body. GET resources/{kind}/operations/{action}/{key} recovers the historical result, including after purge. unknown does not exclude an in-flight commit. Current capabilities are checked again.",
+        "security": [
+          {
+            "UserBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "graphic",
+                "image",
+                "font",
+                "grid",
+                "html",
+                "bundle",
+                "cuesheet",
+                "program",
+                "project"
+              ]
+            }
+          },
+          {
+            "name": "action",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "archive",
+                "trash",
+                "restore",
+                "purge"
+              ]
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,128}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lifecycle state or historical operation receipt. Purge success does not imply physical deletion of retained referenced data.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request/schema or lifecycle action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid user token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current kind-specific capability or membership is insufficient.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Missing/inaccessible/purged source; a historical receipt may still be recovered.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision/idempotency/state conflict or resource_in_use. Preserve local intent and inspect current state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "JSON body exceeds 2 MiB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported content type; writes require application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service/integrity/response outcome uncertain; query original receipt before retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-body-limit-bytes": 2097152,
+        "x-authority": "Current kind-specific capabilities and workspace membership; only this actor's action/key receipt. Historical source may already be gone.",
+        "x-recovery": "Retain the original actor/workspace/kind/action/key/resourceId/body. GET resources/{kind}/operations/{action}/{key} recovers the historical result, including after purge. unknown does not exclude an in-flight commit. Current capabilities are checked again."
+      }
+    },
+    "/workspaces/{workspaceId}/resources/{kind}/{resourceId}/archive": {
+      "post": {
+        "operationId": "archiveResource",
+        "summary": "archive a managed resource",
+        "description": "Retain the original actor/workspace/kind/action/key/resourceId/body. GET resources/{kind}/operations/{action}/{key} recovers the historical result, including after purge. unknown does not exclude an in-flight commit. Current capabilities are checked again. Long-term archive hides active lists without scheduling deletion. Fixed references remain usable.",
+        "security": [
+          {
+            "UserBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "graphic",
+                "image",
+                "font",
+                "grid",
+                "html",
+                "bundle",
+                "cuesheet",
+                "program",
+                "project"
+              ]
+            }
+          },
+          {
+            "name": "resourceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,128}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Change"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Lifecycle state or historical operation receipt. Purge success does not imply physical deletion of retained referenced data.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request/schema or lifecycle action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid user token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current kind-specific capability or membership is insufficient.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Missing/inaccessible/purged source; a historical receipt may still be recovered.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision/idempotency/state conflict or resource_in_use. Preserve local intent and inspect current state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "JSON body exceeds 2 MiB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported content type; writes require application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service/integrity/response outcome uncertain; query original receipt before retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-body-limit-bytes": 2097152,
+        "x-authority": "Current kind-specific capabilities and workspace membership. Private sources require ownership, or explicit original workspace sharing for images. Publication output grants do not authorize lifecycle management.",
+        "x-recovery": "Retain the original actor/workspace/kind/action/key/resourceId/body. GET resources/{kind}/operations/{action}/{key} recovers the historical result, including after purge. unknown does not exclude an in-flight commit. Current capabilities are checked again. Long-term archive hides active lists without scheduling deletion. Fixed references remain usable."
+      }
+    },
+    "/workspaces/{workspaceId}/resources/{kind}/{resourceId}/trash": {
+      "post": {
+        "operationId": "trashResource",
+        "summary": "trash a managed resource",
+        "description": "Retain the original actor/workspace/kind/action/key/resourceId/body. GET resources/{kind}/operations/{action}/{key} recovers the historical result, including after purge. unknown does not exclude an in-flight commit. Current capabilities are checked again. Explicitly schedules deletion after 30 days. Shared resources require workspace ownership; private originals require ownership.",
+        "security": [
+          {
+            "UserBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "graphic",
+                "image",
+                "font",
+                "grid",
+                "html",
+                "bundle",
+                "cuesheet",
+                "program",
+                "project"
+              ]
+            }
+          },
+          {
+            "name": "resourceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,128}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Change"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Lifecycle state or historical operation receipt. Purge success does not imply physical deletion of retained referenced data.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request/schema or lifecycle action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid user token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current kind-specific capability or membership is insufficient.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Missing/inaccessible/purged source; a historical receipt may still be recovered.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision/idempotency/state conflict or resource_in_use. Preserve local intent and inspect current state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "JSON body exceeds 2 MiB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported content type; writes require application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service/integrity/response outcome uncertain; query original receipt before retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-body-limit-bytes": 2097152,
+        "x-authority": "Current kind-specific capabilities and workspace membership. Private sources require ownership, or explicit original workspace sharing for images. Publication output grants do not authorize lifecycle management.",
+        "x-recovery": "Retain the original actor/workspace/kind/action/key/resourceId/body. GET resources/{kind}/operations/{action}/{key} recovers the historical result, including after purge. unknown does not exclude an in-flight commit. Current capabilities are checked again. Explicitly schedules deletion after 30 days. Shared resources require workspace ownership; private originals require ownership."
+      }
+    },
+    "/workspaces/{workspaceId}/resources/{kind}/{resourceId}/restore": {
+      "post": {
+        "operationId": "restoreResource",
+        "summary": "restore a managed resource",
+        "description": "Retain the original actor/workspace/kind/action/key/resourceId/body. GET resources/{kind}/operations/{action}/{key} recovers the historical result, including after purge. unknown does not exclude an in-flight commit. Current capabilities are checked again. Requires archived, non-purged resource; cancels scheduled deletion and restores listing.",
+        "security": [
+          {
+            "UserBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "graphic",
+                "image",
+                "font",
+                "grid",
+                "html",
+                "bundle",
+                "cuesheet",
+                "program",
+                "project"
+              ]
+            }
+          },
+          {
+            "name": "resourceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,128}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Change"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Lifecycle state or historical operation receipt. Purge success does not imply physical deletion of retained referenced data.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request/schema or lifecycle action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid user token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current kind-specific capability or membership is insufficient.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Missing/inaccessible/purged source; a historical receipt may still be recovered.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision/idempotency/state conflict or resource_in_use. Preserve local intent and inspect current state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "JSON body exceeds 2 MiB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported content type; writes require application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service/integrity/response outcome uncertain; query original receipt before retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-body-limit-bytes": 2097152,
+        "x-authority": "Current kind-specific capabilities and workspace membership. Private sources require ownership, or explicit original workspace sharing for images. Publication output grants do not authorize lifecycle management.",
+        "x-recovery": "Retain the original actor/workspace/kind/action/key/resourceId/body. GET resources/{kind}/operations/{action}/{key} recovers the historical result, including after purge. unknown does not exclude an in-flight commit. Current capabilities are checked again. Requires archived, non-purged resource; cancels scheduled deletion and restores listing."
+      }
+    },
+    "/workspaces/{workspaceId}/resources/{kind}/{resourceId}/purge": {
+      "post": {
+        "operationId": "purgeResource",
+        "summary": "purge a managed resource",
+        "description": "Retain the original actor/workspace/kind/action/key/resourceId/body. GET resources/{kind}/operations/{action}/{key} recovers the historical result, including after purge. unknown does not exclude an in-flight commit. Current capabilities are checked again. Requires deletion-pending resource and deletion authority. Manual purge may precede the deadline. Tombstone reserves the ID; referenced publications/output may remain.",
+        "security": [
+          {
+            "UserBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "graphic",
+                "image",
+                "font",
+                "grid",
+                "html",
+                "bundle",
+                "cuesheet",
+                "program",
+                "project"
+              ]
+            }
+          },
+          {
+            "name": "resourceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,128}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Change"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Lifecycle state or historical operation receipt. Purge success does not imply physical deletion of retained referenced data.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request/schema or lifecycle action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid user token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current kind-specific capability or membership is insufficient.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Missing/inaccessible/purged source; a historical receipt may still be recovered.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision/idempotency/state conflict or resource_in_use. Preserve local intent and inspect current state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "JSON body exceeds 2 MiB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported content type; writes require application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service/integrity/response outcome uncertain; query original receipt before retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-body-limit-bytes": 2097152,
+        "x-authority": "Current kind-specific capabilities and workspace membership. Private sources require ownership, or explicit original workspace sharing for images. Publication output grants do not authorize lifecycle management.",
+        "x-recovery": "Retain the original actor/workspace/kind/action/key/resourceId/body. GET resources/{kind}/operations/{action}/{key} recovers the historical result, including after purge. unknown does not exclude an in-flight commit. Current capabilities are checked again. Requires deletion-pending resource and deletion authority. Manual purge may precede the deadline. Tombstone reserves the ID; referenced publications/output may remain."
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "UserBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Change": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "lifecycleRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "lifecycleRevision"
+        ],
+        "additionalProperties": false
+      },
+      "Status": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "graphic",
+              "image",
+              "font",
+              "grid",
+              "html",
+              "bundle",
+              "cuesheet",
+              "program",
+              "project"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "title": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "lifecycleRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "archivedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "deletionRequestedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "canDelete": {
+            "type": "boolean"
+          },
+          "purgeAfter": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "purgedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "blockedReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "title",
+          "revision",
+          "lifecycleRevision",
+          "archivedAt",
+          "purgeAfter",
+          "purgedAt",
+          "blockedReason"
+        ],
+        "additionalProperties": false
+      },
+      "Page": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "graphic",
+                    "image",
+                    "font",
+                    "grid",
+                    "html",
+                    "bundle",
+                    "cuesheet",
+                    "program",
+                    "project"
+                  ]
+                },
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                "title": {
+                  "type": "string"
+                },
+                "revision": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "lifecycleRevision": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "archivedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "deletionRequestedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "canDelete": {
+                  "type": "boolean"
+                },
+                "purgeAfter": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "purgedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "blockedReason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "id",
+                "title",
+                "revision",
+                "lifecycleRevision",
+                "archivedAt",
+                "purgeAfter",
+                "purgedAt",
+                "blockedReason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "Receipt": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "unknown"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "committed"
+              },
+              "action": {
+                "type": "string",
+                "enum": [
+                  "resource.graphic.archive",
+                  "resource.graphic.trash",
+                  "resource.graphic.restore",
+                  "resource.graphic.purge",
+                  "resource.image.archive",
+                  "resource.image.trash",
+                  "resource.image.restore",
+                  "resource.image.purge",
+                  "resource.font.archive",
+                  "resource.font.trash",
+                  "resource.font.restore",
+                  "resource.font.purge",
+                  "resource.grid.archive",
+                  "resource.grid.trash",
+                  "resource.grid.restore",
+                  "resource.grid.purge",
+                  "resource.html.archive",
+                  "resource.html.trash",
+                  "resource.html.restore",
+                  "resource.html.purge",
+                  "resource.bundle.archive",
+                  "resource.bundle.trash",
+                  "resource.bundle.restore",
+                  "resource.bundle.purge",
+                  "resource.cuesheet.archive",
+                  "resource.cuesheet.trash",
+                  "resource.cuesheet.restore",
+                  "resource.cuesheet.purge",
+                  "resource.program.archive",
+                  "resource.program.trash",
+                  "resource.program.restore",
+                  "resource.program.purge",
+                  "resource.project.archive",
+                  "resource.project.trash",
+                  "resource.project.restore",
+                  "resource.project.purge"
+                ]
+              },
+              "key": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{8,128}$"
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "graphic",
+                      "image",
+                      "font",
+                      "grid",
+                      "html",
+                      "bundle",
+                      "cuesheet",
+                      "program",
+                      "project"
+                    ]
+                  },
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "lifecycleRevision": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "archivedAt": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "deletionRequestedAt": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "canDelete": {
+                    "type": "boolean"
+                  },
+                  "purgeAfter": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "purgedAt": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "blockedReason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id",
+                  "title",
+                  "revision",
+                  "lifecycleRevision",
+                  "archivedAt",
+                  "purgeAfter",
+                  "purgedAt",
+                  "blockedReason"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "status",
+              "action",
+              "key",
+              "result"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "ApiError": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "currentRevision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "x-capabilities-by-kind": {
+    "graphic": [
+      "draft.read",
+      "draft.edit"
+    ],
+    "image": [
+      "asset.use",
+      "asset.upload"
+    ],
+    "font": [
+      "asset.use",
+      "font.register"
+    ],
+    "grid": [
+      "draft.read",
+      "draft.edit"
+    ],
+    "html": [
+      "draft.read",
+      "draft.edit"
+    ],
+    "bundle": [
+      "draft.read",
+      "draft.edit"
+    ],
+    "cuesheet": [
+      "draft.read",
+      "cuesheet.edit"
+    ],
+    "program": [
+      "draft.read",
+      "draft.edit"
+    ],
+    "project": [
+      "draft.read",
+      "playout.edit"
+    ]
+  },
+  "x-server-invariants": [
+    "Resource expectedRevision and lifecycleRevision must match. Archive retains indefinitely and cancels scheduled deletion. Trash explicitly schedules deletion. Restore cancels deletion and restores active access. Purge requires deletion-pending state. Shared deletion requires workspace ownership; private deletion requires source ownership.",
+    "Same actor/workspace/kind/action/key and exact target/body replay returns historical result before checking current source existence. Receipt reads validate action/kind/result identity against audit target; current capabilities are still required. unknown includes requests still in flight.",
+    "Archive hides active lists and mutable access; exact immutable publications and granted output assets can remain accessible. Purge records a permanent tombstone and reserves the ID; it is not a guarantee of physical erasure.",
+    "Active program dependencies, cuesheet source projects, active playout lease, desired/observed output, pending command or reconciliation can block archive/purge. Restore does not run those blockers. Locks recheck concurrent state changes.",
+    "Referenced mutable rows, fixed publications, snapshots and output content are retained conservatively. Foreign-key and append-only protections also preserve rows. Unreferenced rows are deleted and file digests queued for cleanup.",
+    "File cleanup uses the same digest locks as uploads and checks references across all workspaces. Failed physical cleanup stays queued; purge response remains committed. A custom file adapter without remove cannot physically collect files.",
+    "Auto-purge is due 30 days after explicit deletion scheduling; long-term archives have no deadline. Closed workspaces are skipped. Manual purge may precede this deadline. Maintenance scans at most 100 records per round.",
+    "Auto-purge uses trusted maintenance authority, not the archiving user's current capability; attribution is used for private ownership. Audit/operations use system.archive and resource.{kind}.auto-purge, outside the public receipt action enum.",
+    "Trash pagination filters source access before LIMIT and returns only accessible IDs as cursors. The list does not compute blockedReason. Inspect before a change; eligibility may change before commit.",
+    "Invalid stored head/status, inconsistent lifecycle dates or wrong receipt target/action are redacted 503. Existing data, publication pins and operation audit are not migrated by this contract."
+  ]
+}

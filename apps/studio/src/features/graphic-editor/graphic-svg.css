@@ -1,0 +1,300 @@
+.gs-dialog[data-slot="dialog-content"] {
+  width: min(1180px, calc(100vw - 48px));
+  max-width: none;
+  height: min(820px, calc(100dvh - 48px));
+  max-height: calc(100dvh - 48px);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.gs-dialog [data-slot="dialog-header"] {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--border);
+  flex: 0 0 auto;
+}
+.gs-dialog [data-slot="dialog-title"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.gs-dialog [data-slot="dialog-footer"] {
+  border-top: 1px solid var(--border);
+  padding: 14px 24px;
+  flex: 0 0 auto;
+  align-items: center;
+}
+.gs-reference {
+  display: inline-flex;
+  align-self: flex-start;
+  color: var(--muted-foreground);
+  background: var(--muted);
+  border-radius: 4px;
+  padding: 3px 7px;
+  font-size: 12px;
+}
+.gs-body {
+  display: grid;
+  grid-template-columns: 350px minmax(0, 1fr);
+  min-height: 0;
+  flex: 1;
+}
+.gs-controls {
+  overflow: auto;
+  padding: 18px 20px;
+  border-right: 1px solid var(--border);
+}
+.gs-section {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 20px;
+}
+.gs-section h3 {
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0 0 2px;
+}
+.gs-section label,
+.gs-section summary {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.gs-section select,
+.gs-section textarea,
+.gs-section input[type="number"] {
+  width: 100%;
+  min-height: 34px;
+  background: var(--background);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 7px 9px;
+  font-size: 13px;
+}
+.gs-section textarea {
+  resize: vertical;
+  min-height: 90px;
+  max-height: 220px;
+  line-height: 1.55;
+}
+.gs-section select:focus-visible,
+.gs-section textarea:focus-visible,
+.gs-section input:focus-visible,
+.gs-cell:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.gs-section details {
+  display: block;
+}
+.gs-section summary {
+  cursor: pointer;
+  padding: 4px 0;
+}
+.gs-grid {
+  position: relative;
+  width: 100%;
+  max-height: 190px;
+  background: var(--muted);
+  border: 1px solid var(--border);
+  margin-top: 2px;
+}
+.gs-cell {
+  position: absolute;
+  background: transparent;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 2px;
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.gs-cell[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--primary) 14%, var(--background));
+  color: var(--foreground);
+  box-shadow: inset 0 0 0 2px var(--primary);
+  z-index: 1;
+}
+.gs-cell span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gs-cell-list[open] {
+  max-height: 150px;
+  overflow: auto;
+}
+.gs-cell-list label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  color: var(--foreground);
+}
+.gs-region-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.gs-region-label strong {
+  color: var(--foreground);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.gs-options {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 12px;
+}
+.gs-options label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.gs-options input[type="color"] {
+  width: 100%;
+  height: 34px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--background);
+}
+.gs-help,
+.gs-footer-note {
+  font-size: 12px;
+  color: var(--muted-foreground);
+  margin: 0;
+  line-height: 1.6;
+}
+.gs-generate {
+  width: 100%;
+  margin-top: 4px;
+}
+.gs-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  min-height: 0;
+  padding: 18px 22px;
+  overflow: auto;
+  background: var(--background);
+}
+.gs-preview-heading {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.gs-preview-heading > fieldset {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.gs-preview-stage {
+  flex: 1;
+  min-height: 210px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  background-color: var(--muted);
+  background-image: conic-gradient(
+    color-mix(in srgb, var(--foreground) 3%, transparent) 25%,
+    transparent 0 50%,
+    color-mix(in srgb, var(--foreground) 3%, transparent) 0 75%,
+    transparent 0
+  );
+  background-size: 18px 18px;
+}
+.gs-preview-stage > svg,
+.gs-preview-stage > img {
+  width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.gs-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.gs-empty strong {
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 500;
+}
+.gs-reply {
+  display: flex;
+  align-items: start;
+  gap: 12px;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted-foreground);
+  line-height: 1.6;
+}
+.gs-reply p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.gs-reply button {
+  flex: 0 0 auto;
+}
+.gs-issue {
+  color: var(--destructive);
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.gs-footer-note {
+  margin-right: auto;
+}
+.gs-spin {
+  animation: gs-spin 1s linear infinite;
+}
+@keyframes gs-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gs-spin {
+    animation: none;
+  }
+}
+@media (max-width: 900px) {
+  .gs-body {
+    grid-template-columns: 310px minmax(0, 1fr);
+  }
+  .gs-dialog[data-slot="dialog-content"] {
+    width: calc(100vw - 24px);
+  }
+  .gs-preview {
+    padding: 16px;
+  }
+}

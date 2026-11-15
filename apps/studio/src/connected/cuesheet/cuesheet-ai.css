@@ -1,0 +1,177 @@
+.connected-cue-proofread {
+  width: min(840px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  font-size: calc(12px * var(--ui-font-scale));
+}
+.cue-ai-controls {
+  display: flex;
+  gap: 8px;
+  align-items: end;
+}
+.cue-ai-controls label {
+  display: grid;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
+.cue-ai-controls select {
+  width: 100%;
+}
+.cue-ai-review {
+  display: grid;
+  gap: 8px;
+}
+.cue-ai-review-heading,
+.cue-ai-review nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cue-ai-review nav {
+  justify-content: center;
+}
+.cue-ai-review-heading span {
+  color: var(--muted-foreground);
+}
+.cue-ai-change {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  min-width: 0;
+}
+.cue-ai-change > label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+}
+.cue-ai-diff {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 8px 0;
+}
+.cue-ai-diff > div:last-child {
+  border-left: 2px solid var(--primary);
+  padding-left: 10px;
+}
+.cue-ai-diff p {
+  margin: 3px 0;
+  max-height: 105px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.cue-ai-change small {
+  color: var(--muted-foreground);
+}
+.connected-ai-cue {
+  gap: 8px;
+}
+.connected-ai-cue .ai-cue-progress {
+  padding: 4px;
+  font-size: calc(11px * var(--ui-font-scale));
+}
+.connected-ai-cue .ai-cue-panels header {
+  padding: 10px 12px;
+}
+.connected-ai-cue .ai-cue-panels h2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: calc(12px * var(--ui-font-scale));
+}
+.connected-ai-cue .ai-cue-form {
+  padding: 10px 12px;
+  gap: 7px;
+}
+.connected-ai-cue .ai-cue-form label {
+  gap: 4px;
+  font-size: calc(11px * var(--ui-font-scale));
+}
+.connected-ai-cue .ai-cue-form textarea[aria-label="방송 원고"] {
+  height: clamp(130px, 26dvh, 320px);
+  min-height: 100px;
+  resize: none;
+}
+.connected-ai-cue .ai-cue-brief {
+  height: 52px;
+  min-height: 52px;
+  resize: none;
+}
+.cue-ai-source-meta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 130px;
+  gap: 8px;
+}
+.cue-ai-notice {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: calc(11px * var(--ui-font-scale));
+}
+.connected-ai-cue .ai-cue-error {
+  padding: 8px 10px;
+  margin: 0;
+}
+.cue-ai-catalog-dialog,
+.cue-ai-quote-dialog {
+  width: min(680px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+}
+.cue-ai-template-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.cue-ai-catalog-dialog .cue-ai-template-list label {
+  display: flex;
+  align-items: start;
+  gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 10px;
+  font-size: 12px;
+}
+.cue-ai-template-list small {
+  display: block;
+  margin-top: 5px;
+  color: var(--muted-foreground);
+}
+.cue-ai-quote-dialog blockquote {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 55dvh;
+  overflow: auto;
+  border-left: 2px solid var(--primary);
+  padding: 12px;
+  background: var(--secondary);
+}
+.cue-ai-recovery {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cue-ai-html-preview .html-usage-preview .hg-viewport {
+  min-height: 0;
+  height: clamp(100px, 16dvh, 160px);
+}
+@media (min-width: 1001px) {
+  .connected-ai-cue .ai-cue-panels > .panel {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .connected-ai-cue .cue-ai-tree {
+    overflow: auto;
+    min-height: 0;
+    flex: 1;
+  }
+  .connected-ai-cue .ai-cue-inspector .cue-graphic-preview {
+    padding: 0;
+  }
+}

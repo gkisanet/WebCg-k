@@ -1,0 +1,132 @@
+.cue-library-controls {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+}
+.cue-library-controls .search-field {
+  margin: 0;
+}
+.cue-library-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+}
+.cue-library-tabs button {
+  flex: 1;
+  padding: 8px 4px;
+  border-bottom: 2px solid transparent;
+}
+.cue-library-tabs button[aria-selected="true"] {
+  color: var(--primary);
+  border-color: currentColor;
+  font-weight: 700;
+}
+.cue-work-library select {
+  width: 100%;
+  min-width: 0;
+}
+.cue-work-dialog .cue-library-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block: 12px;
+}
+.cue-library-check input {
+  width: auto;
+}
+.cue-bundle-editor {
+  grid-auto-rows: max-content;
+}
+.cue-bundle-editor > ol {
+  max-height: 40vh;
+  overflow: auto;
+}
+.cue-bundle-editor li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+.cue-bundle-editor li > div {
+  display: flex;
+  flex-shrink: 0;
+}
+.cue-bundle-editor .bundle-item-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.cue-bundle-editor li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.bundle-item-fields {
+  min-width: 0;
+  border: 1px solid var(--border);
+  padding: 12px;
+  border-radius: 6px;
+}
+.bundle-item-fields input,
+.bundle-item-fields select,
+.bundle-item-fields textarea {
+  max-width: 100%;
+  min-width: 0;
+}
+.bundle-item-preview {
+  aspect-ratio: 16 / 9;
+  position: relative;
+  overflow: hidden;
+}
+.bundle-item-preview > .playout-preview {
+  position: absolute;
+  inset: 0;
+}
+@media (max-width: 760px) {
+  .cue-bundle-editor li {
+    flex-wrap: wrap;
+  }
+  .cue-bundle-editor .bundle-item-actions {
+    margin-inline-start: auto;
+  }
+}
+.cue-work-library-items details {
+  font-size: 0.85em;
+}
+.bundle-preview > .playout-preview {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+}
+.bundle-review {
+  min-width: 0;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+.bundle-review fieldset {
+  min-width: 0;
+  margin-block: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.bundle-review-values {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.bundle-review-value {
+  min-width: 0;
+}
+.bundle-review p {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.bundle-review select {
+  max-width: 100%;
+}
+@media (max-width: 760px) {
+  .bundle-review-values {
+    grid-template-columns: 1fr;
+  }
+}

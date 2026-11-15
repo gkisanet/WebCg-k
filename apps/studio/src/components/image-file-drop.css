@@ -1,0 +1,229 @@
+/* Internal rules are scoped under .image-file-drop so dialog-wide label rules do not leak in. */
+.image-file-drop-field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  container-type: inline-size;
+}
+.image-file-drop-title {
+  margin: 0;
+  font-weight: 700;
+}
+.image-file-drop {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-width: 0;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: 8px;
+  background: var(--subtle);
+  color: var(--foreground);
+  font-size: calc(12px * var(--ui-font-scale));
+  font-weight: 400;
+  line-height: 1.5;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.image-file-drop .image-file-drop-target {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  margin: 0;
+  padding: 16px 18px;
+  font: inherit;
+  cursor: pointer;
+}
+/* The whole zone opens the file chooser through the label. */
+.image-file-drop .image-file-drop-target::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.image-file-drop .image-file-drop-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--primary);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+.image-file-drop .image-file-drop-text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.image-file-drop .image-file-drop-text strong {
+  font-size: calc(13px * var(--ui-font-scale));
+  font-weight: 700;
+}
+.image-file-drop .image-file-drop-text span {
+  color: var(--muted-foreground);
+}
+.image-file-drop .image-file-drop-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--card);
+  color: var(--primary);
+  box-shadow: 0 1px 2px #0000000f;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: border-color 0.15s ease;
+}
+
+/* A chosen file replaces the guide; the change action stays on the right. */
+.image-file-drop[data-selected] {
+  border-style: solid;
+  border-color: var(--primary);
+  background: var(--card);
+}
+.image-file-drop[data-selected] .image-file-drop-target {
+  grid-column: 2;
+  display: flex;
+  padding: 12px 14px 12px 0;
+}
+.image-file-drop .image-file-drop-file {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  grid-template-areas:
+    "thumb name"
+    "thumb detail";
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 2px;
+  min-width: 0;
+  margin: 0;
+  padding: 12px 0 12px 14px;
+}
+.image-file-drop .image-file-drop-file img {
+  grid-area: thumb;
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background-color: #eef0ec;
+  background-image: conic-gradient(
+    #dfe4dc 25%,
+    transparent 0 50%,
+    #dfe4dc 0 75%,
+    transparent 0
+  );
+  background-size: 12px 12px;
+}
+.image-file-drop .image-file-drop-file figcaption {
+  grid-area: name;
+  align-self: end;
+  min-width: 0;
+  font-size: calc(13px * var(--ui-font-scale));
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.image-file-drop .image-file-drop-file small {
+  grid-area: detail;
+  align-self: start;
+  color: var(--muted-foreground);
+  font-size: inherit;
+}
+
+.image-file-drop[data-drag="accept"] {
+  border-style: solid;
+  border-color: var(--primary);
+  background: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 16%, transparent);
+}
+.image-file-drop[data-drag="accept"] .image-file-drop-icon {
+  background: var(--primary);
+  color: var(--card);
+}
+.image-file-drop:is([data-drag="type"], [data-drag="multiple"]) {
+  border-color: var(--live-text);
+  background: var(--live-bg);
+}
+.image-file-drop:is([data-drag="type"], [data-drag="multiple"])
+  .image-file-drop-icon {
+  background: var(--card);
+  color: var(--live-text);
+}
+.image-file-drop:is([data-drag="type"], [data-drag="multiple"])
+  .image-file-drop-text
+  strong {
+  color: var(--live-text);
+}
+.image-file-drop[data-invalid]:not([data-drag]) {
+  border-color: var(--live-text);
+}
+.image-file-drop .image-file-drop-error {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding: 0 18px 14px;
+  color: var(--live-text);
+}
+.image-file-drop .image-file-drop-error svg {
+  flex-shrink: 0;
+  margin-top: 0.2em;
+}
+.image-file-drop[data-disabled] .image-file-drop-target {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.image-file-drop:not([data-disabled], [data-drag]):hover {
+  border-color: var(--primary);
+  background: var(--accent);
+}
+.image-file-drop[data-invalid]:not([data-disabled], [data-drag]):hover {
+  border-color: var(--live-text);
+}
+.image-file-drop:not([data-disabled], [data-drag]):hover .image-file-drop-icon {
+  background: var(--card);
+}
+.image-file-drop:not([data-disabled], [data-drag]):hover
+  .image-file-drop-action {
+  border-color: var(--primary);
+}
+.image-file-drop:has(input:focus-visible) {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@container (max-width: 440px) {
+  .image-file-drop .image-file-drop-target {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .image-file-drop .image-file-drop-target > .image-file-drop-action {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .image-file-drop[data-selected] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .image-file-drop[data-selected] .image-file-drop-target {
+    grid-column: 1;
+    padding: 0 14px 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .image-file-drop,
+  .image-file-drop .image-file-drop-icon,
+  .image-file-drop .image-file-drop-action {
+    transition: none;
+  }
+}

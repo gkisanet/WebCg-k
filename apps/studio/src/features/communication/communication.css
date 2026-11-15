@@ -1,0 +1,373 @@
+.comm-tabs,
+.comm-toolbar,
+.comm-filters,
+.comm-search,
+.comm-actions,
+.comm-context,
+.comm-meta,
+.comm-section-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.comm-tabs {
+  height: auto;
+  border-bottom: 1px solid var(--border);
+  padding: 0;
+  /* Tabs add 8px; together they keep the 24px block gap. */
+  margin-bottom: 16px;
+}
+.comm-tabs button {
+  flex: none;
+  height: auto;
+  gap: 8px;
+  padding: 8px 12px 10px;
+  border-color: transparent;
+  border-radius: 0;
+  background: transparent;
+}
+/* Active underline sits on the tab bar's bottom border. */
+.comm-tabs button::after {
+  bottom: -1px;
+}
+.comm-tabs :where(button) span {
+  font-size: 0.8em;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--primary);
+}
+.comm-toolbar {
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.comm-search {
+  gap: 8px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+.comm-search input {
+  max-width: 250px;
+  min-width: 0;
+}
+.comm-search select {
+  max-width: 210px;
+}
+.comm-filters {
+  gap: 4px;
+}
+.comm-pinned {
+  padding: 16px 20px;
+  margin-bottom: 16px;
+}
+.comm-pinned h2,
+.comm-section-title h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.92rem;
+  margin: 0;
+}
+.comm-pinned h2 {
+  color: var(--muted-foreground);
+  margin-bottom: 8px;
+}
+.comm-pinned > button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 4px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.comm-pinned > button:last-child {
+  border-bottom: 0;
+}
+.comm-pinned > button:hover {
+  background: var(--subtle);
+}
+.comm-pinned strong {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.comm-pinned :where(button) > span,
+.comm-hint,
+.comm-meta {
+  color: var(--muted-foreground);
+  font-size: 0.82rem;
+}
+.comm-new {
+  font-size: 0.72rem;
+  color: var(--primary);
+  white-space: nowrap;
+}
+.comm-kind {
+  flex-shrink: 0;
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--muted-foreground);
+  font-size: 0.72rem;
+}
+.comm-compose {
+  width: min(580px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
+.comm-compose form,
+.comm-task-detail form {
+  display: grid;
+  gap: 10px;
+}
+.comm-compose form > label:not(:first-child) {
+  margin-top: 6px;
+}
+.comm-compose textarea,
+.comm-task-detail textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  resize: vertical;
+  background: var(--card);
+}
+.comm-compose details {
+  padding: 8px 0;
+}
+.comm-compose details label {
+  display: block;
+  margin: 12px 0 6px;
+}
+.comm-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.87rem;
+}
+.comm-check input {
+  width: 17px;
+  height: 17px;
+  min-height: 17px;
+  margin-top: 3px;
+  accent-color: var(--primary);
+}
+.comm-detail {
+  width: min(800px, calc(100vw - 32px));
+  max-width: 800px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
+.comm-detail article,
+.comm-task-detail {
+  min-width: 0;
+  display: grid;
+  gap: 16px;
+}
+.comm-detail h3 {
+  font-size: 1.2rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.comm-context {
+  font-size: 0.83rem;
+  color: var(--muted-foreground);
+}
+.comm-context > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.comm-context a {
+  margin-left: auto;
+}
+.comm-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+.comm-actions {
+  justify-content: flex-end;
+}
+.comm-result {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  background: var(--subtle);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.comm-result h4 {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.comm-result > button {
+  justify-self: start;
+}
+.comm-result .usage-preview {
+  min-width: 0;
+}
+.comm-result > .playout-preview {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-width: 0;
+}
+.comm-messages {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.comm-messages li {
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+.comm-messages small {
+  color: var(--muted-foreground);
+  font-size: 0.76rem;
+}
+.comm-messages .system p {
+  font-size: 0.85rem;
+  color: var(--muted-foreground);
+}
+.comm-cancel {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+}
+.comm-cancel button {
+  margin-top: 10px;
+}
+.cue-requests {
+  padding: 16px;
+  border-top: 1px solid var(--border);
+}
+.comm-section-title {
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.comm-task-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+.comm-task-link > span:first-child {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cue-readiness {
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--card);
+  padding: 12px 16px;
+  margin-bottom: 8px;
+  font-size: 0.86rem;
+}
+.cue-preparation-cell {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+.cue-preparation-cell small {
+  color: var(--muted-foreground);
+  font-size: 0.8em;
+}
+.cue-readiness summary {
+  cursor: pointer;
+  color: var(--primary);
+}
+.cue-readiness > div {
+  display: grid;
+  gap: 8px;
+  padding-top: 8px;
+}
+.cue-readiness button {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  text-align: left;
+  padding: 8px;
+}
+.cue-readiness button span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.cue-readiness button b {
+  flex-shrink: 0;
+  color: var(--warning-text);
+  font-weight: 400;
+}
+@media (max-width: 680px) {
+  .comm-search {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .comm-search input {
+    flex: 1;
+    max-width: none;
+  }
+  .comm-search select {
+    width: 100%;
+    max-width: none;
+  }
+  .comm-pinned {
+    padding: 12px;
+  }
+  .comm-pinned > button {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .comm-pinned strong {
+    flex-basis: 80%;
+  }
+  .comm-pinned button > span {
+    padding-left: 22px;
+  }
+  .comm-detail,
+  .comm-compose {
+    padding: 20px 16px;
+  }
+  .comm-context a {
+    margin-left: 0;
+  }
+  .comm-result {
+    padding: 10px;
+  }
+}
+
+/* Keep news titles readable; the existing shadcn table container scrolls on narrow screens. */
+.playout-news {
+  min-width: 0;
+}
+.playout-news [data-slot="table"] {
+  min-width: 840px;
+}
+.playout-news [data-slot="table-cell"]:first-child {
+  min-width: 280px;
+}
+
+.thread-reply {
+  display: grid;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.thread-reply textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--background);
+  resize: vertical;
+}

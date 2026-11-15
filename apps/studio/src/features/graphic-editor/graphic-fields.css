@@ -1,0 +1,38 @@
+.ga-field-connection > .ga-field-group {
+  flex: 1;
+  min-width: 0;
+}
+.ga-field-connection > button {
+  gap: 3px;
+  padding-inline: 6px;
+}
+.ga-field-dialog .ga-field-edit-form {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.ga-field-dialog label {
+  font-size: 12px;
+  font-weight: 500;
+}
+.ga-field-dialog [role="alert"] {
+  color: var(--destructive);
+  font-size: 12px;
+}
+.ga-field-dialog [data-slot="dialog-footer"] {
+  margin-top: 8px;
+}
+.ga-field-menu-hint {
+  max-width: 260px;
+  white-space: normal;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+.ga-field-menu {
+  max-width: min(320px, calc(100vw - 24px));
+}
+.ga-field-menu [data-slot="dropdown-menu-label"] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

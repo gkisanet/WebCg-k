@@ -1,0 +1,31 @@
+name: Source checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: corepack pnpm install --frozen-lockfile
+      - run: corepack pnpm test:services
+      - run: corepack pnpm test:reset
+      - run: corepack pnpm seed:check
+      - run: corepack pnpm check
+      - run: corepack pnpm test
+      - run: corepack pnpm build
+      - run: corepack pnpm exec playwright install --with-deps chromium
+      - run: corepack pnpm test:db:up
+      - run: corepack pnpm test:api
+      - if: always()
+        run: corepack pnpm test:db:stop

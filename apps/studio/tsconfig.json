@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"],
+      "@webcg/contracts": ["../../packages/contracts/src/index.ts"],
+      "@webcg/scene": ["../../packages/scene/src/index.ts"]
+    }
+  },
+  "include": ["src", "vite.config.ts", "playwright.config.ts", "tests"]
+}

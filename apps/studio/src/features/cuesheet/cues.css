@@ -1,0 +1,113 @@
+.cue-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cue-section-heading h3 {
+  margin: 0;
+}
+.cue-design .cue-theme-control {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+}
+.cue-preview {
+  width: min(100%, 210px);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.cue-detail .resource-detail-body {
+  gap: 16px;
+}
+.cue-preview p {
+  font-size: calc(10px * var(--ui-font-scale));
+  padding: 6px 8px;
+  color: var(--muted-foreground);
+  overflow-wrap: anywhere;
+}
+.cue-empty-preview {
+  padding: 20px 12px;
+  border: 1px dashed var(--border);
+  border-radius: 4px;
+}
+.cue-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cue-actions h3 {
+  margin-bottom: 0;
+}
+.cue-actions [data-slot="button"] {
+  width: 100%;
+}
+.cue-actions [data-slot="button"] > span {
+  margin-left: auto;
+}
+.cue-conversation-link {
+  justify-content: flex-start;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+}
+.cue-conversation-link > svg:last-child {
+  margin-left: auto;
+}
+.cue-action-dialog {
+  width: min(520px, calc(100% - 32px));
+  grid-template-columns: minmax(0, 1fr);
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  transition: none;
+}
+.cue-request-form {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.cue-request-form label {
+  font-size: calc(13px * var(--ui-font-scale));
+  font-weight: 700;
+}
+.cue-request-form textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 4px;
+  font-size: calc(13px * var(--ui-font-scale));
+  resize: vertical;
+}
+.cue-request-form > p {
+  font-size: calc(11px * var(--ui-font-scale));
+  color: var(--muted-foreground);
+}
+.cue-related-items {
+  display: grid;
+  gap: 16px;
+  font-size: calc(13px * var(--ui-font-scale));
+}
+.cue-related-items > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+.cue-related-items > div > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cue-related-items p {
+  color: var(--muted-foreground);
+  font-size: calc(12px * var(--ui-font-scale));
+  margin: 4px 0;
+}
+.cue-request-message {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

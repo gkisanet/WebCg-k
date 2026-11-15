@@ -1,0 +1,19 @@
+{
+  "sourceCommit": "f43171374ee9dbfd6f9ba22b553f142ff48fb862",
+  "exportDate": "2026-11-14",
+  "license": "Apache-2.0",
+  "historyIncluded": false,
+  "operationalDataIncluded": false,
+  "changes": [
+    "Public documentation and independent development ports",
+    "Fresh database provisioning without operational seeds",
+    "Apache-2.0 licensing with third-party notices retained"
+  ],
+  "excludedCategories": [
+    "Git history and remotes",
+    "Operational database seeds and account exports",
+    "Private environment files and credentials",
+    "Presentations, videos, internal plans and evidence logs",
+    "Installed dependencies and generated build output"
+  ]
+}
