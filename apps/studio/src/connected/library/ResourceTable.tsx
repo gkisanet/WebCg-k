@@ -52,6 +52,7 @@ export function ResourceTable<T extends object>({
   rowId,
   selectedId,
   resetKey = "",
+  onVisibleRowIdsChange,
 }: {
   rows: T[];
   columns: ResourceColumn<T>[];
@@ -59,6 +60,7 @@ export function ResourceTable<T extends object>({
   rowId: (row: T) => string;
   selectedId?: string | null;
   resetKey?: string;
+  onVisibleRowIdsChange?: (ids: string[], sortedColumnId?: string) => void;
 }) {
   useLocale();
   const listPreferences = useWorkPreference("list");
@@ -105,6 +107,16 @@ export function ResourceTable<T extends object>({
     enableMultiSort: false,
     autoResetPageIndex: false,
   });
+  const visibleRowIds = JSON.stringify(
+    table.getRowModel().rows.map((r) => r.id),
+  );
+  const sortedColumnId = sorting[0]?.id;
+  useEffect(() => {
+    onVisibleRowIdsChange?.(
+      JSON.parse(visibleRowIds) as string[],
+      sortedColumnId,
+    );
+  }, [visibleRowIds, sortedColumnId, onVisibleRowIdsChange]);
   return (
     <div className="panel connected-table">
       <Table aria-label={tr("{{value0}} 목록", { value0: label })}>

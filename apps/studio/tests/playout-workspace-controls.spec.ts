@@ -582,7 +582,7 @@ async function personalPlayout(page: Page) {
     }),
   );
   await personal.goto(
-    "http://127.0.0.1:5280/work-preferences-fixture/?owner=editor&workspace=motion-session-space&section=playout",
+    "/work-preferences-fixture/?owner=editor&workspace=motion-session-space&section=playout",
   );
   await expect(
     personal.getByRole("heading", { name: "송출 화면 구성", exact: true }),

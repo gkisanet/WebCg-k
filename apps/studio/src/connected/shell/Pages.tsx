@@ -1,6 +1,12 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { Download, Ellipsis, Pencil, Plus, Search, Upload } from "lucide-react";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { Status } from "../../components/Status";
 import { Button } from "../../components/ui/button";
 import {
@@ -55,9 +61,23 @@ export function Cuesheets() {
     [query, setQuery] = useState(""),
     [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [visible, setVisible] = useState<{ ids: string[]; sort?: string }>({
+    ids: [],
+  });
+  const visibleRowsChanged = useCallback((ids: string[], sort?: string) => {
+    setVisible({ ids, sort });
+  }, []);
+  const filtered = items.filter((i) => i.title.includes(query));
   const preparation = useCuesheetPreparation(
     api,
-    items.filter((i) => i.title.includes(query)).map((i) => i.id),
+    loading || error
+      ? []
+      : [
+          ...visible.ids.filter((id) => filtered.some((i) => i.id === id)),
+          // Sorting by readiness explicitly needs all matching receipts. Keep
+          // the current page first; normal paging only checks mounted rows.
+          ...(visible.sort === "preparation" ? filtered.map((i) => i.id) : []),
+        ],
   );
   useEffect(() => {
     const abort = new AbortController();
@@ -137,10 +157,11 @@ export function Cuesheets() {
         <p role="alert">{tr(error)}</p>
       ) : (
         <ResourceTable
-          rows={items.filter((i) => i.title.includes(query))}
+          rows={filtered}
           label={tr("큐시트")}
           rowId={(i) => i.id}
           resetKey={query}
+          onVisibleRowIdsChange={visibleRowsChanged}
           columns={[
             {
               id: "title",

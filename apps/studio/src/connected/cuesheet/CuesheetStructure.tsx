@@ -14,7 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../../components/ui/dialog";
-import { tr, useLocale } from "../../i18n";
+import { tr, useLocale, useTranslator } from "../../i18n";
 import type { CuesheetRecord } from "../../services/api";
 import {
   canReviewStructure,
@@ -143,7 +143,8 @@ function Order({
   selected: string;
   label: string;
 }) {
-  useLocale();
+  "use memo";
+  const tr = useTranslator();
   return (
     <section className="connected-cue-order" aria-label={label}>
       <h3>{label}</h3>

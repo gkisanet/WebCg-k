@@ -21,6 +21,7 @@
     {
       "name": "@babel/core",
       "versions": [
+        "7.29.0",
         "7.29.7"
       ],
       "license": "MIT",
@@ -1006,6 +1007,14 @@
       "homepage": "https://rolldown.rs/"
     },
     {
+      "name": "@rolldown/plugin-babel",
+      "versions": [
+        "0.3.1"
+      ],
+      "license": "MIT",
+      "homepage": "https://github.com/rolldown/plugins/tree/main/packages/babel#readme"
+    },
+    {
       "name": "@rolldown/pluginutils",
       "versions": [
         "1.0.1"
@@ -1128,7 +1137,6 @@
     {
       "name": "@tanstack/react-store",
       "versions": [
-        "0.11.1",
         "0.11.2"
       ],
       "license": "MIT",
@@ -1137,7 +1145,7 @@
     {
       "name": "@tanstack/react-table",
       "versions": [
-        "9.2.4"
+        "9.3.1"
       ],
       "license": "MIT",
       "homepage": "https://tanstack.com/table"
@@ -1153,7 +1161,7 @@
     {
       "name": "@tanstack/router-generator",
       "versions": [
-        "1.167.46"
+        "1.168.0"
       ],
       "license": "MIT",
       "homepage": "https://tanstack.com/router"
@@ -1161,7 +1169,7 @@
     {
       "name": "@tanstack/router-plugin",
       "versions": [
-        "1.168.48"
+        "1.169.0"
       ],
       "license": "MIT",
       "homepage": "https://tanstack.com/router"
@@ -1169,7 +1177,7 @@
     {
       "name": "@tanstack/router-utils",
       "versions": [
-        "1.162.4"
+        "1.163.0"
       ],
       "license": "MIT",
       "homepage": "https://tanstack.com/router"
@@ -1177,7 +1185,6 @@
     {
       "name": "@tanstack/store",
       "versions": [
-        "0.11.1",
         "0.11.2"
       ],
       "license": "MIT",
@@ -1186,7 +1193,7 @@
     {
       "name": "@tanstack/table-core",
       "versions": [
-        "9.2.4"
+        "9.3.1"
       ],
       "license": "MIT",
       "homepage": "https://tanstack.com/table"
@@ -1198,6 +1205,38 @@
       ],
       "license": "MIT",
       "homepage": "https://tanstack.com/router"
+    },
+    {
+      "name": "@types/babel__core",
+      "versions": [
+        "7.20.5"
+      ],
+      "license": "MIT",
+      "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/babel__core"
+    },
+    {
+      "name": "@types/babel__generator",
+      "versions": [
+        "7.27.0"
+      ],
+      "license": "MIT",
+      "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/babel__generator"
+    },
+    {
+      "name": "@types/babel__template",
+      "versions": [
+        "7.4.4"
+      ],
+      "license": "MIT",
+      "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/babel__template"
+    },
+    {
+      "name": "@types/babel__traverse",
+      "versions": [
+        "7.28.0"
+      ],
+      "license": "MIT",
+      "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/babel__traverse"
     },
     {
       "name": "@types/chai",
@@ -1250,7 +1289,7 @@
     {
       "name": "@types/react",
       "versions": [
-        "19.2.14"
+        "19.3.0"
       ],
       "license": "MIT",
       "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react"
@@ -1258,10 +1297,18 @@
     {
       "name": "@types/react-dom",
       "versions": [
-        "19.2.3"
+        "19.3.0"
       ],
       "license": "MIT",
       "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react-dom"
+    },
+    {
+      "name": "@vitejs/plugin-react",
+      "versions": [
+        "6.3.0"
+      ],
+      "license": "MIT",
+      "homepage": "https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#readme"
     },
     {
       "name": "@vitest/mocker",
@@ -1320,6 +1367,14 @@
       "homepage": "https://github.com/theKashey/aria-hidden#readme"
     },
     {
+      "name": "artichokie",
+      "versions": [
+        "0.4.5"
+      ],
+      "license": "MIT",
+      "homepage": "https://github.com/sapphi-red/artichokie#readme"
+    },
+    {
       "name": "assertion-error",
       "versions": [
         "2.0.1"
@@ -1350,6 +1405,14 @@
       ],
       "license": "MIT",
       "homepage": "https://github.com/pcattori/babel-dead-code-elimination#readme"
+    },
+    {
+      "name": "babel-plugin-react-compiler",
+      "versions": [
+        "1.0.0"
+      ],
+      "license": "MIT",
+      "homepage": "https://github.com/facebook/react#readme"
     },
     {
       "name": "base64-js",
@@ -2192,7 +2255,7 @@
     {
       "name": "react",
       "versions": [
-        "19.2.8"
+        "19.3.1"
       ],
       "license": "MIT",
       "homepage": "https://react.dev/"
@@ -2208,7 +2271,7 @@
     {
       "name": "react-dom",
       "versions": [
-        "19.2.8"
+        "19.3.1"
       ],
       "license": "MIT",
       "homepage": "https://react.dev/"
@@ -2345,7 +2408,7 @@
     {
       "name": "scheduler",
       "versions": [
-        "0.27.0"
+        "0.28.0"
       ],
       "license": "MIT",
       "homepage": "https://react.dev/"
@@ -2586,7 +2649,7 @@
     {
       "name": "unplugin",
       "versions": [
-        "3.4.0"
+        "3.7.0"
       ],
       "license": "MIT",
       "homepage": "https://unplugin.unjs.io"

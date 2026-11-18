@@ -218,15 +218,30 @@ function ProjectWorkspaceSession({ api, id }: { api: GraphicApi; id: string }) {
     Record<string, PlayoutUrgentPlacement>
   >({});
   const [publications, setPublications] = useState(
-      new Map<string, GraphicPublication>(),
-    ),
-    [pubError, setPubError] = useState("");
+    new Map<string, GraphicPublication>(),
+  );
+  const [publicationErrors, setPublicationErrors] = useState(
+    new Map<string, string>(),
+  );
+  const [htmlPublicationErrors, setHtmlPublicationErrors] = useState(
+    new Map<string, string>(),
+  );
+  const pubError = [
+    ...new Set([
+      ...publicationErrors.values(),
+      ...htmlPublicationErrors.values(),
+    ]),
+  ].join(" · ");
   const [activityOpen, setActivityOpen] = useState(false);
   const [sourceSelection, setSourceSelection] =
     useState<SourceReviewSelectionDraft | null>(null);
   useEffect(() => {
     void api;
     void id;
+    setPublications(new Map());
+    setHtmlPublications(new Map());
+    setPublicationErrors(new Map());
+    setHtmlPublicationErrors(new Map());
     setSourceSelection(null);
     setMarkerDrafts({});
     setMarkerWrite(null);
@@ -720,11 +735,17 @@ function ProjectWorkspaceSession({ api, id }: { api: GraphicApi; id: string }) {
   useEffect(() => {
     void attempt;
     const abort = new AbortController();
-    setPubError("");
-    void Promise.all(
-      (
-        JSON.parse(refs) as Array<[string, { id: string; revision: number }]>
-      ).map(async ([key, ref]) => {
+    const entries = JSON.parse(refs) as Array<
+      [string, { id: string; revision: number }]
+    >;
+    const keys = new Set(entries.map(([key]) => key));
+    setPublicationErrors(new Map());
+    // Keep matching immutable revisions during refresh, but discard removed refs.
+    setPublications(
+      (current) => new Map([...current].filter(([key]) => keys.has(key))),
+    );
+    for (const [key, ref] of entries) {
+      void (async () => {
         const value = parseGraphicPublication(
           await api.request<GraphicPublication>(
             `/publications/${encodeURIComponent(ref.id)}/revisions/${ref.revision}`,
@@ -737,15 +758,27 @@ function ProjectWorkspaceSession({ api, id }: { api: GraphicApi; id: string }) {
           value.definition.revision !== ref.revision
         )
           throw new Error("invalid_response");
-        return [key, value] as const;
-      }),
-    )
-      .then((values) => {
-        if (!abort.signal.aborted) setPublications(new Map(values));
-      })
-      .catch((e) => {
-        if (!abort.signal.aborted) setPubError(messageFor(e));
+        // An unrelated slow/failed publication must not hold the selected PVW.
+        if (!abort.signal.aborted && api.allowed())
+          setPublications((current) =>
+            abort.signal.aborted ? current : new Map(current).set(key, value),
+          );
+      })().catch((e) => {
+        if (!abort.signal.aborted) {
+          setPublications((current) => {
+            if (abort.signal.aborted || !current.has(key)) return current;
+            const next = new Map(current);
+            next.delete(key);
+            return next;
+          });
+          setPublicationErrors((current) =>
+            abort.signal.aborted
+              ? current
+              : new Map(current).set(key, messageFor(e)),
+          );
+        }
       });
+    }
     return () => abort.abort();
   }, [api, refs, attempt]);
   const htmlRefs = JSON.stringify([
@@ -766,12 +799,16 @@ function ProjectWorkspaceSession({ api, id }: { api: GraphicApi; id: string }) {
   useEffect(() => {
     void attempt;
     const abort = new AbortController();
-    void Promise.all(
-      (
-        JSON.parse(htmlRefs) as Array<
-          [string, { id: string; revision: number }]
-        >
-      ).map(async ([key, ref]) => {
+    const entries = JSON.parse(htmlRefs) as Array<
+      [string, { id: string; revision: number }]
+    >;
+    const keys = new Set(entries.map(([key]) => key));
+    setHtmlPublicationErrors(new Map());
+    setHtmlPublications(
+      (current) => new Map([...current].filter(([key]) => keys.has(key))),
+    );
+    for (const [key, ref] of entries) {
+      void (async () => {
         const pub = htmlPublicationSchema.parse(
           await api.request(
             `/html-publications/${encodeURIComponent(ref.id)}/revisions/${ref.revision}`,
@@ -784,15 +821,26 @@ function ProjectWorkspaceSession({ api, id }: { api: GraphicApi; id: string }) {
           pub.revision !== ref.revision
         )
           throw new Error("invalid_response");
-        return [key, pub] as const;
-      }),
-    )
-      .then((values) => {
-        if (!abort.signal.aborted) setHtmlPublications(new Map(values));
-      })
-      .catch((e) => {
-        if (!abort.signal.aborted) setPubError(messageFor(e));
+        if (!abort.signal.aborted && api.allowed())
+          setHtmlPublications((current) =>
+            abort.signal.aborted ? current : new Map(current).set(key, pub),
+          );
+      })().catch((e) => {
+        if (!abort.signal.aborted) {
+          setHtmlPublications((current) => {
+            if (abort.signal.aborted || !current.has(key)) return current;
+            const next = new Map(current);
+            next.delete(key);
+            return next;
+          });
+          setHtmlPublicationErrors((current) =>
+            abort.signal.aborted
+              ? current
+              : new Map(current).set(key, messageFor(e)),
+          );
+        }
       });
+    }
     return () => abort.abort();
   }, [api, htmlRefs, attempt]);
   const activity = usePlayoutActivity(

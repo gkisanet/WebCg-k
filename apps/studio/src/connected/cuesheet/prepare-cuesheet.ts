@@ -71,12 +71,29 @@ export async function prepareCuesheet(
     throw Error("최신 저장본 확인 필요");
   const items = draft?.items ?? source.items;
   const reasons = new Map<string, string>();
+  // Published revisions are immutable. Share only their reads within this
+  // inspection; each item still validates its own input and actual assets.
+  const publications = new Map<string, Promise<unknown>>();
+  const readPublication = (path: string) => {
+    let pending = publications.get(path);
+    if (!pending) {
+      pending = api.request<unknown>(path, { signal });
+      publications.set(path, pending);
+    }
+    return pending;
+  };
   for (const item of items) {
     signal.throwIfAborted();
     if (isCuesheetSection(item)) continue;
     let reason = "";
     try {
-      reason = await prepareCuesheetItem(api, item, signal, fetchAsset);
+      reason = await prepareCuesheetItem(
+        api,
+        item,
+        signal,
+        fetchAsset,
+        readPublication,
+      );
     } catch (e) {
       signal.throwIfAborted();
       const message = e instanceof Error ? e.message : "";
@@ -100,12 +117,13 @@ export async function prepareCuesheetItem(
   item: CuesheetItem,
   signal: AbortSignal,
   fetchAsset: ReturnType<typeof workspaceAssetFetcher>,
+  readPublication: (path: string) => Promise<unknown> = (path) =>
+    api.request(path, { signal }),
 ): Promise<string> {
   if (isCuesheetHtml(item)) {
     const publication = htmlPublicationSchema.parse(
-      await api.request(
+      await readPublication(
         `/html-publications/${encodeURIComponent(item.ref.id)}/revisions/${item.ref.revision}`,
-        { signal },
       ),
     );
     const {
@@ -145,9 +163,8 @@ export async function prepareCuesheetItem(
   if (!isCuesheetGraphic(item)) return "디자인 연결 확인";
   const ref = item.instance.definitionRef;
   const publication = parseGraphicPublication(
-    await api.request(
+    await readPublication(
       `/publications/${encodeURIComponent(ref.id)}/revisions/${ref.revision}`,
-      { signal },
     ),
   );
   if (

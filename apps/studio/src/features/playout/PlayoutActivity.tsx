@@ -22,7 +22,7 @@ import {
 } from "../../components/ui/dialog";
 import { Input } from "../../components/ui/input";
 import { ResourceTable } from "../../connected/library/ResourceTable";
-import { formatLocale, tr, useLocale } from "../../i18n";
+import { formatLocale, tr, useLocale, useTranslator } from "../../i18n";
 import { type GraphicApi, messageFor } from "../../services/api";
 import "./playout-activity.css";
 
@@ -180,7 +180,8 @@ export function PlayoutActivityList({
   fieldLabels?: ReadonlyMap<string, string>;
   currentActorId?: string;
 }) {
-  useLocale();
+  "use memo";
+  const tr = useTranslator();
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState("all");
   const rows = useMemo(() => {

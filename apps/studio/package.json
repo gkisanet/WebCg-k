@@ -27,7 +27,7 @@
     "@codemirror/view": "^6.43.15",
     "@supabase/supabase-js": "2.116.0",
     "@tanstack/react-router": "1.170.46",
-    "@tanstack/react-table": "9.2.4",
+    "@tanstack/react-table": "9.3.1",
     "@webcg/contracts": "workspace:*",
     "@webcg/scene": "workspace:*",
     "class-variance-authority": "0.7.1",
@@ -39,14 +39,19 @@
     "polygon-clipping": "0.15.7",
     "prettier": "3.9.10",
     "radix-ui": "1.4.3",
-    "react": "19.2.8",
+    "react": "19.3.1",
     "react-accessible-treeview": "2.11.2",
-    "react-dom": "19.2.8",
+    "react-dom": "19.3.1",
     "tailwind-merge": "3.6.0"
   },
   "devDependencies": {
+    "@babel/core": "7.29.0",
+    "@rolldown/plugin-babel": "0.3.1",
     "@tailwindcss/vite": "4.3.3",
-    "@tanstack/router-plugin": "1.168.48",
+    "@tanstack/router-plugin": "1.169.0",
+    "@types/babel__core": "7.20.5",
+    "@vitejs/plugin-react": "6.3.0",
+    "babel-plugin-react-compiler": "1.0.0",
     "tailwindcss": "4.3.3"
   },
   "license": "Apache-2.0"

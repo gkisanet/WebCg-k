@@ -12,7 +12,11 @@ import "../features/playout/playout.css";
 import "./connected.css";
 import "../features/playout/playout-pro.css";
 
-const router = createRouter({ routeTree, trailingSlash: "always" });
+const router = createRouter({
+  routeTree,
+  trailingSlash: "always",
+  defaultPreload: "intent",
+});
 let session: StudioSession | null = null,
   configError = false;
 try {

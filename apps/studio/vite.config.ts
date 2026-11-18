@@ -1,6 +1,8 @@
 import { fileURLToPath } from "node:url";
+import babel from "@rolldown/plugin-babel";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
+import { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
 import { PLAYOUT_CONTROL_PROXY_PATTERN } from "../../packages/contracts/src/playout-routing";
 import { loopbackApiProxy } from "./server/api-proxy.ts";
@@ -84,7 +86,7 @@ export default defineConfig(({ mode }) => {
         : [
             tanstackRouter({
               target: "react",
-              autoCodeSplitting: false,
+              autoCodeSplitting: true,
               routesDirectory: fileURLToPath(
                 new URL("./src/connected/routes", import.meta.url),
               ),
@@ -95,6 +97,11 @@ export default defineConfig(({ mode }) => {
               semicolons: true,
             }),
           ]),
+      // Compile only explicitly opted-in display components; control and
+      // preparation hooks keep their existing update semantics.
+      babel({
+        presets: [reactCompilerPreset({ compilationMode: "annotation" })],
+      }),
       tailwindcss(),
       ...(reference ? [htmlAiPlugin({ ...env, ...process.env })] : []),
       {
