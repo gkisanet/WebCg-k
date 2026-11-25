@@ -59,6 +59,17 @@ const paint = () =>
       second = requestAnimationFrame(finish);
     });
   });
+const paintCut = () =>
+  new Promise<void>((resolve) => {
+    let frame = 0;
+    const finish = () => {
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      resolve();
+    };
+    const timer = setTimeout(finish, 16);
+    frame = requestAnimationFrame(finish);
+  });
 class NativeLayerBuffer extends FrozenOutputBuffer<{ blockId: string }> {
   async prepareLayer(
     blockId: string,
@@ -201,6 +212,18 @@ export class SessionCompositeOutput {
   private active = new Map<string, Entry>();
   private candidate: Candidate | null = null;
   private animations = new Set<Animation>();
+  private enteringAnimations = new Map<
+    Entry,
+    { animation: Animation; timer?: ReturnType<typeof setTimeout> }
+  >();
+  private exiting = new Map<
+    Entry,
+    {
+      animation?: Animation;
+      timer?: ReturnType<typeof setTimeout>;
+      stop: AbortController;
+    }
+  >();
   private state: CompositeOutputState = {
     output: { status: "blank", digest: null },
     candidate: { status: "idle" },
@@ -246,7 +269,27 @@ export class SessionCompositeOutput {
   getState(): CompositeOutputState {
     return this.mixed ? structuredClone(this.state) : this.native.getState();
   }
+  private stopEnteringAnimation(entry: Entry, finalizeOpacity?: string) {
+    const running = this.enteringAnimations.get(entry);
+    if (!running) return;
+    clearTimeout(running.timer);
+    this.enteringAnimations.delete(entry);
+    running.animation.cancel();
+    if (finalizeOpacity !== undefined)
+      entry.node.style.opacity = finalizeOpacity;
+  }
+  private flushExiting(predicate?: (entry: Entry) => boolean) {
+    for (const [entry, state] of this.exiting) {
+      if (predicate && !predicate(entry)) continue;
+      clearTimeout(state.timer);
+      state.stop.abort();
+      state.animation?.cancel();
+      this.exiting.delete(entry);
+      this.destroy(entry);
+    }
+  }
   private destroy(entry: Entry) {
+    this.stopEnteringAnimation(entry);
     entry.abort?.abort();
     entry.html?.destroy();
     entry.native?.dispose();
@@ -271,6 +314,9 @@ export class SessionCompositeOutput {
   private failEntry(entry: Entry, reason: string) {
     entry.fault = reason;
     if (this.active.get(entry.layer.blockId) !== entry) return;
+    for (const activeEntry of this.active.values())
+      this.stopEnteringAnimation(activeEntry);
+    this.flushExiting();
     this.cancel();
     this.state = {
       output: { status: "invalid", digest: null, reason },
@@ -338,20 +384,27 @@ export class SessionCompositeOutput {
         ).length > 1
       )
         throw new Error("output_webgl_layer_budget_exceeded");
+      this.flushExiting((entry) =>
+        snapshot.layers.some((layer) => layer.blockId === entry.layer.blockId),
+      );
       // Reserve active planes plus all proposed native backbuffers/HTML planes.
       const pixels = this.width * this.height;
+      const entryPixels = (e: Entry) =>
+        e.html
+          ? Math.max(
+              pixels,
+              e.html.build.doc.layout.grid.width *
+                e.html.build.doc.layout.grid.height,
+            )
+          : e.motion
+            ? e.motion.renderPixels
+            : pixels * 2;
       const held = [...this.active.values()].reduce(
-        (sum, e) =>
-          sum +
-          (e.html
-            ? Math.max(
-                pixels,
-                e.html.build.doc.layout.grid.width *
-                  e.html.build.doc.layout.grid.height,
-              )
-            : e.motion
-              ? e.motion.renderPixels
-              : pixels * 2),
+        (sum, e) => sum + entryPixels(e),
+        0,
+      );
+      const exitingPixels = [...this.exiting.keys()].reduce(
+        (sum, e) => sum + entryPixels(e),
         0,
       );
       const proposed = snapshot.layers.reduce((sum, layer) => {
@@ -390,6 +443,11 @@ export class SessionCompositeOutput {
       const boardPixels = snapshot.whiteboard
         ? snapshot.whiteboard.content.width * snapshot.whiteboard.content.height
         : 0;
+      if (
+        held + exitingPixels + proposed + pixels * 2 + boardPixels >
+        MAX_RENDER_PIXELS
+      )
+        this.flushExiting();
       if (held + proposed + pixels * 2 + boardPixels > MAX_RENDER_PIXELS)
         throw new Error("output_render_budget_exceeded");
       const changedLayers = snapshot.layers.filter((layer) => {
@@ -868,6 +926,72 @@ export class SessionCompositeOutput {
           animation.cancel();
         }
       };
+      const startEnteringFade = (entry: Entry, durationMs: number) => {
+        this.stopEnteringAnimation(entry);
+        const animation = entry.node.animate([{ opacity: 0 }, { opacity: 1 }], {
+          duration: durationMs,
+          easing: "linear",
+          fill: "forwards",
+        });
+        const finish = () => {
+          const state = this.enteringAnimations.get(entry);
+          if (!state || state.animation !== animation) return;
+          clearTimeout(state.timer);
+          this.enteringAnimations.delete(entry);
+          if (this.active.get(entry.layer.blockId) === entry)
+            entry.node.style.opacity = "1";
+          animation.cancel();
+        };
+        const timer = setTimeout(finish, durationMs + 100);
+        this.enteringAnimations.set(entry, { animation, timer });
+        void animation.finished.then(finish, finish);
+      };
+      const startExitingFade = (
+        entry: Entry,
+        controlled: boolean,
+        durationMs: number,
+        callOutHook: boolean,
+      ) => {
+        const from = Number(getComputedStyle(entry.node).opacity);
+        const startOpacity = Number.isFinite(from) ? from : 1;
+        this.stopEnteringAnimation(entry);
+        const stop = new AbortController();
+        const animation = entry.node.animate(
+          [{ opacity: startOpacity }, { opacity: 0 }],
+          {
+            duration: durationMs,
+            easing: "linear",
+            fill: "forwards",
+          },
+        );
+        const record: {
+          animation?: Animation;
+          timer?: ReturnType<typeof setTimeout>;
+          stop: AbortController;
+        } = { animation, stop };
+        this.exiting.set(entry, record);
+        const complete = async () => {
+          if (this.exiting.get(entry) !== record) return;
+          clearTimeout(record.timer);
+          if (stop.signal.aborted) return;
+          entry.node.style.opacity = "0";
+          animation.cancel();
+          if (entry.html && !stop.signal.aborted) {
+            if (controlled) await entry.html.command("cut").catch(() => {});
+            else if (callOutHook)
+              await entry.html.command("out").catch(() => {});
+          }
+          if (this.exiting.get(entry) === record) {
+            this.exiting.delete(entry);
+            this.destroy(entry);
+          }
+        };
+        record.timer = setTimeout(() => void complete(), durationMs + 100);
+        void animation.finished.then(
+          () => void complete(),
+          () => void complete(),
+        );
+      };
       this.canvas.style.display = "none";
       for (const start of motionStarts) start();
       this.native.cut();
@@ -889,18 +1013,40 @@ export class SessionCompositeOutput {
         if (
           candidate.owned.has(entry) &&
           transitioning &&
+          entry.layer.block.transitions?.in.kind === "fade"
+        )
+          startEnteringFade(entry, entry.layer.block.transitions.in.durationMs);
+        else if (
+          candidate.owned.has(entry) &&
+          transitioning &&
           entry.layer.block.transitions?.in.kind !== "builtin"
         )
           tasks.push(animate(entry, "in"));
-        else entry.node.style.opacity = "1";
+        else if (!this.enteringAnimations.has(entry))
+          entry.node.style.opacity = "1";
       }
       for (const start of htmlStarts) tasks.push(start());
-      for (const entry of leaving)
+      for (const entry of leaving) {
+        const controlled =
+          isHtmlPlayoutInput(entry.layer.input) &&
+          !!entry.layer.input.document.playoutMotion;
+        const outKind = entry.layer.block.transitions?.out.kind;
+        if (
+          !entry.motion &&
+          transitioning &&
+          entry.layer.block.transitions?.out.kind === "fade" &&
+          (!controlled || outKind !== "builtin")
+        ) {
+          startExitingFade(
+            entry,
+            controlled,
+            entry.layer.block.transitions.out.durationMs,
+            transitioning,
+          );
+          continue;
+        }
         tasks.push(
           (async () => {
-            const controlled =
-              isHtmlPlayoutInput(entry.layer.input) &&
-              !!entry.layer.input.document.playoutMotion;
             if (controlled && entry.html) {
               if (
                 transitioning &&
@@ -933,6 +1079,7 @@ export class SessionCompositeOutput {
             }
           })(),
         );
+      }
       // Layers have been activated and transition tasks launched. This callback
       // observes compositor activation, not physical pixels or completion.
       if (current()) onStarted?.();
@@ -942,7 +1089,10 @@ export class SessionCompositeOutput {
       // Reorder by stacking level: moving an iframe's ancestor in the DOM
       // recreates its browsing context and loses the prepared HTML realm.
       for (const entry of this.active.values())
-        if (candidate.entries.get(entry.layer.blockId) !== entry)
+        if (
+          candidate.entries.get(entry.layer.blockId) !== entry &&
+          !this.exiting.has(entry)
+        )
           this.destroy(entry);
       for (const [index, blockId] of candidate.snapshot.paintOrder.entries()) {
         const entry = candidate.entries.get(blockId) as Entry;
@@ -950,7 +1100,7 @@ export class SessionCompositeOutput {
           (l) => l.blockId === blockId,
         ) as PlayoutOutputSnapshotLayer;
         entry.node.style.zIndex = String(index);
-        entry.node.style.opacity = "1";
+        if (!this.enteringAnimations.has(entry)) entry.node.style.opacity = "1";
       }
       this.active = candidate.entries;
       candidate.owned.clear();
@@ -959,7 +1109,7 @@ export class SessionCompositeOutput {
       this.scale();
       this.native.cut();
       this.paintWhiteboard(candidate.snapshot);
-      await paint();
+      await (candidate.action?.kind === "cut" ? paintCut() : paint());
       if (!current())
         return { status: "blocked" as const, reason: "output_superseded" };
       this.candidate = null;
@@ -987,6 +1137,7 @@ export class SessionCompositeOutput {
     this.boardCanvas = null;
     this.boardKey = "";
     this.cancel();
+    this.flushExiting();
     for (const entry of this.active.values()) this.destroy(entry);
     this.active.clear();
     this.host.style.display = "none";
@@ -1010,6 +1161,15 @@ export class SessionCompositeOutput {
         animation.commitStyles();
       } catch {}
     }
+    for (const [entry, running] of this.enteringAnimations) {
+      try {
+        running.animation.commitStyles();
+      } catch {}
+      clearTimeout(running.timer);
+      running.animation.cancel();
+      this.enteringAnimations.delete(entry);
+    }
+    this.flushExiting();
     this.cancel();
     for (const entry of this.active.values()) {
       entry.motion?.freeze();

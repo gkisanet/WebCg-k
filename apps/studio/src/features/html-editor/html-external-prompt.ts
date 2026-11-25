@@ -24,6 +24,7 @@ controls는 최대48개이며 다음 세 종류만 사용합니다:
 {id,label,kind:"action",effects:[...]}: 최대16개 서로 다른 필드의 값을 원자 변경.
 effect는 {op:"set",fieldId,value} 또는 {op:"increment",fieldId,amount,min,max}만 허용합니다.
 임의 함수 호출, 표현식, 중첩 UI 레이아웃은 넣지 마세요. 필드 ID를 참조하면 앱이 관련 버튼을 자동 배치합니다.
+조작 버튼 UX 원칙: 버튼 라벨은 오퍼레이터가 즉시 읽을 수 있게 2~6자 한국어로 짧게 쓰고("+1", "-1", "시작/정지", "점수 초기화"), 숫자 증감은 같은 fieldId에 -/+ 쌍으로 두어 스텝퍼로 묶이게 하며, 6개 이하 상호 배타 선택은 choice(세그먼트 바), 이진 상태는 toggle을 사용하고, 다중 필드 초기화는 하나의 일괄 action으로 묶어 마지막에 배치하며 중복 버튼을 만들지 마세요.
 steps는 안정 id/label 배열이고 하나 이상 필요합니다. data-step="id"의 표시 여부는 host가 hidden으로 관리합니다.
 
 반환 예:

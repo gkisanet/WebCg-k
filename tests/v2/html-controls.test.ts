@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { classifyControlGroup } from "../../apps/studio/src/features/html-editor/HtmlControls";
 import {
   applyHtmlAiResponse,
   htmlAiInstruction,
 } from "../../apps/studio/src/features/html-editor/html-ai";
 import { htmlControlExample } from "../../apps/studio/src/features/html-editor/html-control-examples";
+import { htmlControlLayout } from "../../apps/studio/src/features/html-editor/html-control-layout";
 import {
   applyHtmlCodeDraft,
   createHtmlStarterDocument,
@@ -169,5 +171,35 @@ describe("closed HTML operator controls", () => {
         .success,
     ).toBe(false);
     expect(htmlAiInstruction).toContain("No expressions");
+  });
+
+  it("classifies scoreboard and timer control groups into semantic broadcast widget kinds", () => {
+    const scoreboard = htmlControlExample("scoreboard", htmlLayout());
+    const sbKinds = new Map(
+      htmlControlLayout(scoreboard).map((group) => [
+        group.id,
+        classifyControlGroup(
+          group,
+          scoreboard.fields.find((field) => field.id === group.fieldId),
+        ),
+      ]),
+    );
+    expect(sbKinds.get("field:home")).toBe("stepper");
+    expect(sbKinds.get("field:away")).toBe("stepper");
+    expect(sbKinds.get("field:round")).toBe("segmented");
+    expect(sbKinds.get("field:finished")).toBe("toggle");
+    expect(sbKinds.get("batch")).toBe("batch");
+
+    const timer = htmlControlExample("timer", htmlLayout());
+    const timerKinds = new Map(
+      htmlControlLayout(timer).map((group) => [
+        group.id,
+        classifyControlGroup(
+          group,
+          timer.fields.find((field) => field.id === group.fieldId),
+        ),
+      ]),
+    );
+    expect(timerKinds.get("batch")).toBe("timer");
   });
 });

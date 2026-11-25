@@ -443,10 +443,10 @@ test("Space captures the latest cursor before rendering and pending output never
     String(nextStop),
   );
   await page.keyboard.press("Space");
-  await expect(page.locator(".playout-alert-band")).toContainText(
-    "현재 요청의 완료를 기다리세요.",
-  );
-  expect(commandWrites()).toHaveLength(1);
+  await expect(
+    page.getByText("현재 요청의 완료를 기다리세요.", { exact: true }),
+  ).toHaveCount(0);
+  await expect.poll(() => commandWrites().length).toBe(2);
   const current = (
     await f.api(
       `/playout-projects/${project.id}/sessions/${session.identity.sessionId}`,
@@ -455,6 +455,16 @@ test("Space captures the latest cursor before rendering and pending output never
   const { command } = await f.api(
     `/playout-projects/${project.id}/sessions/${session.identity.sessionId}/commands/${current.pendingCommandId}`,
   );
+  expect(command.sequence).toBe(2);
+  const history = await f.api(
+    `/playout-projects/${project.id}/sessions/${session.identity.sessionId}/commands`,
+  );
+  expect(
+    history.commands.find((c: { sequence: number }) => c.sequence === 1),
+  ).toMatchObject({
+    status: "unconfirmed",
+    reason: "superseded_by_command",
+  });
   const receipt = {
     bootId: credential.session.renderer.bootId,
     generation: credential.session.renderer.generation,
@@ -470,7 +480,7 @@ test("Space captures the latest cursor before rendering and pending output never
   await expect(
     page.getByText("현재 요청의 완료를 기다리세요.", { exact: true }),
   ).toHaveCount(0);
-  expect(commandWrites()).toHaveLength(1);
+  expect(commandWrites()).toHaveLength(2);
   const locationBeforeActivity = page.url();
   const activityBell = page.getByRole("button", {
     name: /^송출 작업 기록 열기/,
@@ -480,9 +490,12 @@ test("Space captures the latest cursor before rendering and pending output never
     name: "송출 작업 기록",
     exact: true,
   });
-  await expect(
-    activityDialog.getByRole("row").filter({ hasText: "위치 TAKE" }),
-  ).toContainText("적용 확인");
+  const takeRows = activityDialog
+    .getByRole("row")
+    .filter({ hasText: "위치 TAKE" });
+  await expect(takeRows).toHaveCount(2);
+  await expect(takeRows.first()).toContainText("적용 확인");
+  await expect(takeRows.nth(1)).toContainText("superseded_by_command");
   expect(page.url()).toBe(locationBeforeActivity);
   await page.keyboard.press("Escape");
   await expect(activityBell).toBeFocused();

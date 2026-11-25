@@ -147,6 +147,7 @@ export async function migrate(pool: Pool) {
     "076-global-resource-sharing.sql",
     "077-output-sync.sql",
     "078-output-sync-events.sql",
+    "079-playout-html-card-states.sql",
   ];
   await transaction(pool, async (client) => {
     await client.query("SELECT pg_advisory_xact_lock(20260917, 2001)");

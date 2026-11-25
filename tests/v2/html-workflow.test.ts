@@ -124,3 +124,73 @@ it("uses confirmed runtime values as the shared base and overlays one personal w
   );
   expect(htmlWorkingUsage(f.block, live)).toEqual(base);
 });
+
+it("preserves standby JSONB after PGM OUT, respects 3-tier priority, and falls back safely on schema changes", () => {
+  const f = htmlTransitionFixture();
+  const standby = {
+    htmlInputs: { headline: "PGM에서 내려온 대기 값" },
+    htmlStep: "second",
+    publicationRef: f.publication.document
+      ? { id: f.publication.id, revision: f.publication.revision }
+      : { id: "x", revision: 1 },
+  };
+  // 1. When layer is undefined (after OUT/hide), standby JSONB is preserved over project source.
+  const fromStandby = htmlWorkingUsage(
+    f.block,
+    undefined,
+    undefined,
+    standby,
+    f.publication,
+  );
+  expect(fromStandby).toMatchObject({
+    htmlInputs: { headline: "PGM에서 내려온 대기 값" },
+    htmlStep: "second",
+  });
+
+  // 2. Active PGM layer takes precedence over standby, and personal draft overrides both.
+  const activeLayer = f.snapshot.layers[0];
+  if (!activeLayer || !isHtmlPlayoutInput(activeLayer.input))
+    throw Error("fixture layer missing");
+  const fromLayer = htmlWorkingUsage(
+    f.block,
+    activeLayer,
+    undefined,
+    standby,
+    f.publication,
+  );
+  expect(fromLayer).toMatchObject({
+    htmlInputs: { headline: "HTML 자체 모션" },
+    htmlStep: "first",
+  });
+  const draftItem = {
+    ...fromStandby,
+    htmlInputs: { headline: "로컬 초안 최우선" },
+  };
+  expect(
+    htmlWorkingUsage(
+      f.block,
+      activeLayer,
+      { base: fromLayer, item: draftItem, revision: f.project.revision },
+      standby,
+      f.publication,
+    ),
+  ).toEqual(draftItem);
+
+  // 3. Schema evolution safety: unknown fields, wrong types, and missing steps fall back safely.
+  const evolvedStandby = {
+    htmlInputs: {
+      headline: 12345 as unknown as string, // type mismatch for text field
+      removedField: "무시되어야 함",
+    },
+    htmlStep: "non-existent-step",
+    publicationRef: { id: f.publication.id, revision: f.publication.revision },
+  };
+  const safe = htmlWorkingUsage(
+    f.block,
+    undefined,
+    undefined,
+    evolvedStandby,
+    f.publication,
+  );
+  expect(safe).toEqual(f.block.usage);
+});

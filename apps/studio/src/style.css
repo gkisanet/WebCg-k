@@ -67,6 +67,13 @@
   --positive-text: #326446;
   --live-bg: #faeaea;
   --live-text: #ae3e37;
+  --z-base: 1;
+  --z-sticky: 6;
+  --z-overlay: 10;
+  --z-panel: 20;
+  --z-floating: 35;
+  --z-menu: 50;
+  --z-modal: 80;
   color-scheme: light;
 }
 

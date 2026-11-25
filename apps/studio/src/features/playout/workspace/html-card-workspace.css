@@ -96,13 +96,17 @@
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--card);
+  transition: border-color 0.14s ease;
 }
 .html-graphic-card:focus {
   outline: 2px solid var(--ring);
   outline-offset: -2px;
 }
+.html-graphic-card[data-pvw-selected="true"]:not([data-on-air="true"]) {
+  border-color: var(--pvw, var(--primary));
+}
 .html-graphic-card[data-on-air="true"] {
-  border-color: var(--destructive);
+  border-color: var(--pgm, var(--destructive));
 }
 .html-graphic-card-heading {
   display: flex;
@@ -128,24 +132,38 @@
   flex: 1;
 }
 .html-graphic-card-title > strong {
-  font-size: 13px;
+  font-size: calc(11.5px * var(--ui-font-scale, 1));
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .html-graphic-card-title > span {
-  font-size: 11px;
-  padding: 1px 5px;
-  border-radius: 3px;
+  font-size: calc(10px * var(--ui-font-scale, 1));
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 4px;
   background: var(--muted);
+  color: var(--muted-foreground);
 }
-.html-graphic-card-title > span[data-status="program"] {
-  color: var(--destructive);
+.html-graphic-card-title > span[data-status="program"],
+.html-graphic-card-title > span[data-status="stopped"] {
+  background: var(--live-bg);
+  color: var(--live-text);
+}
+.html-graphic-card-title > span[data-status="update"],
+.html-graphic-card-title > span[data-status="pending"] {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+}
+.html-graphic-card-title > span[data-status="pvw"] {
+  background: var(--positive-bg);
+  color: var(--positive-text);
 }
 .html-graphic-card-title > small {
   flex-basis: 100%;
-  font-size: 11px;
+  font-size: calc(10px * var(--ui-font-scale, 1));
+  font-variant-numeric: tabular-nums;
   color: var(--muted-foreground);
 }
 .html-graphic-card-tools {
@@ -159,9 +177,50 @@
 }
 .html-graphic-card-output {
   display: flex;
-  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 8px;
   flex-wrap: wrap;
-  padding-bottom: 10px;
+  padding-bottom: 8px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.html-graphic-card-transport-main,
+.html-graphic-card-transport-hide {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.html-graphic-card-output button[aria-pressed="true"] {
+  border-color: var(--pvw, var(--primary));
+  background: var(--positive-bg);
+  color: var(--positive-text);
+}
+.html-card-hide-pgm:not(:disabled) {
+  color: var(--muted-foreground);
+}
+.html-card-hide-pgm:hover:not(:disabled) {
+  color: var(--live-text);
+  border-color: color-mix(
+    in srgb,
+    var(--pgm, var(--destructive)) 55%,
+    transparent
+  );
+  background: var(--live-bg);
+}
+.html-graphic-card-utility {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.html-graphic-card .html-control-card:not(.html-control-batch) {
+  background: color-mix(in srgb, var(--muted) 72%, transparent);
+  border-color: color-mix(in srgb, var(--border) 60%, transparent);
 }
 .html-graphic-card .html-execution-panel {
   height: auto;
@@ -179,7 +238,7 @@
   padding: 10px 0 0;
 }
 .html-graphic-card .html-execution-panel .html-control-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
 }
 .html-graphic-card .html-cue-fields > div:not([hidden]) {
   display: grid;
@@ -274,14 +333,22 @@
   aspect-ratio: 16 / 9;
 }
 .html-graphic-card [data-update-needed="true"] {
-  background: #b45309;
-  border-color: #fbbf24;
-  color: #fff;
+  background: var(--warning-bg);
+  border-color: color-mix(in srgb, var(--warning-text) 65%, transparent);
+  color: var(--warning-text);
 }
 .html-graphic-card[data-update-needed="true"] {
-  border-color: #fbbf24;
+  border-color: color-mix(in srgb, var(--warning-text) 70%, transparent);
 }
 .html-workflow-status {
-  font-size: 12px;
+  font-size: calc(10.5px * var(--ui-font-scale, 1));
   color: var(--muted-foreground);
+  margin: 0 0 6px;
+}
+.html-workflow-status[data-state="update"],
+.html-workflow-status[data-state="stale"] {
+  color: var(--warning-text);
+}
+.html-workflow-status[data-state="live"] {
+  color: var(--positive-text);
 }

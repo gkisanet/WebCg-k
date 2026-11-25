@@ -2,6 +2,8 @@ import {
   type HtmlGraphicPublication,
   isCuesheetHtml,
   type PlayoutBlock,
+  type PlayoutHtmlCardStateRecord,
+  type PlayoutHtmlCardStateValue,
   type PlayoutProject,
   type PlayoutUrgentPreviewRequest,
   playoutUrgentAddRequestSchema,
@@ -69,6 +71,9 @@ type Props = {
   previewReady: boolean;
   publications: Map<string, HtmlGraphicPublication>;
   drafts: Record<string, HtmlProjectDraft>;
+  standbyStates?: Record<string, PlayoutHtmlCardStateRecord>;
+  saveStandby?: (blockId: string, state: PlayoutHtmlCardStateValue) => void;
+  resetStandby?: (blockId: string) => void;
   changeDraft: (id: string, draft: HtmlProjectDraft | null) => void;
   save: (
     sequenceId: string,
@@ -387,6 +392,9 @@ function HtmlCard({
   const desired = session?.desired.snapshot.layers.some(
     (layer) => layer.blockId === block.id,
   );
+  const desiredLayer = session?.desired.snapshot.layers.find(
+    (item) => item.blockId === block.id,
+  );
   const confirmed = hasConfirmedExecutionOutput(session, execution.serverNow());
   const outputReady =
     confirmed && !isRendererSilent(session, execution.serverNow());
@@ -399,20 +407,23 @@ function HtmlCard({
   const canOperate =
     execution.eligible &&
     outputReady &&
-    !execution.busy &&
     !execution.uncertain &&
-    !execution.commandPending &&
+    !execution.cutBusy &&
+    !execution.cutPending &&
+    !execution.autoRunning &&
+    (!execution.commandPending || execution.canSupersedePending) &&
     !props.outputBlocked;
   const draft = props.drafts[block.id];
-  const base = isCuesheetHtml(block.usage)
-    ? htmlWorkingUsage(block, layer)
-    : null;
-  const working = draft?.item ?? base;
+  const standby = props.standbyStates?.[block.id]?.state;
   const publication = isCuesheetHtml(block.usage)
     ? props.publications.get(
         `${block.usage.ref.id}@${block.usage.ref.revision}`,
       )
     : undefined;
+  const base = isCuesheetHtml(block.usage)
+    ? htmlWorkingUsage(block, layer, undefined, standby, publication)
+    : null;
+  const working = draft?.item ?? base;
   let dirty = !!draft;
   if (publication && base && working) {
     try {
@@ -490,6 +501,25 @@ function HtmlCard({
       !publication
     )
       return;
+    if (advance && layer && !dirty) {
+      const currentStep =
+        execution.commandPending &&
+        desiredLayer &&
+        "document" in desiredLayer.input &&
+        "step" in desiredLayer.input
+          ? desiredLayer.input.step
+          : working.htmlStep;
+      const index = publication.document.steps.findIndex(
+        (step) => step.id === currentStep,
+      );
+      if (!publication.document.steps[index + 1]) return;
+      execution.warmAction({
+        kind: "next",
+        blockId: block.id,
+        expectedStep: currentStep,
+      });
+      return;
+    }
     const item = structuredClone(working);
     if (advance) {
       const index = publication.document.steps.findIndex(
@@ -504,6 +534,31 @@ function HtmlCard({
       step: item.htmlStep,
     });
   };
+  const warmSendRef = useRef(warmSend);
+  warmSendRef.current = warmSend;
+  const autoWarmKey =
+    canOperate &&
+    inPreview &&
+    props.previewReady &&
+    !layer &&
+    !desired &&
+    !dirty &&
+    !execution.commandPending &&
+    (block.schedulingMode === "manual" ||
+      session?.armedSequence.id === sequenceId)
+      ? JSON.stringify([
+          session?.identity.sessionId,
+          session?.progress,
+          session?.observed.hash,
+          project.revision,
+          sequenceId,
+          block.id,
+          working?.htmlStep,
+        ])
+      : "";
+  useEffect(() => {
+    if (autoWarmKey) warmSendRef.current(false);
+  }, [autoWarmKey]);
   const send = async (advance = false) => {
     if (
       !canOperate ||
@@ -572,6 +627,13 @@ function HtmlCard({
             hash: session.observed.hash,
           });
       if (accepted) {
+        if (isCuesheetHtml(block.usage)) {
+          props.saveStandby?.(block.id, {
+            htmlInputs: item.htmlInputs,
+            htmlStep: item.htmlStep,
+            publicationRef: block.usage.ref,
+          });
+        }
         setPendingSync({
           key: htmlWorkingKey(publication, item),
           draft,
@@ -589,6 +651,34 @@ function HtmlCard({
   };
   if (!isCuesheetHtml(block.usage)) return null;
   const usage = block.usage;
+  const statusKind = session?.forcedStop
+    ? "stopped"
+    : layer && dirty
+      ? "update"
+      : layer
+        ? "program"
+        : desired
+          ? "pending"
+          : inPreview
+            ? "pvw"
+            : "ready";
+  const workflowState =
+    !outputReady && !execution.commandPending
+      ? "offline"
+      : staleOutput
+        ? "stale"
+        : layer && dirty
+          ? "update"
+          : layer
+            ? "live"
+            : "standby";
+  const showReset =
+    !layer &&
+    ((!!publication &&
+      !!base &&
+      htmlWorkingKey(publication, base) !==
+        htmlWorkingKey(publication, block.usage)) ||
+      !!draft);
   return (
     <article
       className="html-graphic-card"
@@ -611,7 +701,7 @@ function HtmlCard({
         </div>
         <div className="html-graphic-card-title">
           <strong title={usage.title}>{usage.title}</strong>
-          <span data-status={layer ? "program" : "ready"}>
+          <span data-status={statusKind}>
             {session?.forcedStop
               ? tr("강제 종료됨")
               : layer
@@ -684,92 +774,144 @@ function HtmlCard({
       </header>
       <div id={bodyId} hidden={collapsed} className="html-graphic-card-body">
         <div className="html-graphic-card-output">
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={busy}
-            aria-pressed={inPreview}
-            title={
-              inPreview ? tr("PVW에서 제외") : tr("타임라인과 함께 PVW 보기")
-            }
-            onClick={() => props.preview(sequenceId, block.id, inPreview)}
-          >
-            {tr("PVW 보기")}
-          </Button>
-          <Button
-            size="sm"
-            disabled={
-              !canOperate ||
-              !inPreview ||
-              !props.previewReady ||
-              staleOutput ||
-              busy ||
-              (!!layer && !dirty) ||
-              (!layer && !!desired) ||
-              (block.schedulingMode !== "manual" &&
-                session?.armedSequence.id !== sequenceId)
-            }
-            data-update-needed={!!layer && dirty}
-            onPointerEnter={() => warmSend()}
-            onFocus={() => warmSend()}
-            onPointerLeave={execution.restoreWarmPosition}
-            onBlur={execution.restoreWarmPosition}
-            onClick={() => void send()}
-          >
-            {!outputReady && !execution.commandPending
-              ? tr("출력 연결 필요")
-              : execution.uncertain
-                ? tr("결과 확인 필요")
-                : pendingSync && execution.commandPending
-                  ? tr("적용 확인 중…")
-                  : busy
-                    ? tr("적용 중…")
-                    : layer
-                      ? dirty
-                        ? tr("갱신 필요 · PVW → PGM")
-                        : tr("PVW·PGM 일치")
-                      : "PVW → PGM"}
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={!canOperate || busy || !layer}
-            onPointerEnter={() =>
-              execution.warmAction({ kind: "out", blockId: block.id })
-            }
-            onFocus={() =>
-              execution.warmAction({ kind: "out", blockId: block.id })
-            }
-            onPointerLeave={execution.restoreWarmPosition}
-            onBlur={execution.restoreWarmPosition}
-            onClick={() => void execution.out(block.id)}
-          >
-            {tr("송출 종료")}
-          </Button>
-          {layer && (
+          <div className="html-graphic-card-transport-main">
             <Button
               size="sm"
               variant="outline"
+              disabled={busy}
+              aria-pressed={inPreview}
+              title={
+                inPreview ? tr("PVW에서 제외") : tr("타임라인과 함께 PVW 보기")
+              }
+              onClick={() => props.preview(sequenceId, block.id, inPreview)}
+            >
+              {tr("PVW 보기")}
+            </Button>
+            <Button
+              size="sm"
               disabled={
                 !canOperate ||
-                busy ||
                 !inPreview ||
                 !props.previewReady ||
                 staleOutput ||
-                publication?.document.steps.at(-1)?.id === working?.htmlStep
+                busy ||
+                (!!layer && !dirty) ||
+                (!layer && !!desired) ||
+                (block.schedulingMode !== "manual" &&
+                  session?.armedSequence.id !== sequenceId)
               }
-              onClick={() => void send(true)}
-              onPointerEnter={() => warmSend(true)}
-              onFocus={() => warmSend(true)}
+              data-update-needed={!!layer && dirty}
+              onPointerEnter={() => warmSend()}
+              onFocus={() => warmSend()}
               onPointerLeave={execution.restoreWarmPosition}
               onBlur={execution.restoreWarmPosition}
-              data-update-needed={dirty}
+              onClick={() => void send()}
             >
-              {dirty ? tr("갱신 후 다음") : tr("다음")}
+              {!outputReady && !execution.commandPending
+                ? tr("출력 연결 필요")
+                : execution.uncertain
+                  ? tr("결과 확인 필요")
+                  : pendingSync && execution.commandPending
+                    ? tr("적용 확인 중…")
+                    : busy
+                      ? tr("적용 중…")
+                      : layer
+                        ? dirty
+                          ? tr("갱신 필요 · PVW → PGM")
+                          : tr("PVW·PGM 일치")
+                        : "PVW → PGM"}
             </Button>
-          )}
+            {layer && (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={
+                  !canOperate ||
+                  busy ||
+                  !inPreview ||
+                  !props.previewReady ||
+                  staleOutput ||
+                  (execution.commandPending && !desiredLayer) ||
+                  publication?.document.steps.at(-1)?.id ===
+                    (execution.commandPending &&
+                    desiredLayer &&
+                    "step" in desiredLayer.input
+                      ? desiredLayer.input.step
+                      : working?.htmlStep)
+                }
+                onClick={() => {
+                  if (dirty) {
+                    void send(true);
+                    return;
+                  }
+                  if (publication && working) {
+                    const index = publication.document.steps.findIndex(
+                      (step) => step.id === working.htmlStep,
+                    );
+                    const nextStep = publication.document.steps[index + 1];
+                    if (nextStep) {
+                      props.saveStandby?.(block.id, {
+                        htmlInputs: working.htmlInputs,
+                        htmlStep: nextStep.id,
+                        publicationRef: usage.ref,
+                      });
+                    }
+                  }
+                  void execution.next(block.id);
+                }}
+                onPointerEnter={() => warmSend(true)}
+                onFocus={() => warmSend(true)}
+                onPointerLeave={execution.restoreWarmPosition}
+                onBlur={execution.restoreWarmPosition}
+                data-update-needed={dirty}
+              >
+                {dirty ? tr("갱신 후 다음") : tr("다음")}
+              </Button>
+            )}
+          </div>
+          <div className="html-graphic-card-transport-hide">
+            <Button
+              size="sm"
+              variant="outline"
+              className="html-card-hide-pgm"
+              disabled={!canOperate || busy || !layer}
+              title={tr(
+                "PGM에서만 숨기고 현재 입력·단계 상태를 PVW에 유지합니다.",
+              )}
+              onPointerEnter={() =>
+                execution.warmAction({ kind: "out", blockId: block.id })
+              }
+              onFocus={() =>
+                execution.warmAction({ kind: "out", blockId: block.id })
+              }
+              onPointerLeave={execution.restoreWarmPosition}
+              onBlur={execution.restoreWarmPosition}
+              onClick={() => {
+                // 1. 현재 PGM(또는 편집 중) 입력·단계를 Standby JSONB에 스냅샷한다.
+                const snapshotItem = working ?? base;
+                if (snapshotItem) {
+                  props.saveStandby?.(block.id, {
+                    htmlInputs: snapshotItem.htmlInputs,
+                    htmlStep: snapshotItem.htmlStep,
+                    publicationRef: usage.ref,
+                  });
+                }
+                // 2. PGM에서 내려도 PVW에서 바로 이어서 조정할 수 있도록 PVW 선택을 유지한다.
+                if (!inPreview) props.preview(sequenceId, block.id);
+                setNotice("PGM에서 숨김 · 현재 상태는 PVW에 유지됩니다.");
+                // 3. 실제 PGM 레이어만 OUT 처리한다.
+                void execution.out(block.id);
+              }}
+            >
+              {tr("송출 종료")}
+            </Button>
+          </div>
         </div>
-        <p role="status" className="html-workflow-status">
+        <p
+          role="status"
+          className="html-workflow-status"
+          data-state={workflowState}
+        >
           {!outputReady && !execution.commandPending
             ? tr(outputHint)
             : staleOutput
@@ -819,15 +961,33 @@ function HtmlCard({
             }
           />
         )}
-        {draft && (
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={busy || execution.busy || !!execution.commandPending}
-            onClick={() => props.changeDraft(block.id, null)}
-          >
-            {tr("변경 되돌리기")}
-          </Button>
+        {(draft || showReset) && (
+          <div className="html-graphic-card-utility">
+            {draft && (
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={busy || execution.busy || !!execution.commandPending}
+                onClick={() => props.changeDraft(block.id, null)}
+              >
+                {tr("변경 되돌리기")}
+              </Button>
+            )}
+            {showReset && (
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={busy || execution.busy || !!execution.commandPending}
+                onClick={() => {
+                  props.changeDraft(block.id, null);
+                  props.resetStandby?.(block.id);
+                  setNotice("초기값으로 복원했습니다.");
+                }}
+              >
+                {tr("초기값 복원")}
+              </Button>
+            )}
+          </div>
         )}
         {notice && <p role="status">{tr(notice)}</p>}
         {sendFailed && (

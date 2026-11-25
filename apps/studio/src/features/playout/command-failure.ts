@@ -76,6 +76,11 @@ const reasons: Record<string, Explanation> = {
       return tr("송출중단으로 명령을 취소했습니다.");
     },
   },
+  superseded_by_command: {
+    get reason() {
+      return tr("새 송출 명령으로 대체되었습니다.");
+    },
+  },
   not_applied: {
     get reason() {
       return tr("출력 창을 확인한 결과 명령이 화면에 반영되지 않았습니다.");
@@ -211,7 +216,10 @@ function targetTitle(command: PlayoutExecutionCommand) {
 
 /** Explains a finished command that did not reach PGM; other states have nothing to explain. */
 export function describeCommandFailure(command: PlayoutExecutionCommand) {
-  if (command.status !== "failed" && command.status !== "unconfirmed")
+  if (
+    (command.status !== "failed" && command.status !== "unconfirmed") ||
+    command.reason === "superseded_by_command"
+  )
     return null;
   const known: Explanation = reasons[command.reason ?? ""] ?? {
     get reason() {

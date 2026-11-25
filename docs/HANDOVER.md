@@ -10,7 +10,7 @@
 ## 🎯 다음에 할 일 (Next Steps for Demo)
 1. **WebCg-k 서비스 일괄 기동:**
    ```bash
-   # WSL 내 프로젝트 루트 (/home/genk/2026-study/WebCg-k)에서 실행
+   # WSL 내 프로젝트 루트 (WebCg-k)에서 실행
    python3 scripts/start-services.py --start
    # 또는
    ./start-dev.sh

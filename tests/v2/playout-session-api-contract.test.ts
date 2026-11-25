@@ -60,10 +60,10 @@ it("documents all registered session/preparation/renderer routes, statuses and c
   const { app, query } = api();
   await app.ready();
   expect(playoutSessionOpenApi()).toEqual(playoutSessionWireDocument);
-  expect(playoutSessionApiOperations).toHaveLength(35);
+  expect(playoutSessionApiOperations).toHaveLength(38);
   expect(
     new Set(playoutSessionApiOperations.map((o) => o.operationId)).size,
-  ).toBe(35);
+  ).toBe(38);
   for (const op of playoutSessionApiOperations) {
     expect(
       app.hasRoute({ method: op.method, url: automationRoutePath(op.path) }),

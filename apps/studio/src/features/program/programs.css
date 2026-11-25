@@ -490,8 +490,8 @@
   transition: none;
   display: flex;
   flex-direction: column;
-  width: min(720px, calc(100vw - 32px));
-  max-width: 720px;
+  width: min(740px, calc(100vw - 32px));
+  max-width: 740px;
   max-height: calc(100dvh - 40px);
   overflow: hidden;
 }
@@ -501,24 +501,91 @@
 }
 .theme-change-body {
   display: grid;
-  gap: 16px;
+  gap: 14px;
   min-height: 0;
   overflow-y: auto;
   padding: 4px;
   margin: -4px;
+}
+.theme-change-field {
+  display: grid;
+  gap: 6px;
+}
+.theme-change-field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.theme-change-field-head label,
+.theme-change-policy label {
+  font-size: calc(12px * var(--ui-font-scale));
+  font-weight: 700;
+}
+.theme-change-current {
+  font-size: calc(11px * var(--ui-font-scale));
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+  background: var(--muted);
+  border-radius: 4px;
+  padding: 2px 8px;
+}
+.theme-change-field select,
+.theme-change-policy select {
+  width: 100%;
+  min-width: 0;
 }
 .theme-change-preview {
   display: grid;
   grid-template-columns: 220px 1fr;
   gap: 16px;
   align-items: center;
-  margin: 6px 0;
+  padding: 12px;
+  border-radius: 6px;
+  background: var(--subtle);
+  border: 1px solid var(--border);
 }
-.theme-change-preview :where(p) {
+.theme-change-summary p {
   font-size: calc(12px * var(--ui-font-scale));
-  line-height: 1.8;
+  line-height: 1.7;
   color: var(--muted-foreground);
-  margin-top: 6px;
+  margin-top: 4px;
+}
+.theme-change-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.theme-change-stats > span {
+  font-size: calc(11px * var(--ui-font-scale));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+.theme-change-stats > span[data-stat="changed"] {
+  background: var(--positive-bg);
+  color: var(--positive-text);
+}
+.theme-change-stats > span[data-stat="unresolved"] {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+}
+.theme-change-policy {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--subtle);
+  border: 1px solid var(--border);
+}
+.theme-change-status {
+  font-size: calc(12px * var(--ui-font-scale));
+  color: var(--muted-foreground);
 }
 .cue-theme-html-preview {
   min-width: 0;
@@ -541,20 +608,107 @@
 }
 .cue-theme-comparison {
   display: grid;
-  gap: 10px;
+  gap: 8px;
 }
-.cue-theme-comparison > :where(div) {
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  padding: 12px;
+.cue-theme-comparison-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 4px;
+}
+.cue-theme-comparison-header strong {
   font-size: calc(12px * var(--ui-font-scale));
 }
-.cue-theme-comparison > :where(div) > :where(span) {
+.cue-theme-comparison-header span {
+  font-size: calc(11px * var(--ui-font-scale));
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+}
+.cue-theme-comparison > .cue-theme-row,
+.cue-theme-comparison > :where(div[data-entry-id]) {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 12px;
+  background: var(--card);
+  font-size: calc(12px * var(--ui-font-scale));
+}
+.cue-theme-row[data-row-state="unresolved"] {
+  border-color: color-mix(in srgb, var(--warning-text) 65%, transparent);
+}
+.cue-theme-row-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.cue-theme-row-index {
+  font-size: calc(11px * var(--ui-font-scale));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+}
+.cue-theme-row-head strong {
+  flex: 1;
+  min-width: 140px;
+  overflow-wrap: anywhere;
+}
+.cue-theme-row-kind,
+.cue-theme-row-state {
+  font-size: calc(11px * var(--ui-font-scale));
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+.cue-theme-row-state[data-state="mapped"] {
+  background: var(--positive-bg);
+  color: var(--positive-text);
+}
+.cue-theme-row-state[data-state="unresolved"] {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+}
+.cue-theme-row-map {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.3fr);
+  align-items: center;
+  gap: 8px;
+}
+.cue-theme-row-source {
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.cue-theme-row-arrow {
+  color: var(--primary);
+  font-weight: 700;
+}
+.cue-theme-row-map select {
+  min-width: 0;
+  width: 100%;
+}
+.cue-theme-row-issues {
+  margin-top: 8px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  font-size: calc(11px * var(--ui-font-scale));
+}
+/* Compatibility styling for CueTheme mock dialog rows */
+.cue-theme-comparison
+  > :where(div:not(.cue-theme-row):not(.cue-theme-comparison-header))
+  > :where(span) {
   display: block;
   color: var(--muted-foreground);
   margin: 4px 0 8px;
 }
-.cue-theme-comparison > :where(div) > :where(div) {
+.cue-theme-comparison
+  > :where(div:not(.cue-theme-row):not(.cue-theme-comparison-header))
+  > :where(div) {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -562,8 +716,24 @@
 }
 .theme-change-footer {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.theme-change-footer-summary {
+  font-size: calc(11px * var(--ui-font-scale));
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+}
+.theme-change-footer-actions {
+  display: flex;
+  align-items: center;
   justify-content: flex-end;
   gap: 8px;
+  margin-left: auto;
 }
 .graphic-editor-layout {
   display: grid;
@@ -746,6 +916,13 @@
   }
   .theme-change-dialog {
     padding: 16px;
+  }
+  .cue-theme-row-map {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .cue-theme-row-arrow {
+    display: none;
   }
 }
 

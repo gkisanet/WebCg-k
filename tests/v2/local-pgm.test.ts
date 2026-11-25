@@ -22,10 +22,12 @@ const observation = (
   progress: number,
   snapshot = f.blank,
   sessionId = "run-a",
+  pendingCommandId: string | null = null,
 ) =>
   ({
     identity: { sessionId },
     progress,
+    pendingCommandId,
     observed: { snapshot },
   }) as PlayoutExecutionSession;
 describe("local PGM intent and asynchronous output confirmation", () => {
@@ -91,5 +93,28 @@ describe("local PGM intent and asynchronous output confirmation", () => {
     local.observe(observation(0, f.blank, "run-b"));
     expect(local.snapshot().status).toBe("idle");
     expect(local.snapshot().active).toBeNull();
+  });
+  it("keeps optimistic blank CUT active across an intermediate observation while CUT is still pending", () => {
+    const local = new LocalPgm();
+    const blankFrame: LocalPgmFrame = {
+      key: playoutOutputSnapshotKey(f.blank),
+      snapshot: f.blank,
+      sessionId: "run-a",
+      epoch: 1,
+      progress: 0,
+    };
+    local.start(blankFrame, "cut-req");
+    local.bind("cut-req", {
+      id: "cut-cmd",
+      status: "accepted",
+    } as PlayoutExecutionCommand);
+    // An immediately preceding TAKE finished at progress=1 while cut-cmd is still pending.
+    local.observe(observation(1, f.snapshot, "run-a", "cut-cmd"));
+    expect(local.snapshot().active).toBe(blankFrame);
+    expect(local.snapshot().status).toBe("pending");
+    // Once CUT is applied at progress=2 with blank snapshot and no pending command, it confirms.
+    local.observe(observation(2, f.blank, "run-a", null));
+    expect(local.snapshot().active).toBe(blankFrame);
+    expect(local.snapshot().status).toBe("confirmed");
   });
 });

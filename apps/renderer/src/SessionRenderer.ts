@@ -99,6 +99,8 @@ export class SessionRenderer {
   private ackBusy = false;
   private unreportedStart: Applied | null = null;
   private startBusy = false;
+  private startPromise: { commandId: string; promise: Promise<void> } | null =
+    null;
   private ackAbort: AbortController | null = null;
   private invalid = false;
   private invalidReason: string | null = null;
@@ -222,36 +224,55 @@ export class SessionRenderer {
       return;
     this.startBusy = true;
     const token = this.credential.rendererToken;
-    try {
-      const { kind: _kind, ...report } = receipt;
-      await request("/started", token, report, this.stop.signal);
-      if (this.unreportedStart === receipt) this.unreportedStart = null;
-    } catch (error) {
-      if (
-        this.invalid ||
-        token !== this.credential.rendererToken ||
-        !this.valid()
-      )
-        return;
-      if (error instanceof TransportError) {
+    const entry = {
+      commandId: receipt.commandId ?? "",
+      promise: Promise.resolve(),
+    };
+    entry.promise = (async () => {
+      try {
+        const { kind: _kind, ...report } = receipt;
+        await request("/started", token, report, this.stop.signal);
+        if (this.unreportedStart === receipt) this.unreportedStart = null;
+      } catch (error) {
         if (
-          [400, 404, 409].includes(error.status) &&
-          this.unreportedStart === receipt
+          this.invalid ||
+          token !== this.credential.rendererToken ||
+          !this.valid()
         )
-          this.unreportedStart = null;
-        else if ([401, 403].includes(error.status)) this.fence();
+          return;
+        if (error instanceof TransportError) {
+          if (
+            [400, 404, 409].includes(error.status) &&
+            this.unreportedStart === receipt
+          )
+            this.unreportedStart = null;
+          else if ([401, 403].includes(error.status)) this.fence();
+        }
+      } finally {
+        this.startBusy = false;
+        if (this.startPromise === entry) this.startPromise = null;
       }
-    } finally {
-      this.startBusy = false;
-    }
+    })();
+    this.startPromise = entry;
+    await entry.promise;
   }
   private async acknowledge() {
     // Start is ancillary reporting. Keep dispatch order after a paint opportunity,
-    // without waiting for its HTTP response or blocking the independent CUT loop.
+    // without waiting indefinitely for its HTTP response or blocking CUT.
     if (this.unreportedStart && this.unreportedStart === this.deferredStart)
       return;
     void this.acknowledgeStart();
     if (!this.unreported || this.ackBusy) return;
+    if (
+      this.startPromise &&
+      this.unreported.commandId &&
+      this.startPromise.commandId === this.unreported.commandId
+    )
+      await Promise.race([
+        this.startPromise.promise,
+        new Promise<void>((resolve) => setTimeout(resolve, 40)),
+      ]);
+    if (!this.unreported || this.ackBusy || !this.valid()) return;
     this.ackBusy = true;
     const abort = new AbortController();
     this.ackAbort = abort;
@@ -265,13 +286,17 @@ export class SessionRenderer {
         AbortSignal.any([this.stop.signal, abort.signal]),
       );
       if (token !== this.credential.rendererToken || !this.valid()) return;
-      if (this.unreported === receipt) this.unreported = null;
+      if (this.unreported === receipt) {
+        this.unreported = null;
+      }
       this.heartbeatAt = performance.now();
     } catch (e) {
       if (this.invalid || token !== this.credential.rendererToken) return;
       // A newer command/boot may have superseded this ACK. Still receive CUT.
       if (e instanceof TransportError && e.status === 409) {
-        if (this.unreported === receipt) this.unreported = null;
+        if (this.unreported === receipt) {
+          this.unreported = null;
+        }
       } else if (!abort.signal.aborted && this.valid()) {
         if (e instanceof TransportError && [401, 403].includes(e.status))
           this.fence();
@@ -280,6 +305,9 @@ export class SessionRenderer {
     } finally {
       this.ackBusy = false;
       if (this.ackAbort === abort) this.ackAbort = null;
+      if (this.unreported && this.unreported !== receipt && this.valid()) {
+        void this.acknowledge();
+      }
     }
   }
   private fence() {
@@ -310,13 +338,11 @@ export class SessionRenderer {
         generation === this.generation &&
         this.unreportedStart === receipt
       )
-        void this.acknowledge();
+        void (this.unreported ? this.acknowledge() : this.acknowledgeStart());
     };
-    // A hidden/throttled document must still report within a bounded interval.
-    const timer = setTimeout(flush, document.hidden ? 0 : 50);
-    frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => setTimeout(flush, 0));
-    });
+    // A hidden/throttled document must still report before commit's 2-rAF paint finishes.
+    const timer = setTimeout(flush, document.hidden ? 0 : 25);
+    frame = requestAnimationFrame(flush);
   }
   private async poll() {
     if (!this.valid() || this.pollBusy) return;
@@ -697,6 +723,16 @@ export class SessionRenderer {
       return;
     }
     if (this.taskKey === key) return;
+    if (directive.kind === "command" && this.taskKey) {
+      this.ackAbort?.abort();
+      if (this.unreported && this.unreported.sequence < sequence)
+        this.unreported = null;
+      if (this.unreportedStart && this.unreportedStart.sequence < sequence) {
+        if (this.deferredStart && this.deferredStart.sequence < sequence)
+          this.deferredStart = null;
+        this.unreportedStart = null;
+      }
+    }
     this.taskKey = key;
     const generation = ++this.generation;
     if (
@@ -705,6 +741,11 @@ export class SessionRenderer {
     ) {
       this.ackAbort?.abort();
       this.warmed = null;
+      this.deferredStart = null;
+      this.unreportedStart = null;
+      if (this.unreported && this.unreported.sequence < sequence) {
+        this.unreported = null;
+      }
       this.engine.cut();
       document.body.dataset.hasOutput = "false";
     }
@@ -798,7 +839,7 @@ export class SessionRenderer {
       if (command) {
         const inline =
           directive.kind === "command" &&
-          reused &&
+          (reused || command.action.kind === "cut") &&
           directive.permit &&
           directive.permit.serverNowMs + (performance.now() - syncSentAt) <
             directive.permit.validUntilMs

@@ -61,6 +61,7 @@ export * from "./playout";
 export * from "./playout-control";
 export * from "./playout-execution";
 export * from "./playout-history";
+export * from "./playout-html-card-states";
 export * from "./playout-legacy";
 export * from "./playout-monitor";
 export * from "./playout-notifications";

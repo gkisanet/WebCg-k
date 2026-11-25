@@ -281,7 +281,7 @@ body:has(.playout-workspace) .playout-tools select {
   margin-right: 4px;
   border-radius: 50%;
   background: var(--pgm);
-  box-shadow: 0 0 5px #ef444466;
+  box-shadow: 0 0 5px color-mix(in srgb, var(--pgm) 40%, transparent);
 }
 .playout-monitor-tools {
   display: flex;
@@ -326,7 +326,7 @@ body:has(.playout-workspace) .playout-tools select {
   inset: 10%;
   border: 1px dashed #ffffffa6;
   box-shadow: 0 0 0 1px #00000055;
-  z-index: 10;
+  z-index: var(--z-overlay, 10);
   pointer-events: none;
 }
 .playout-pgm-heading .playout-pgm-target {
@@ -356,7 +356,11 @@ body:has(.playout-workspace) .playout-stop-output {
   color: #fca5a5;
   border: 1px solid rgba(248, 113, 113, 0.35);
   background: rgba(153, 27, 27, 0.22);
-  transition: all 0.15s ease-in-out;
+  transition:
+    background-color 0.15s ease-in-out,
+    border-color 0.15s ease-in-out,
+    color 0.15s ease-in-out,
+    box-shadow 0.15s ease-in-out;
 }
 body:has(.playout-workspace) .playout-stop-output:hover:not(:disabled) {
   background: rgba(185, 28, 28, 0.45);
@@ -656,7 +660,7 @@ body:has(.playout-workspace) .playout-stop-output:disabled {
 .playout-workspace .playout-playhead {
   width: 1.5px;
   background: var(--pvw);
-  box-shadow: 0 0 3px #10b98166;
+  box-shadow: 0 0 3px color-mix(in srgb, var(--pvw) 40%, transparent);
 }
 .playout-workspace .playout-playhead-handle {
   width: 16px;

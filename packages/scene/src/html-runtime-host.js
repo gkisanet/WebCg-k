@@ -467,6 +467,7 @@ function htmlRuntimeBootstrap(identity) {
         // previews or command cleanup on a paint callback that never arrives.
         if (isCurrent()) {
           progress("화면 반영");
+          const singleFrame = operation === "goto" || operation === "update";
           await new Promise((resolve) => {
             let first = 0,
               second = 0;
@@ -477,10 +478,11 @@ function htmlRuntimeBootstrap(identity) {
               abort.signal.removeEventListener("abort", finish);
               resolve();
             };
-            const timer = setTimeout(finish, 100);
+            const timer = setTimeout(finish, singleFrame ? 50 : 100);
             abort.signal.addEventListener("abort", finish, { once: true });
             first = requestAnimationFrame(() => {
-              second = requestAnimationFrame(finish);
+              if (singleFrame) finish();
+              else second = requestAnimationFrame(finish);
             });
           });
         }

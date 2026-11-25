@@ -709,7 +709,13 @@ export function positionOutputReason(execution: Execution, hasDraft: boolean) {
   if (execution.role !== "main" || !execution.eligible)
     return "상단의 조작하기로 조작권을 가져오세요.";
   if (execution.uncertain) return "이전 명령의 결과를 확인하세요.";
-  if (execution.busy || execution.commandPending)
+  if (
+    execution.cutBusy ||
+    execution.cutPending ||
+    execution.autoRunning ||
+    execution.resetState === "requesting" ||
+    execution.resetState === "waiting"
+  )
     return "현재 요청의 완료를 기다리세요.";
   if (session.reconciliationRequired)
     return "출력 연결을 복원하고 결과를 확인하세요.";

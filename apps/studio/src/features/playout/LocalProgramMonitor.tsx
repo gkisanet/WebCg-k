@@ -35,6 +35,15 @@ export function LocalProgramMonitor({
   );
   const [failure, setFailure] = useState("");
   const [ready, setReady] = useState(false);
+  const [showPendingLabel, setShowPendingLabel] = useState(false);
+  useEffect(() => {
+    if (intent.status !== "pending") {
+      setShowPendingLabel(false);
+      return;
+    }
+    const timer = setTimeout(() => setShowPendingLabel(true), 200);
+    return () => clearTimeout(timer);
+  }, [intent.status]);
   const engineRef = useRef<SessionCompositeOutput | null>(null);
   useEffect(() => {
     if (serverNow) engineRef.current?.setClock(serverNow());
@@ -195,7 +204,9 @@ export function LocalProgramMonitor({
       (intent.status === "uncertain"
         ? "출력 미확인 · 결과 확인 필요"
         : intent.status === "pending"
-          ? "출력 확인 중"
+          ? showPendingLabel
+            ? "출력 확인 중"
+            : ""
           : intent.status === "rejected"
             ? "출력 불일치 · 확인된 화면"
             : "");

@@ -26,6 +26,12 @@ import {
   playoutExecutionHistoryQuerySchema,
 } from "./playout-history";
 import {
+  deletePlayoutHtmlCardStateResponseSchema,
+  playoutHtmlCardStatesResponseSchema,
+  upsertPlayoutHtmlCardStateRequestSchema,
+  upsertPlayoutHtmlCardStateResponseSchema,
+} from "./playout-html-card-states";
+import {
   playoutOutputPreparationSchema,
   preparePlayoutOutputSchema,
 } from "./playout-output";
@@ -159,6 +165,10 @@ export const playoutSessionApiSchemas = {
   ProgramOutputRevoked: z.strictObject({ revoked: z.literal(true) }),
   PresenceRequest: playoutPresenceRequestSchema,
   Presence: playoutPresenceSchema,
+  PlayoutHtmlCardStatesResponse: playoutHtmlCardStatesResponseSchema,
+  UpsertPlayoutHtmlCardStateRequest: upsertPlayoutHtmlCardStateRequestSchema,
+  UpsertPlayoutHtmlCardStateResponse: upsertPlayoutHtmlCardStateResponseSchema,
+  DeletePlayoutHtmlCardStateResponse: deletePlayoutHtmlCardStateResponseSchema,
   Events: playoutEventsSchema,
   CreateSession: createPlayoutSessionSchema,
   Lease: playoutExecutionLeaseRequestSchema,
@@ -216,7 +226,7 @@ export const playoutSessionApiSchemas = {
 export type PlayoutSessionApiSchemaName = keyof typeof playoutSessionApiSchemas;
 export type PlayoutSessionApiOperation = {
   operationId: string;
-  method: "GET" | "POST" | "DELETE";
+  method: "GET" | "POST" | "PUT" | "DELETE";
   path: string;
   summary: string;
   response?: PlayoutSessionApiSchemaName;
@@ -308,6 +318,45 @@ const ops: PlayoutSessionApiOperation[] = [
       "Current draft.read. Window ID is bound to the authenticated actor. Registration never acquires output control.",
     recovery:
       "Repeat every ten seconds while connected; entries expire after 35 seconds. Idempotent current presence, not a command receipt.",
+  },
+  {
+    operationId: "listPlayoutHtmlCardStates",
+    method: "GET",
+    path: `${project}/html-card-states`,
+    summary: "Read saved standby states for HTML control cards in a project",
+    response: "PlayoutHtmlCardStatesResponse",
+    status: 200,
+    auth: "user",
+    authority: read,
+    recovery:
+      "Idempotent read of current project-scoped HTML standby JSONB states.",
+  },
+  {
+    operationId: "upsertPlayoutHtmlCardState",
+    method: "PUT",
+    path: `${project}/html-card-states/{blockId}`,
+    summary: "Save standby input and step state for an HTML control card",
+    body: "UpsertPlayoutHtmlCardStateRequest",
+    response: "UpsertPlayoutHtmlCardStateResponse",
+    status: 200,
+    auth: "user",
+    authority:
+      "Current draft.read and effective playout.rehearse. Updates standby JSONB without changing project revision.",
+    recovery:
+      "Idempotent PUT of latest standby state for this block; does not mutate on-air session or project source.",
+  },
+  {
+    operationId: "deletePlayoutHtmlCardState",
+    method: "DELETE",
+    path: `${project}/html-card-states/{blockId}`,
+    summary: "Reset saved standby state for an HTML control card",
+    response: "DeletePlayoutHtmlCardStateResponse",
+    status: 200,
+    auth: "user",
+    authority:
+      "Current draft.read and effective playout.rehearse. Removes standby JSONB without changing project revision.",
+    recovery:
+      "Idempotent DELETE; repeated calls return deleted: false without failing.",
   },
   {
     operationId: "watchPlayout",

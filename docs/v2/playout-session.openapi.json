@@ -753,6 +753,469 @@
         "x-recovery": "Repeat every ten seconds while connected; entries expire after 35 seconds. Idempotent current presence, not a command receipt."
       }
     },
+    "/workspaces/{workspaceId}/playout-projects/{projectId}/html-card-states": {
+      "get": {
+        "operationId": "listPlayoutHtmlCardStates",
+        "summary": "Read saved standby states for HTML control cards in a project",
+        "security": [
+          {
+            "UserBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current state, fixed candidate, receipt, credential or asset bytes.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayoutHtmlCardStatesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request or schema violation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired, consumed or rotated credential.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current authority insufficient.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found in scope or asset absent from current manifest.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision, lease, generation, command, observation, publication or idempotency conflict. Inspect error.code and current state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body, preparation source/publications/assets/result, session state, or a legacy history entry exceeds its byte budget; preserve the original key after an uncertain write.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported content type; send application/json for JSON writes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate, layout or publication cannot satisfy this request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service, stored data, asset integrity or response outcome unavailable. Recover receipt before replay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-authority": "Current workspace draft.read. Resource IDs are scoped to workspace/project/session.",
+        "x-recovery": "Idempotent read of current project-scoped HTML standby JSONB states."
+      }
+    },
+    "/workspaces/{workspaceId}/playout-projects/{projectId}/html-card-states/{blockId}": {
+      "put": {
+        "operationId": "upsertPlayoutHtmlCardState",
+        "summary": "Save standby input and step state for an HTML control card",
+        "security": [
+          {
+            "UserBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "blockId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertPlayoutHtmlCardStateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current state, fixed candidate, receipt, credential or asset bytes.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpsertPlayoutHtmlCardStateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request or schema violation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired, consumed or rotated credential.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current authority insufficient.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found in scope or asset absent from current manifest.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision, lease, generation, command, observation, publication or idempotency conflict. Inspect error.code and current state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body, preparation source/publications/assets/result, session state, or a legacy history entry exceeds its byte budget; preserve the original key after an uncertain write.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported content type; send application/json for JSON writes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate, layout or publication cannot satisfy this request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service, stored data, asset integrity or response outcome unavailable. Recover receipt before replay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-authority": "Current draft.read and effective playout.rehearse. Updates standby JSONB without changing project revision.",
+        "x-recovery": "Idempotent PUT of latest standby state for this block; does not mutate on-air session or project source."
+      },
+      "delete": {
+        "operationId": "deletePlayoutHtmlCardState",
+        "summary": "Reset saved standby state for an HTML control card",
+        "security": [
+          {
+            "UserBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "blockId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current state, fixed candidate, receipt, credential or asset bytes.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletePlayoutHtmlCardStateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request or schema violation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired, consumed or rotated credential.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current authority insufficient.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found in scope or asset absent from current manifest.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision, lease, generation, command, observation, publication or idempotency conflict. Inspect error.code and current state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body, preparation source/publications/assets/result, session state, or a legacy history entry exceeds its byte budget; preserve the original key after an uncertain write.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported content type; send application/json for JSON writes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate, layout or publication cannot satisfy this request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service, stored data, asset integrity or response outcome unavailable. Recover receipt before replay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-authority": "Current draft.read and effective playout.rehearse. Removes standby JSONB without changing project revision.",
+        "x-recovery": "Idempotent DELETE; repeated calls return deleted: false without failing."
+      }
+    },
     "/workspaces/{workspaceId}/playout-events": {
       "get": {
         "operationId": "watchPlayout",
@@ -13833,6 +14296,475 @@
         ],
         "additionalProperties": false
       },
+      "PlayoutHtmlCardStatesResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "blockId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                "state": {
+                  "type": "object",
+                  "properties": {
+                    "htmlInputs": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160
+                      },
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 20000000
+                          },
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "const": "image-asset"
+                              },
+                              "asset": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  },
+                                  "revision": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "url": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 2048
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "revision",
+                                  "url"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "sha256": {
+                                "type": "string",
+                                "pattern": "^[a-f0-9]{64}$"
+                              },
+                              "byteLength": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 71303168
+                              },
+                              "width": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 16384
+                              },
+                              "height": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 16384
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "asset",
+                              "sha256",
+                              "byteLength",
+                              "width",
+                              "height"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      },
+                      "maxProperties": 200
+                    },
+                    "htmlStep": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    },
+                    "publicationRef": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        },
+                        "revision": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "revision"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "htmlInputs",
+                    "htmlStep",
+                    "publicationRef"
+                  ],
+                  "additionalProperties": false
+                },
+                "updatedBy": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                "updatedAtMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "blockId",
+                "state",
+                "updatedBy",
+                "updatedAtMs"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "UpsertPlayoutHtmlCardStateRequest": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "object",
+            "properties": {
+              "htmlInputs": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 20000000
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "image-asset"
+                        },
+                        "asset": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160
+                            },
+                            "revision": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "url": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2048
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "revision",
+                            "url"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "sha256": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "byteLength": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 71303168
+                        },
+                        "width": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 16384
+                        },
+                        "height": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 16384
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "asset",
+                        "sha256",
+                        "byteLength",
+                        "width",
+                        "height"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "maxProperties": 200
+              },
+              "htmlStep": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "publicationRef": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "id",
+                  "revision"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "htmlInputs",
+              "htmlStep",
+              "publicationRef"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "UpsertPlayoutHtmlCardStateResponse": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "type": "object",
+            "properties": {
+              "blockId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "state": {
+                "type": "object",
+                "properties": {
+                  "htmlInputs": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    },
+                    "additionalProperties": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 20000000
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "image-asset"
+                            },
+                            "asset": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
+                                "revision": {
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "url": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 2048
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "revision",
+                                "url"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "sha256": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            },
+                            "byteLength": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 71303168
+                            },
+                            "width": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 16384
+                            },
+                            "height": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 16384
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "asset",
+                            "sha256",
+                            "byteLength",
+                            "width",
+                            "height"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "maxProperties": 200
+                  },
+                  "htmlStep": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  },
+                  "publicationRef": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160
+                      },
+                      "revision": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "revision"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "htmlInputs",
+                  "htmlStep",
+                  "publicationRef"
+                ],
+                "additionalProperties": false
+              },
+              "updatedBy": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "updatedAtMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "blockId",
+              "state",
+              "updatedBy",
+              "updatedAtMs"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "item"
+        ],
+        "additionalProperties": false
+      },
+      "DeletePlayoutHtmlCardStateResponse": {
+        "type": "object",
+        "properties": {
+          "blockId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "blockId",
+          "deleted"
+        ],
+        "additionalProperties": false
+      },
       "Events": {
         "type": "object",
         "properties": {
@@ -14141,6 +15073,15 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
+          },
+          "supersedePending": {
+            "type": "boolean",
+            "const": true
+          },
+          "supersedeCommandId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
           },
           "command": {
             "oneOf": [
@@ -14660,6 +15601,10 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 160
+                  },
+                  "interruptPlaying": {
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [
@@ -43771,6 +44716,10 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 160
+                      },
+                      "interruptPlaying": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -48430,6 +49379,10 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 160
+                        },
+                        "interruptPlaying": {
+                          "type": "boolean",
+                          "const": true
                         }
                       },
                       "required": [
@@ -60644,6 +61597,53 @@
                 "properties": {
                   "kind": {
                     "type": "string",
+                    "const": "take"
+                  },
+                  "preparationId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  },
+                  "targetBlockId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  },
+                  "digest": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "retireBlockIds": {
+                    "maxItems": 16,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    }
+                  },
+                  "paintOrder": {
+                    "maxItems": 16,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    }
+                  }
+                },
+                "required": [
+                  "kind",
+                  "preparationId",
+                  "digest"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
                     "const": "out"
                   },
                   "blockId": {
@@ -60708,6 +61708,10 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 160
+                  },
+                  "interruptPlaying": {
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [
@@ -60788,6 +61792,53 @@
                 "properties": {
                   "kind": {
                     "type": "string",
+                    "const": "take"
+                  },
+                  "preparationId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  },
+                  "targetBlockId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  },
+                  "digest": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "retireBlockIds": {
+                    "maxItems": 16,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    }
+                  },
+                  "paintOrder": {
+                    "maxItems": 16,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    }
+                  }
+                },
+                "required": [
+                  "kind",
+                  "preparationId",
+                  "digest"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
                     "const": "out"
                   },
                   "blockId": {
@@ -60852,6 +61903,10 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 160
+                  },
+                  "interruptPlaying": {
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [
@@ -61952,6 +63007,10 @@
                                 "type": "string",
                                 "minLength": 1,
                                 "maxLength": 160
+                              },
+                              "interruptPlaying": {
+                                "type": "boolean",
+                                "const": true
                               }
                             },
                             "required": [
@@ -66076,6 +67135,53 @@
                             "properties": {
                               "kind": {
                                 "type": "string",
+                                "const": "take"
+                              },
+                              "preparationId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
+                              "targetBlockId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
+                              "digest": {
+                                "type": "string",
+                                "pattern": "^[0-9a-f]{64}$"
+                              },
+                              "retireBlockIds": {
+                                "maxItems": 16,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                }
+                              },
+                              "paintOrder": {
+                                "maxItems": 16,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                }
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "preparationId",
+                              "digest"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
                                 "const": "out"
                               },
                               "blockId": {
@@ -66140,6 +67246,10 @@
                                 "type": "string",
                                 "minLength": 1,
                                 "maxLength": 160
+                              },
+                              "interruptPlaying": {
+                                "type": "boolean",
+                                "const": true
                               }
                             },
                             "required": [
@@ -78651,6 +79761,10 @@
                                     "type": "string",
                                     "minLength": 1,
                                     "maxLength": 160
+                                  },
+                                  "interruptPlaying": {
+                                    "type": "boolean",
+                                    "const": true
                                   }
                                 },
                                 "required": [
@@ -91327,6 +92441,10 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 160
+                      },
+                      "interruptPlaying": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -112069,6 +113187,10 @@
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 160
+                          },
+                          "interruptPlaying": {
+                            "type": "boolean",
+                            "const": true
                           }
                         },
                         "required": [

@@ -168,7 +168,7 @@ body:has(.playout-panel-workspace) .main-content {
   overflow-wrap: anywhere;
 }
 .html-execution-panel .html-control-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
 }
 .pw-panel-body:has(> .html-execution-panel) {
   overflow: hidden;

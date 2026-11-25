@@ -1,5 +1,5 @@
 .playout-workspace-menu {
-  z-index: 50;
+  z-index: var(--z-menu, 50);
   width: min(408px, calc(100vw - 24px));
   max-height: min(680px, var(--radix-popover-content-available-height));
   overflow: auto;

@@ -12,7 +12,7 @@
 }
 .pw-floating-controls {
   position: absolute;
-  z-index: 35;
+  z-index: var(--z-floating, 35);
   display: flex;
   justify-content: center;
   padding-inline: 12px;
@@ -118,7 +118,7 @@
   grid-template-rows: repeat(3, 1fr);
   grid-template-areas: "left right" "leftLower rightLower" "main secondary";
   gap: 6px;
-  z-index: 10;
+  z-index: var(--z-overlay, 10);
   pointer-events: none;
 }
 .pw-drop-target {

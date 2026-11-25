@@ -108,6 +108,7 @@ import { UrgentGraphicDialog } from "./UrgentGraphicDialog";
 import { useAiredBlocks } from "./useAiredBlocks";
 import { usePlayoutCommand } from "./usePlayoutCommand";
 import { usePlayoutExecution } from "./usePlayoutExecution";
+import { usePlayoutHtmlCardStates } from "./usePlayoutHtmlCardStates";
 import { useSourceReview } from "./useSourceReview";
 import { useTimelineHistory } from "./useTimelineHistory";
 import { HtmlCardWorkspace } from "./workspace/HtmlCardWorkspace";
@@ -463,7 +464,7 @@ function ProjectWorkspaceSession({ api, id }: { api: GraphicApi; id: string }) {
   }, [project, markerWrite, markerDrafts]);
 
   const execution = usePlayoutExecution(api, project ?? null);
-  const previousOutput = useRef(execution.session?.observed.snapshot);
+  const htmlCardStates = usePlayoutHtmlCardStates(api, project?.id);
   const lastPreviewCut = useRef("");
   const lastForcedStop = useRef("");
   useEffect(() => {
@@ -477,23 +478,13 @@ function ProjectWorkspaceSession({ api, id }: { api: GraphicApi; id: string }) {
       command?.action.kind === "cut" &&
       command.status !== "failed" &&
       command.id !== lastPreviewCut.current;
-    const removed =
-      cardPreview &&
-      previousOutput.current?.layers.some(
-        (layer) => layer.blockId === cardPreview.blockId,
-      ) &&
-      !execution.session?.observed.snapshot.layers.some(
-        (layer) => layer.blockId === cardPreview.blockId,
-      );
-    previousOutput.current = execution.session?.observed.snapshot;
-    if (removed) setCardPreview(null);
     if (cut || forced) {
       if (cut && command) lastPreviewCut.current = command.id;
       setPreviewStopped(true);
       setCardPreview(null);
       setPreview(null);
     }
-  }, [execution.command, execution.session, cardPreview]);
+  }, [execution.command, execution.session]);
   const aired = useAiredBlocks(api, execution.session);
   const observedBlockIds =
     (execution.session?.forcedStop
@@ -618,6 +609,10 @@ function ProjectWorkspaceSession({ api, id }: { api: GraphicApi; id: string }) {
                 (layer) => layer.blockId === block.id,
               ),
               htmlDrafts[block.id],
+              htmlCardStates.states[block.id]?.state,
+              htmlPublications.get(
+                `${block.usage.ref.id}@${block.usage.ref.revision}`,
+              ),
             ),
           }
         : block,
@@ -630,6 +625,8 @@ function ProjectWorkspaceSession({ api, id }: { api: GraphicApi; id: string }) {
     previewStopped,
     execution.session,
     htmlDrafts,
+    htmlCardStates.states,
+    htmlPublications,
   ]);
   const standbyPreviewBlocks = useMemo(() => {
     if (!sequence) return [];
@@ -2283,6 +2280,9 @@ function ProjectWorkspaceSession({ api, id }: { api: GraphicApi; id: string }) {
                 }
                 publications={htmlPublications}
                 drafts={htmlDrafts}
+                standbyStates={htmlCardStates.states}
+                saveStandby={htmlCardStates.saveStandby}
+                resetStandby={htmlCardStates.resetStandby}
                 changeDraft={(id, draft) =>
                   setHtmlDrafts((old) => {
                     const next = { ...old };

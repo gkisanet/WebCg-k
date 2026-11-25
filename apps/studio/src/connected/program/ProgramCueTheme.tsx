@@ -2,6 +2,7 @@ import { useBlocker } from "@tanstack/react-router";
 import {
   type CuesheetDesignChoice,
   type CuesheetDesignPlan,
+  type CuesheetDesignPlanRow,
   canonicalJson,
   cuesheetDesignPlanSchema,
   findHtmlProgramDesignSourceMapping,
@@ -382,6 +383,24 @@ function ThemeChange({
   const accept = (result: CuesheetRecord | null) => {
     if (result) applied(result);
   };
+  const currentRef = record?.cuesheet.designRef;
+  const currentThemeTitle = currentRef
+    ? (catalog.versions.find((v) => v.id === currentRef.id)?.title ??
+      currentRef.id)
+    : null;
+  const currentThemeLabel = currentRef
+    ? `${currentThemeTitle} · v${currentRef.revision}`
+    : tr("미지정");
+  const changedCount =
+    proposal?.rows.filter((row) => row.selectedMappingKey !== null).length ?? 0;
+  const keptCount =
+    proposal?.rows.filter(
+      (row) => row.selectedMappingKey === null && row.excluded,
+    ).length ?? 0;
+  const unresolvedCount =
+    proposal?.rows.filter(
+      (row) => row.selectedMappingKey === null && !row.excluded,
+    ).length ?? 0;
   return (
     <DialogContent
       className="theme-change-dialog"
@@ -403,29 +422,36 @@ function ThemeChange({
         </DialogDescription>
       </DialogHeader>
       <div className="theme-change-body">
-        <label htmlFor="cue-theme-choice">{tr("적용할 디자인 테마")}</label>
-        <select
-          id="cue-theme-choice"
-          value={target ? `${target.id}:${target.revision}` : ""}
-          disabled={locked || options.loading}
-          onChange={(e) => {
-            setSelection(e.target.value);
-            setChoices(null);
-            setPolicy(undefined);
-          }}
-        >
-          {!options.value?.length && (
-            <option value="">{tr("게시된 테마 없음")}</option>
-          )}
-          {options.value?.map((v) => (
-            <option
-              key={`${v.id}:${v.revision}`}
-              value={`${v.id}:${v.revision}`}
-            >
-              {v.title} · v{v.revision}
-            </option>
-          ))}
-        </select>
+        <div className="theme-change-field">
+          <div className="theme-change-field-head">
+            <label htmlFor="cue-theme-choice">{tr("적용할 디자인 테마")}</label>
+            <span className="theme-change-current">
+              {tr("현재: {{value0}}", { value0: currentThemeLabel })}
+            </span>
+          </div>
+          <select
+            id="cue-theme-choice"
+            value={target ? `${target.id}:${target.revision}` : ""}
+            disabled={locked || options.loading}
+            onChange={(e) => {
+              setSelection(e.target.value);
+              setChoices(null);
+              setPolicy(undefined);
+            }}
+          >
+            {!options.value?.length && (
+              <option value="">{tr("게시된 테마 없음")}</option>
+            )}
+            {options.value?.map((v) => (
+              <option
+                key={`${v.id}:${v.revision}`}
+                value={`${v.id}:${v.revision}`}
+              >
+                {v.title} · v{v.revision}
+              </option>
+            ))}
+          </select>
+        </div>
         <div className="theme-change-preview">
           {record && proposal ? (
             <CueThemePreview
@@ -437,25 +463,41 @@ function ThemeChange({
           ) : (
             <span>{tr("비교 자료를 준비하고 있습니다.")}</span>
           )}
-          <div>
+          <div className="theme-change-summary">
             <strong>{tr("문구·이미지·순서 유지")}</strong>
             <p>
               {tr(
                 "{{value0}}개 연결 그래픽의 디자인을 함께 바꿉니다. 현재 게시본 유지를 선택한 항목은 그대로 유지합니다.",
                 {
-                  value0:
-                    proposal?.rows.filter((r) => r.selectedMappingKey).length ??
-                    0,
+                  value0: changedCount,
                 },
               )}
             </p>
             <p>{tr("송출 프로젝트의 화면은 바뀌지 않습니다.")}</p>
+            {proposal && (
+              <div className="theme-change-stats">
+                <span data-stat="changed">
+                  {tr("변경 {{value0}}", { value0: changedCount })}
+                </span>
+                <span data-stat="kept">
+                  {tr("유지 {{value0}}", { value0: keptCount })}
+                </span>
+                {unresolvedCount > 0 && (
+                  <span data-stat="unresolved">
+                    {tr("선택 필요 {{value0}}", { value0: unresolvedCount })}
+                  </span>
+                )}
+              </div>
+            )}
           </div>
         </div>
         {adjusted && (
-          <label>
-            {tr("이번만 수정한 디자인")}
+          <div className="theme-change-policy">
+            <label htmlFor="cue-theme-policy">
+              {tr("이번만 수정한 디자인")}
+            </label>
             <select
+              id="cue-theme-policy"
               aria-label={tr("기존 디자인 보정 처리")}
               value={policy ?? ""}
               disabled={locked}
@@ -471,105 +513,175 @@ function ThemeChange({
               </option>
               <option value="keep">{tr("호환되는 기존 보정 유지")}</option>
             </select>
-          </label>
+          </div>
         )}
         {preparation.loading && (
-          <p role="status">
+          <p className="theme-change-status" role="status">
             {tr("선택한 모든 그래픽의 문구·사진·서체를 확인하고 있습니다.")}
           </p>
         )}
-        {preparation.error && <p role="alert">{preparation.error}</p>}
-        {preparation.value?.map((issue) => (
-          <p key={issue} role="alert">
-            {tr(issue)}
-          </p>
-        ))}
-        <div className="cue-theme-comparison">
-          {proposal?.rows.map((row, index) => (
-            <div key={row.itemId} data-entry-id={row.itemId}>
-              <strong>
-                {index + 1}. {row.title}
-              </strong>
-              <div>
-                <span>
-                  {row.current.kind === "html" ? "HTML · " : ""}
-                  {row.current.graphicId} · r{row.current.revision}
-                  {row.current.htmlStep
-                    ? tr(" · 단계 {{value0}}", { value0: row.current.htmlStep })
-                    : ""}
-                </span>
-                <span>→</span>
-                <select
-                  aria-label={tr("{{value0}} 디자인 대응", {
-                    value0: row.title,
-                  })}
-                  value={
-                    row.selectedMappingKey ?? (row.excluded ? "" : "unresolved")
-                  }
-                  disabled={locked}
-                  onChange={(e) =>
-                    setChoices(
-                      makeChoices({
-                        itemId: row.itemId,
-                        key: e.target.value || null,
-                      }),
-                    )
-                  }
-                >
-                  {!row.excluded && row.selectedMappingKey === null && (
-                    <option value="unresolved" disabled>
-                      {tr("대응 그래픽 또는 현재 게시본 유지 선택")}
-                    </option>
-                  )}
-                  <option value="">{tr("현재 게시본 유지")}</option>
-                  {proposal.design.mappings
-                    .filter(
-                      (m) =>
-                        (m.kind ?? "scene") === (row.current.kind ?? "scene"),
-                    )
-                    .map((m) => (
-                      <option key={m.key} value={m.key}>
-                        {m.kind === "html" ? "HTML · " : ""}
-                        {m.title} · r{m.revision}
-                        {m.htmlStep
-                          ? tr(" · 단계 {{value0}}", { value0: m.htmlStep })
-                          : ""}
-                      </option>
-                    ))}
-                </select>
-              </div>
-              {row.issues.length > 0 && <p>{row.issues.join(" / ")}</p>}
+        {(preparation.error ||
+          (preparation.value && preparation.value.length > 0)) && (
+          <div className="theme-warning">
+            {preparation.error && <p role="alert">{preparation.error}</p>}
+            {preparation.value?.map((issue) => (
+              <p key={issue} role="alert">
+                {tr(issue)}
+              </p>
+            ))}
+          </div>
+        )}
+        {proposal && (
+          <div className="cue-theme-comparison">
+            <div className="cue-theme-comparison-header">
+              <strong>{tr("항목별 그래픽 매핑")}</strong>
+              <span>
+                {tr("전체 {{value0}}건", { value0: proposal.rows.length })}
+              </span>
             </div>
-          ))}
-        </div>
+            {proposal.rows.map((row, index) => {
+              const sourceTitle = sourceLabelForRow(proposal, row);
+              const rowState = row.selectedMappingKey
+                ? "mapped"
+                : row.excluded
+                  ? "kept"
+                  : "unresolved";
+              return (
+                <div
+                  key={row.itemId}
+                  data-entry-id={row.itemId}
+                  className="cue-theme-row"
+                  data-row-state={rowState}
+                >
+                  <div className="cue-theme-row-head">
+                    <span className="cue-theme-row-index">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <strong>
+                      {index + 1}. {row.title}
+                    </strong>
+                    <span className="cue-theme-row-kind">
+                      {row.current.kind === "html" ? "HTML" : tr("그래픽")}
+                    </span>
+                    <span className="cue-theme-row-state" data-state={rowState}>
+                      {rowState === "mapped"
+                        ? tr("변경")
+                        : rowState === "kept"
+                          ? tr("기존 유지")
+                          : tr("선택 필요")}
+                    </span>
+                  </div>
+                  <div className="cue-theme-row-map">
+                    <span
+                      className="cue-theme-row-source"
+                      title={row.current.graphicId}
+                    >
+                      {sourceTitle} · r{row.current.revision}
+                      {row.current.htmlStep
+                        ? tr(" · 단계 {{value0}}", {
+                            value0: row.current.htmlStep,
+                          })
+                        : ""}
+                    </span>
+                    <span className="cue-theme-row-arrow" aria-hidden="true">
+                      →
+                    </span>
+                    <select
+                      aria-label={tr("{{value0}} 디자인 대응", {
+                        value0: row.title,
+                      })}
+                      value={
+                        row.selectedMappingKey ??
+                        (row.excluded ? "" : "unresolved")
+                      }
+                      disabled={locked}
+                      onChange={(e) =>
+                        setChoices(
+                          makeChoices({
+                            itemId: row.itemId,
+                            key: e.target.value || null,
+                          }),
+                        )
+                      }
+                    >
+                      {!row.excluded && row.selectedMappingKey === null && (
+                        <option value="unresolved" disabled>
+                          {tr("대응 그래픽 또는 현재 게시본 유지 선택")}
+                        </option>
+                      )}
+                      <option value="">{tr("현재 게시본 유지")}</option>
+                      {proposal.design.mappings
+                        .filter(
+                          (m) =>
+                            (m.kind ?? "scene") ===
+                            (row.current.kind ?? "scene"),
+                        )
+                        .map((m) => (
+                          <option key={m.key} value={m.key}>
+                            {m.kind === "html" ? "HTML · " : ""}
+                            {m.title} · r{m.revision}
+                            {m.htmlStep
+                              ? tr(" · 단계 {{value0}}", {
+                                  value0: m.htmlStep,
+                                })
+                              : ""}
+                          </option>
+                        ))}
+                    </select>
+                  </div>
+                  {row.issues.length > 0 && (
+                    <p className="cue-theme-row-issues" role="alert">
+                      {row.issues.join(" / ")}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
         {(plan.error || options.error || write.error || error) && (
-          <p role="alert">
-            {plan.error || options.error || write.error || error}
-          </p>
+          <div className="theme-warning">
+            <p role="alert">
+              {plan.error || options.error || write.error || error}
+            </p>
+          </div>
         )}
         {(write.conflict || plan.error) && (
-          <Button
-            type="button"
-            variant="outline"
-            disabled={locked}
-            onClick={() => {
-              void api
-                .request<CuesheetRecord>(
-                  `/cuesheets/${encodeURIComponent(cue.id)}`,
-                )
-                .then((raw) => {
-                  setRecord(readCue(api, cue.id, raw));
-                  setChoices(null);
-                  writer.clearError();
-                  setError("");
-                })
-                .catch((e) => setError(cuesheetMessageFor(e)));
-            }}
-          >
-            {tr("최신본 확인")}
-          </Button>
+          <div>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={locked}
+              onClick={() => {
+                void api
+                  .request<CuesheetRecord>(
+                    `/cuesheets/${encodeURIComponent(cue.id)}`,
+                  )
+                  .then((raw) => {
+                    setRecord(readCue(api, cue.id, raw));
+                    setChoices(null);
+                    writer.clearError();
+                    setError("");
+                  })
+                  .catch((e) => setError(cuesheetMessageFor(e)));
+              }}
+            >
+              {tr("최신본 확인")}
+            </Button>
+          </div>
         )}
-        <div className="theme-change-actions">
+      </div>
+      <div className="theme-change-footer">
+        <div className="theme-change-footer-summary">
+          {proposal && (
+            <span>
+              {unresolvedCount > 0
+                ? tr("선택 필요 {{value0}}", { value0: unresolvedCount })
+                : tr("변경 {{value0}}", { value0: changedCount })}
+            </span>
+          )}
+        </div>
+        <div className="theme-change-footer-actions">
           <Button variant="outline" disabled={!!write.pending} onClick={close}>
             {tr("취소")}
           </Button>
@@ -612,6 +724,23 @@ function ThemeChange({
       </div>
     </DialogContent>
   );
+}
+
+function sourceLabelForRow(
+  plan: CuesheetDesignPlan,
+  row: CuesheetDesignPlanRow,
+): string {
+  const itemDesign =
+    plan.itemSourceDesigns && Object.hasOwn(plan.itemSourceDesigns, row.itemId)
+      ? plan.itemSourceDesigns[row.itemId]
+      : plan.sourceDesign;
+  const kind = row.current.kind ?? "scene";
+  const matched = itemDesign?.mappings.find(
+    (mapping) =>
+      mapping.graphicId === row.current.graphicId &&
+      (mapping.kind ?? "scene") === kind,
+  );
+  return matched?.title ?? row.title;
 }
 function CueThemePreview({
   api,

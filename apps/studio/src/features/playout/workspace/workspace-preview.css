@@ -323,6 +323,9 @@ body:has(.workspace-preview) .main-content {
   overflow-wrap: anywhere;
   text-align: left;
 }
+.wp-html-panel :where(.html-control-segmented) button {
+  text-align: center;
+}
 .wp-timeline {
   display: flex;
   flex-direction: column;

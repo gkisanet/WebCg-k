@@ -1,5 +1,6 @@
 import {
   canonicalJson,
+  cutPlayoutOutputSnapshot,
   isHtmlPlayoutInput,
   isIndependentHtmlPlayoutChange,
   isNativeMotionPlayoutInput,
@@ -14,6 +15,7 @@ import {
   parsePlayoutOutputPreparation,
   playoutExecutionCommandSchema,
   playoutExecutionSessionSchema,
+  playoutOutputSnapshotKey,
   programOutputConnectionSchema,
   programOutputLinkSchema,
   type RehearsalOperator,
@@ -67,6 +69,25 @@ export function usePlayoutExecution(
   useSyncExternalStore(localTake.subscribe, localTake.snapshot);
   function commandPending(state: PlayoutExecutionSession | null | undefined) {
     return !!state?.pendingCommandId && !localTake.owns(state.pendingCommandId);
+  }
+  function cutPending(state: PlayoutExecutionSession | null | undefined) {
+    return (
+      !!state?.pendingCommandId &&
+      commandRef.current?.id === state.pendingCommandId &&
+      commandRef.current.action.kind === "cut"
+    );
+  }
+  function canSupersedePending(
+    state: PlayoutExecutionSession | null | undefined,
+  ) {
+    return (
+      !!state?.pendingCommandId &&
+      !localTake.owns(state.pendingCommandId) &&
+      !cutPending(state) &&
+      commandRef.current?.status !== "unconfirmed" &&
+      !state.reconciliationRequired &&
+      !resetAttempt.current
+    );
   }
   function preparationSequence(state: PlayoutExecutionSession) {
     return localTake.owns(state.pendingCommandId)
@@ -161,6 +182,12 @@ export function usePlayoutExecution(
     generation = useRef(0);
   const pending = useRef<RetryWrite | null>(null),
     lock = useRef(false);
+  const queuedIntent = useRef<
+    | { kind: "position"; sequenceId: string; positionGu: number }
+    | { kind: "next"; blockId: string; remaining: number }
+    | null
+  >(null);
+  const drainQueueRef = useRef<() => void>(() => {});
   const abort = useRef<AbortController | null>(null);
   const refreshTask = useRef<{
     generation: number;
@@ -266,6 +293,7 @@ export function usePlayoutExecution(
       generation.current++;
       modeRef.current = targetMode;
       setMode(targetMode);
+      queuedIntent.current = null;
       positionCache.current.clear();
       localPgm.reset();
       preparedRef.current = null;
@@ -474,6 +502,7 @@ export function usePlayoutExecution(
     }
     return () => {
       stopped = true;
+      queuedIntent.current = null;
       watch.abort();
       positionCache.current.dispose();
       htmlPreparationCache.current.dispose();
@@ -546,6 +575,7 @@ export function usePlayoutExecution(
       pending.current = null;
       setUncertain(false);
     } catch (e) {
+      queuedIntent.current = null;
       if (
         !mounted.current ||
         serial !== generation.current ||
@@ -584,14 +614,15 @@ export function usePlayoutExecution(
         if (mounted.current) setError(messageFor(e));
       }
     }
-    if (committed && priority) {
-      // A slow participant/ledger read must not keep immediate CUT locked.
-      void refreshSafe();
+    if (committed && (priority || request.kind === "command")) {
+      // A slow participant/ledger read must not keep rapid commands or CUT locked.
+      // PG event stream delivers confirmation updates; drain any coalesced burst now.
+      if (!priority && queuedIntent.current) drainQueueRef.current();
       return committed;
     }
     if (committed) {
       try {
-        await refresh(request.kind !== "command", true);
+        await refresh(true, true);
       } catch (e) {
         if (mounted.current) setError(messageFor(e));
       }
@@ -740,6 +771,7 @@ export function usePlayoutExecution(
     basis?: { progress: number; hash: string; epoch: number },
     localFrame?: LocalPgmFrame | (() => LocalPgmFrame),
     independentHtml = false,
+    supersedeId?: string,
   ) {
     const s = current.current;
     if (
@@ -750,8 +782,17 @@ export function usePlayoutExecution(
       resetAttempt.current
     )
       return;
+    const isPending = commandPending(s);
+    if (isPending && !canSupersedePending(s)) return false;
+    const pendingId = isPending
+      ? (s.pendingCommandId ?? supersedeId)
+      : supersedeId;
     const key = crypto.randomUUID();
-    if (localTake.matches(localBinding(s), action)) {
+    if (
+      !isPending &&
+      !supersedeId &&
+      localTake.matches(localBinding(s), action)
+    ) {
       if (lock.current) return false;
       lock.current = true;
       startTransition(() => setBusy(true));
@@ -821,6 +862,9 @@ export function usePlayoutExecution(
         expectedProgress: basis?.progress ?? s.progress,
         expectedObservedHash: basis?.hash ?? s.observed.hash,
         expiresAtMs: Math.floor(serverNow()) + 15000,
+        ...(pendingId
+          ? { supersedePending: true as const, supersedeCommandId: pendingId }
+          : {}),
         command: action,
       },
       key,
@@ -833,7 +877,7 @@ export function usePlayoutExecution(
       !prepared ||
       !project ||
       uncertain ||
-      commandPending(session) ||
+      (commandPending(session) && !canSupersedePending(session)) ||
       prepared.candidate.project.revision !== project.revision
     )
       return;
@@ -875,7 +919,7 @@ export function usePlayoutExecution(
       state.observed.hash !== binding.hash ||
       !source ||
       uncertain ||
-      commandPending(state) ||
+      (commandPending(state) && !canSupersedePending(state)) ||
       candidate.candidate.project.id !== source.id ||
       candidate.candidate.project.revision !== source.revision ||
       candidate.candidate.profile !== state.identity.profile ||
@@ -894,7 +938,9 @@ export function usePlayoutExecution(
     const state = current.current;
     if (!state) return false;
     try {
-      const before = state.observed.snapshot;
+      const before = commandPending(state)
+        ? state.desired.snapshot
+        : state.observed.snapshot;
       const after =
         action.kind === "take"
           ? takePlayoutOutputSnapshot(before, candidate)
@@ -1050,7 +1096,7 @@ export function usePlayoutExecution(
       resetAttempt.current ||
       !eligible ||
       uncertain ||
-      commandPending(state) ||
+      (commandPending(state) && !canSupersedePending(state)) ||
       state.reconciliationRequired
     )
       return null;
@@ -1125,6 +1171,16 @@ export function usePlayoutExecution(
             entry.state,
             entry.selection,
           );
+        return stageAction(
+          {
+            kind: "take",
+            preparationId: preparation.id,
+            digest: preparation.digest,
+            targetBlockId: blockId,
+          },
+          entry.state,
+          entry.selection,
+        );
       },
       () => {},
     );
@@ -1232,7 +1288,8 @@ export function usePlayoutExecution(
       !isMain ||
       uncertain ||
       autoRun.current ||
-      commandPending(current.current) ||
+      (commandPending(current.current) &&
+        !canSupersedePending(current.current)) ||
       current.current?.reconciliationRequired
     ) {
       positionCache.current.clear();
@@ -1245,15 +1302,17 @@ export function usePlayoutExecution(
     if (candidate)
       void positionCache.current.warm(candidate.key, candidate.load).then(
         (preparation) =>
-          stageAction(
-            {
-              kind: "position",
-              preparationId: preparation.id,
-              digest: preparation.digest,
-            },
-            state,
-            selection,
-          ),
+          commandPending(current.current)
+            ? undefined
+            : stageAction(
+                {
+                  kind: "position",
+                  preparationId: preparation.id,
+                  digest: preparation.digest,
+                },
+                state,
+                selection,
+              ),
         () => {},
       );
   }
@@ -1261,16 +1320,15 @@ export function usePlayoutExecution(
     const state = current.current;
     const basisProject = projectRef.current;
     if (
-      positionLock.current ||
-      lock.current ||
-      pending.current ||
       autoRun.current ||
       !basisProject ||
       !state ||
       !eligible ||
       !isMain ||
       uncertain ||
-      commandPending(state) ||
+      cutBusy ||
+      cutPending(state) ||
+      (commandPending(state) && !canSupersedePending(state)) ||
       state.reconciliationRequired
     ) {
       setError(
@@ -1280,10 +1338,15 @@ export function usePlayoutExecution(
       );
       return;
     }
+    if (positionLock.current || lock.current || pending.current) {
+      queuedIntent.current = { kind: "position", sequenceId, positionGu };
+      return;
+    }
     positionLock.current = true;
     startTransition(() => setPositionBusy(true));
     const serial = generation.current;
     const ticket = mutationTicket.current;
+    const hadPendingId = commandPending(state) ? state.pendingCommandId : null;
     const basis = {
       progress: state.progress,
       hash: state.observed.hash,
@@ -1303,18 +1366,27 @@ export function usePlayoutExecution(
       const preparation = acquired.ready
         ? acquired.ready.value
         : await acquired.promise;
+      const latest = current.current;
+      const causalOk =
+        !!latest &&
+        latest.identity.sessionId === state.identity.sessionId &&
+        latest.lease.epoch === basis.epoch &&
+        !latest.reconciliationRequired &&
+        ((latest.progress === basis.progress &&
+          latest.observed.hash === basis.hash &&
+          (!commandPending(latest) || canSupersedePending(latest))) ||
+          (!!hadPendingId &&
+            !latest.pendingCommandId &&
+            latest.progress > basis.progress &&
+            commandRef.current?.id === hadPendingId &&
+            commandRef.current.status === "applied"));
       if (
         !mounted.current ||
         serial !== generation.current ||
         ticket !== mutationTicket.current ||
         projectRef.current?.id !== basisProject.id ||
         projectRef.current?.revision !== basisProject.revision ||
-        current.current?.identity.sessionId !== state.identity.sessionId ||
-        current.current?.lease.epoch !== basis.epoch ||
-        current.current?.progress !== basis.progress ||
-        current.current?.observed.hash !== basis.hash ||
-        commandPending(current.current) ||
-        current.current?.reconciliationRequired ||
+        !causalOk ||
         !preparation ||
         preparation.candidate.positionGu !== positionGu ||
         preparation.candidate.sequence.id !== sequenceId
@@ -1327,9 +1399,19 @@ export function usePlayoutExecution(
       startTransition(() => setPrepared(preparation));
       // Build/publish the operator preview after dispatch on the local path.
       // Use the captured base sequence even when trigger changes the ticket phase.
-      const previewSequence = preparationSequence(state);
-      const localFrame = () =>
-        localPgm.stage({ ...state, sequence: previewSequence }, preparation);
+      const previewSequence = preparationSequence(latest);
+      const localBasis =
+        commandPending(latest) && canSupersedePending(latest)
+          ? {
+              ...latest,
+              sequence: previewSequence,
+              observed: {
+                ...latest.observed,
+                snapshot: latest.desired.snapshot,
+              },
+            }
+          : { ...latest, sequence: previewSequence };
+      const localFrame = () => localPgm.stage(localBasis, preparation);
       const accepted = await execute(
         {
           kind: "position",
@@ -1338,9 +1420,12 @@ export function usePlayoutExecution(
         },
         basis,
         localFrame,
+        false,
+        hadPendingId ?? undefined,
       );
       if (!accepted) positionCache.current.clear();
     } catch (error) {
+      queuedIntent.current = null;
       if (mounted.current && serial === generation.current)
         setError(messageFor(error));
     } finally {
@@ -1348,11 +1433,18 @@ export function usePlayoutExecution(
       positionLock.current = false;
       if (mounted.current && serial === generation.current)
         setPositionBusy(false);
+      if (queuedIntent.current) drainQueueRef.current();
     }
   }
   async function out(blockId: string) {
     const html = activeHtml(blockId);
-    if ((!autoRun.current || html) && !uncertain && !commandPending(session))
+    const s = current.current;
+    if (
+      (!autoRun.current || html) &&
+      !uncertain &&
+      !cutBusy &&
+      (!commandPending(s) || canSupersedePending(s))
+    )
       await execute({ kind: "out", blockId }, undefined, undefined, html);
   }
   async function update(
@@ -1374,7 +1466,8 @@ export function usePlayoutExecution(
       (autoRun.current && !independentHtml) ||
       !project ||
       uncertain ||
-      commandPending(current.current) ||
+      (commandPending(current.current) &&
+        !canSupersedePending(current.current)) ||
       candidate.candidate.project.revision !== project.revision
     )
       return;
@@ -1432,31 +1525,95 @@ export function usePlayoutExecution(
     );
   }
   async function next(blockId: string) {
-    const layer = current.current?.observed.snapshot.layers.find(
-      (l) => l.blockId === blockId,
-    );
+    const s = current.current;
     if (
-      (!autoRun.current || activeHtml(blockId)) &&
-      !uncertain &&
-      !commandPending(current.current) &&
+      !s ||
+      uncertain ||
+      cutBusy ||
+      cutPending(s) ||
+      s.reconciliationRequired ||
+      resetAttempt.current
+    )
+      return;
+    const pendingNow = commandPending(s);
+    if (pendingNow && !canSupersedePending(s)) return;
+    if (lock.current || positionLock.current || pending.current) {
+      const prev = queuedIntent.current;
+      queuedIntent.current = {
+        kind: "next",
+        blockId,
+        remaining:
+          prev?.kind === "next" && prev.blockId === blockId
+            ? Math.min(8, prev.remaining + 1)
+            : 1,
+      };
+      return;
+    }
+    const snapshot = pendingNow ? s.desired.snapshot : s.observed.snapshot;
+    const layer = snapshot.layers.find((l) => l.blockId === blockId);
+    const html = !!layer && isHtmlPlayoutInput(layer.input);
+    if (autoRun.current && !html) return;
+    if (
       layer &&
       (isHtmlPlayoutInput(layer.input) ||
         isNativeMotionPlayoutInput(layer.input))
     )
       await execute(
-        { kind: "next", blockId, expectedStep: layer.input.step },
+        {
+          kind: "next",
+          blockId,
+          expectedStep: layer.input.step,
+          ...(isNativeMotionPlayoutInput(layer.input)
+            ? { interruptPlaying: true as const }
+            : {}),
+        },
         undefined,
         undefined,
-        activeHtml(blockId),
+        html,
       );
   }
+  drainQueueRef.current = () => {
+    const queued = queuedIntent.current;
+    if (!queued || lock.current || positionLock.current || pending.current)
+      return;
+    if (queued.kind === "position") {
+      queuedIntent.current = null;
+      void takePosition(queued.sequenceId, queued.positionGu);
+      return;
+    }
+    queuedIntent.current =
+      queued.remaining > 1
+        ? { ...queued, remaining: queued.remaining - 1 }
+        : null;
+    void next(queued.blockId);
+  };
   async function cut() {
+    queuedIntent.current = null;
     stopAuto("자동 진행 중단 · 현재 출력 종료 요청");
     const s = current.current;
     if (cutLock.current || !eligible || !isMain || !s) return;
     cutLock.current = true;
     setCutBusy(true);
     try {
+      // 1. 진행 중인 사전 준비 요청과 로컬 준비 캐시를 즉시 무효화한다.
+      lastStage.current?.abort.abort();
+      lastStage.current = null;
+      positionCache.current.clear();
+      htmlPreparationCache.current.clear();
+      // 2. 동일한 멱등성 키로 로컬 PGM 모니터를 즉시 빈 화면(CUT)으로 낙관적 전환한다.
+      const key = crypto.randomUUID();
+      const blank = cutPlayoutOutputSnapshot(s.observed.snapshot);
+      localPgm.start(
+        {
+          key: playoutOutputSnapshotKey(blank),
+          snapshot: blank,
+          sessionId: s.identity.sessionId,
+          epoch: s.lease.epoch,
+          progress: s.progress,
+        },
+        key,
+      );
+      // 3. 서버로 우선(priority) CUT 명령을 전송하고, 202 응답 시 해당 commandId를 바인딩한다.
       await write(
         {
           path: `${actionPath(s)}/commands`,
@@ -1468,7 +1625,7 @@ export function usePlayoutExecution(
             expiresAtMs: Math.floor(serverNow()) + 15000,
             command: { kind: "cut" },
           },
-          key: crypto.randomUUID(),
+          key,
           kind: "command",
         },
         true,
@@ -1481,6 +1638,7 @@ export function usePlayoutExecution(
     }
   }
   async function forceStop() {
+    queuedIntent.current = null;
     stopAuto("강제 종료 · 모든 진행 중지");
     const state = current.current;
     if (cutLock.current || !eligible || !state || state.forcedStop) return;
@@ -1513,6 +1671,7 @@ export function usePlayoutExecution(
     )
       return;
     resetLock.current = true;
+    queuedIntent.current = null;
     let resetGeneration = generation.current;
     stopAuto("리허설 초기화 · 자동 진행 중단");
     setResetState("requesting");
@@ -2112,6 +2271,8 @@ export function usePlayoutExecution(
     resetCount,
     localPgm,
     commandPending: commandPending(session),
+    cutPending: cutPending(session),
+    canSupersedePending: canSupersedePending(session),
     preparingLocalTake:
       !!session && localTake.preparing?.key === localBinding(session),
     reservedCommandId: localTake.owns(session?.pendingCommandId)

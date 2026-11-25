@@ -116,6 +116,7 @@ import {
   playoutEligibilitySql,
 } from "./playout-eligibility";
 import { PlayoutEvents } from "./playout-events";
+import { PlayoutHtmlCardStateStore } from "./playout-html-card-states";
 import type { PlayoutOutputPreparationStore } from "./playout-output-preparations";
 import { PreparedPositionCache } from "./playout-position-cache";
 import {
@@ -1454,8 +1455,10 @@ export class PlayoutSessionStore {
     client: PoolClient,
     session: PlayoutExecutionSession,
     action: { preparationId: string; digest: string },
+    baseSnapshot = session.observed.snapshot,
   ) {
     const projectId = session.identity.projectId;
+    const baseHash = hashSnapshot(baseSnapshot);
     const row = await client.query<{
       project_document: unknown;
       preparation_document: unknown | null;
@@ -1476,7 +1479,7 @@ export class PlayoutSessionStore {
         session.identity.profile,
         session.identity.sessionId,
         session.sequence + 1,
-        session.observed.hash,
+        baseHash,
         !!session.renderer?.nativeMotion,
         action.preparationId,
         action.digest,
@@ -1521,19 +1524,37 @@ export class PlayoutSessionStore {
         )
           throw new ApiError(422, "native_motion_execution_unsupported");
         try {
-          return positionPlayoutOutputSnapshot(
-            session.observed.snapshot,
-            preparation,
-            {
-              sessionId: session.identity.sessionId,
-              sequence: session.sequence + 1,
-            },
-          );
+          return positionPlayoutOutputSnapshot(baseSnapshot, preparation, {
+            sessionId: session.identity.sessionId,
+            sequence: session.sequence + 1,
+          });
         } catch {
           throw new ApiError(422, "timeline_invalid");
         }
       },
     );
+  }
+  /** Reserve deterministic HTML activation IDs so speculative staging and TAKE agree. */
+  private assignTakeExecutionIds(
+    session: PlayoutExecutionSession,
+    baseSnapshot: PlayoutOutputSnapshot,
+    snapshot: PlayoutOutputSnapshot,
+    action: Extract<PlayoutExecutionCommand["action"], { kind: "take" }>,
+  ) {
+    const activationSequence = next(session.sequence);
+    for (const [index, layer] of snapshot.layers.entries()) {
+      if (!isHtmlPlayoutInput(layer.input)) continue;
+      const previous = baseSnapshot.layers.find(
+        (item) => item.blockId === layer.blockId,
+      );
+      if (
+        !previous?.executionId ||
+        action.targetBlockId === layer.blockId ||
+        previous.preparationId !== layer.preparationId
+      )
+        layer.executionId = `${session.identity.sessionId}:${activationSequence}:${index}`;
+      else layer.executionId = previous.executionId;
+    }
   }
   /** Same current project/preparation validation for warming and execution. */
   private async preparedSnapshot(
@@ -1543,9 +1564,10 @@ export class PlayoutSessionStore {
       PlayoutExecutionCommand["action"],
       { kind: "take" | "update" }
     >,
+    baseSnapshot = session.observed.snapshot,
   ) {
     const projectId = session.identity.projectId;
-    let snapshot = session.observed.snapshot;
+    let snapshot = baseSnapshot;
     let action = command;
     const row = await client.query<{ document: unknown }>(
       "SELECT document FROM v2_authoring.playout_preparations WHERE workspace_id=$1 AND id=$2 FOR SHARE",
@@ -1617,18 +1639,18 @@ export class PlayoutSessionStore {
     try {
       snapshot =
         command.kind === "update"
-          ? updatePlayoutOutputSnapshot(
-              session.observed.snapshot,
-              preparation,
-              { applyHtmlStep: command.applyHtmlStep },
-            )
-          : takePlayoutOutputSnapshot(session.observed.snapshot, preparation, {
+          ? updatePlayoutOutputSnapshot(baseSnapshot, preparation, {
+              applyHtmlStep: command.applyHtmlStep,
+            })
+          : takePlayoutOutputSnapshot(baseSnapshot, preparation, {
               retireBlockIds: command.retireBlockIds,
               paintOrder: command.paintOrder,
             });
     } catch {
       throw new ApiError(422, "timeline_invalid");
     }
+    if (action.kind === "take")
+      this.assignTakeExecutionIds(session, baseSnapshot, snapshot, action);
     return { snapshot, action };
   }
   private async warmSnapshot(
@@ -1638,7 +1660,7 @@ export class PlayoutSessionStore {
   ) {
     if (action.kind === "position")
       return this.positionSnapshot(client, session, action);
-    if (action.kind === "update")
+    if (action.kind === "take" || action.kind === "update")
       return (await this.preparedSnapshot(client, session, action)).snapshot;
     try {
       return action.kind === "next"
@@ -1714,7 +1736,9 @@ export class PlayoutSessionStore {
         digest: request.digest,
       };
       if (
-        (action.kind === "position" || action.kind === "update") &&
+        (action.kind === "position" ||
+          action.kind === "take" ||
+          action.kind === "update") &&
         (action.preparationId !== request.preparationId ||
           action.digest !== request.digest)
       )
@@ -1933,6 +1957,8 @@ export class PlayoutSessionStore {
     if (!approval && key.startsWith("approval-"))
       throw new ApiError(403, "forbidden");
     const request = playoutExecuteSchema.parse(value);
+    if (request.supersedeCommandId && !request.supersedePending)
+      throw new ApiError(400, "invalid_request");
     let accepted:
       | { session: PlayoutExecutionSession; command: PlayoutExecutionCommand }
       | undefined;
@@ -2012,15 +2038,14 @@ export class PlayoutSessionStore {
         }
         // CUT explicitly stops this session's whole output. A stale progress
         // view must not block it while this exact qualified main still holds
-        // the lease. TAKE/OUT remain bound to the observed state they reviewed.
+        // the lease. Option 3 interactive interrupts may supersede a pending
+        // non-CUT command only when the causal basis matches.
         if (
           !isCut &&
-          (request.expectedProgress !== session.progress ||
-            request.expectedObservedHash !== session.observed.hash)
+          request.supersedePending &&
+          (output || approval || request.automationRunId)
         )
-          throw new ApiError(409, "playout_progress_conflict");
-        if (!isCut && session.pendingCommandId)
-          throw new ApiError(409, "playout_session_busy");
+          throw new ApiError(400, "invalid_request");
         if (!isCut && session.reconciliationRequired)
           throw new ApiError(409, "playout_reconciliation_required");
         if (
@@ -2029,7 +2054,65 @@ export class PlayoutSessionStore {
             nowMs - (session.observed.confirmedAtMs ?? 0) > OBSERVATION_TTL_MS)
         )
           throw new ApiError(409, "playout_renderer_not_ready");
-        let snapshot = session.observed.snapshot;
+        let baseSnapshot = session.observed.snapshot;
+        let supersededPending: PlayoutExecutionCommand | null = null;
+        if (!isCut) {
+          if (request.supersedePending) {
+            if (session.pendingCommandId) {
+              const pending = await this.readCommand(
+                client,
+                session,
+                session.pendingCommandId,
+              );
+              if (
+                pending.action.kind === "cut" ||
+                pending.status === "unconfirmed"
+              )
+                throw new ApiError(409, "playout_session_busy");
+              if (
+                request.expectedProgress !== session.progress ||
+                request.expectedObservedHash !== session.observed.hash ||
+                (request.supersedeCommandId !== undefined &&
+                  request.supersedeCommandId !== pending.id)
+              )
+                throw new ApiError(409, "playout_progress_conflict");
+              supersededPending = pending;
+              baseSnapshot = session.desired.snapshot;
+            } else if (
+              request.expectedProgress === session.progress &&
+              request.expectedObservedHash === session.observed.hash
+            ) {
+              baseSnapshot = session.observed.snapshot;
+            } else if (request.supersedeCommandId) {
+              const prior = await client.query<{ document: unknown }>(
+                "SELECT document FROM v2_authoring.playout_execution_commands WHERE workspace_id=$1 AND session_id=$2 AND id=$3",
+                [scope.workspaceId, sessionId, request.supersedeCommandId],
+              );
+              const priorCommand = prior.rows[0]
+                ? playoutExecutionCommandSchema.parse(prior.rows[0].document)
+                : null;
+              if (
+                priorCommand?.status !== "applied" ||
+                priorCommand.sequence !== session.progress ||
+                priorCommand.snapshotHash !== session.observed.hash ||
+                request.expectedProgress >= session.progress
+              )
+                throw new ApiError(409, "playout_progress_conflict");
+              baseSnapshot = session.observed.snapshot;
+            } else {
+              throw new ApiError(409, "playout_progress_conflict");
+            }
+          } else {
+            if (
+              request.expectedProgress !== session.progress ||
+              request.expectedObservedHash !== session.observed.hash
+            )
+              throw new ApiError(409, "playout_progress_conflict");
+            if (session.pendingCommandId)
+              throw new ApiError(409, "playout_session_busy");
+          }
+        }
+        let snapshot = baseSnapshot;
         if (
           !isCut &&
           !session.renderer?.nativeMotion &&
@@ -2044,6 +2127,7 @@ export class PlayoutSessionStore {
             client,
             session,
             request.command,
+            baseSnapshot,
           );
         } else if (
           request.command.kind === "take" ||
@@ -2053,6 +2137,7 @@ export class PlayoutSessionStore {
             client,
             session,
             request.command,
+            baseSnapshot,
           ));
         } else if (request.command.kind === "whiteboard") {
           try {
@@ -2085,10 +2170,14 @@ export class PlayoutSessionStore {
           }
         } else if (request.command.kind === "next") {
           const nextBlockId = request.command.blockId;
-          const activeMotion = session.observed.snapshot.layers.find(
+          const activeMotion = baseSnapshot.layers.find(
             (layer) => layer.blockId === nextBlockId,
           );
-          if (activeMotion && isNativeMotionPlayoutInput(activeMotion.input)) {
+          if (
+            activeMotion &&
+            isNativeMotionPlayoutInput(activeMotion.input) &&
+            !request.command.interruptPlaying
+          ) {
             const sample = session.observed.motion?.find(
               (sample) => sample.blockId === activeMotion.blockId,
             );
@@ -2135,39 +2224,23 @@ export class PlayoutSessionStore {
         if (
           !isCut &&
           request.command.kind !== "whiteboard" &&
-          session.observed.snapshot.whiteboard
+          baseSnapshot.whiteboard
         )
           snapshot = {
             ...snapshot,
-            whiteboard: session.observed.snapshot.whiteboard,
+            whiteboard: baseSnapshot.whiteboard,
           };
-        // Positions reserve their activation IDs during staging. A manual TAKE
-        // starts a new activation; UPDATE and controls retain the current ID.
-        if (action.kind === "take") {
-          for (const layer of snapshot.layers) {
-            if (!isHtmlPlayoutInput(layer.input)) continue;
-            const previous = session.observed.snapshot.layers.find(
-              (item) => item.blockId === layer.blockId,
-            );
-            if (
-              !previous?.executionId ||
-              action.targetBlockId === layer.blockId ||
-              previous.preparationId !== layer.preparationId
-            )
-              layer.executionId = randomUUID();
-            else layer.executionId = previous.executionId;
-          }
-        }
         const independentHtml =
           !output &&
           !approval &&
           !request.automationRunId &&
-          isIndependentHtmlPlayoutChange(
-            session.observed.snapshot,
-            snapshot,
-            action,
-          );
-        if (!independentHtml && !timelineOnly)
+          isIndependentHtmlPlayoutChange(baseSnapshot, snapshot, action);
+        if (
+          (!independentHtml ||
+            (supersededPending !== null &&
+              supersededPending.controlScope !== "html")) &&
+          !timelineOnly
+        )
           this.leaseGuard(
             session,
             scope.actorId,
@@ -2201,8 +2274,13 @@ export class PlayoutSessionStore {
         const alertExpiresAtMs = await checkOutputAlerts(
           client,
           scope.workspaceId,
-          commandAlertLayers(action, snapshot, session.observed.snapshot),
+          commandAlertLayers(action, snapshot, baseSnapshot),
         );
+        if (supersededPending) {
+          supersededPending.status = "unconfirmed";
+          supersededPending.reason = "superseded_by_command";
+          await this.saveCommand(client, session, supersededPending);
+        }
         const snapshotHash = hashSnapshot(snapshot);
         if (
           session.renderer?.localPrepared &&
@@ -3264,8 +3342,27 @@ export class PlayoutSessionStore {
               needsSave = true;
             }
             directive = { kind: "command", command };
-            if (
-              ["position", "next", "out", "update"].includes(
+            if (command.action.kind === "cut") {
+              if (command.readyAtMs === null) {
+                directive.permit = await this.issuePermit(
+                  client,
+                  session,
+                  command,
+                  now,
+                );
+                needsSave = false; // issuePermit persisted the complete change.
+              } else if (
+                command.rendererBootId === session.renderer?.bootId &&
+                command.rendererGeneration === session.renderer?.generation &&
+                (command.applyUntilMs ?? 0) > now
+              ) {
+                directive.permit = {
+                  serverNowMs: now,
+                  validUntilMs: command.applyUntilMs ?? now,
+                };
+              }
+            } else if (
+              ["position", "take", "next", "out", "update"].includes(
                 command.action.kind,
               )
             ) {
@@ -3793,7 +3890,8 @@ export class PlayoutSessionStore {
         };
         if (
           report.reason === "commit_failed" ||
-          report.reason === "output_invalid"
+          report.reason === "output_invalid" ||
+          command.sequence > session.observed.sequence + 1
         ) {
           session.reconciliationRequired = true;
           if (session.renderer) session.renderer.restored = false;
@@ -3994,6 +4092,7 @@ export function registerPlayoutSessionRoutes(
   const keyOf = (request: { headers: { [key: string]: unknown } }) =>
     operationKey.parse(request.headers["idempotency-key"]);
   const presence = new PlayoutPresenceStore(pool);
+  const htmlCardStates = new PlayoutHtmlCardStateStore(pool);
   const programLinks = new ProgramOutputLinks(pool);
   const programPath =
     "/api/v2/workspaces/:workspaceId/playout-projects/:projectId/program-output";
@@ -4046,6 +4145,33 @@ export function registerPlayoutSessionRoutes(
       );
     },
   );
+  const htmlCardStatesPath =
+    "/api/v2/workspaces/:workspaceId/playout-projects/:projectId/html-card-states";
+  app.get(htmlCardStatesPath, async (request) => {
+    const p = projectParams.parse(request.params);
+    return htmlCardStates.list(scopeOf(request, p.workspaceId), p.projectId);
+  });
+  app.put(`${htmlCardStatesPath}/:blockId`, async (request) => {
+    const p = projectParams
+      .extend({ blockId: resourceId })
+      .parse(request.params);
+    return htmlCardStates.upsert(
+      scopeOf(request, p.workspaceId),
+      p.projectId,
+      p.blockId,
+      request.body,
+    );
+  });
+  app.delete(`${htmlCardStatesPath}/:blockId`, async (request) => {
+    const p = projectParams
+      .extend({ blockId: resourceId })
+      .parse(request.params);
+    return htmlCardStates.remove(
+      scopeOf(request, p.workspaceId),
+      p.projectId,
+      p.blockId,
+    );
+  });
   app.post(base, async (request, reply) => {
     const params = projectParams.parse(request.params);
     const result = await store.create(

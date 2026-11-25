@@ -191,8 +191,8 @@ async function openLibrary(
         nextCursor: filtered.length > start + 12 ? String(start + 12) : null,
       };
     } else if (
-      ["/history", "/whiteboards", "/publications"].some((suffix) =>
-        path.endsWith(suffix),
+      ["/history", "/whiteboards", "/publications", "/html-card-states"].some(
+        (suffix) => path.endsWith(suffix),
       )
     )
       value = { items: [], nextCursor: null };

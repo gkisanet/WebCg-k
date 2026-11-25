@@ -258,6 +258,24 @@ async function workspace(
       path === "/workspace-api/html-publications"
     )
       return route.fulfill({ json: { items: [], nextCursor: null } });
+    if (
+      path.startsWith(
+        `/workspace-api/playout-projects/${project.id}/html-card-states`,
+      )
+    ) {
+      if (request.method() === "GET")
+        return route.fulfill({ json: { items: [] } });
+      if (request.method() === "PUT")
+        return route.fulfill({
+          json: {
+            blockId: path.split("/").pop() ?? "block",
+            state: request.postDataJSON() ?? {},
+            updatedAt: project.updatedAt,
+          },
+        });
+      if (request.method() === "DELETE")
+        return route.fulfill({ status: 204, body: "" });
+    }
     throw Error(`Unexpected workspace request: ${request.method()} ${path}`);
   });
   await page.route("**/playout-workspace-fixture/", (route) =>

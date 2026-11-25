@@ -1,6 +1,6 @@
 /** Shared by the optional control service and development proxies. No API hop is added. */
 export const PLAYOUT_CONTROL_PROXY_PATTERN =
-  "^/api/v2/(?:program-output(?:/|\\?|$)|playout-renderer(?:/|\\?|$)|output-clients?(?:/|\\?|$)|workspaces/[^/]+/(?:playout-events(?:\\?|$)|playout-observations(?:/|\\?|$)|output-clients(?:/|\\?|$)|output-projects(?:/|\\?|$)|playout-session-operations(?:/|\\?|$)|playout-projects/[^/]+/(?:program-output|sessions|output-preparations|presence)(?:/|\\?|$)))";
+  "^/api/v2/(?:program-output(?:/|\\?|$)|playout-renderer(?:/|\\?|$)|output-clients?(?:/|\\?|$)|workspaces/[^/]+/(?:playout-events(?:\\?|$)|playout-observations(?:/|\\?|$)|output-clients(?:/|\\?|$)|output-projects(?:/|\\?|$)|playout-session-operations(?:/|\\?|$)|playout-projects/[^/]+/(?:program-output|sessions|output-preparations|presence|html-card-states)(?:/|\\?|$)))";
 const controlPath = new RegExp(PLAYOUT_CONTROL_PROXY_PATTERN);
 export function isPlayoutControlPath(path: string) {
   return controlPath.test(path);

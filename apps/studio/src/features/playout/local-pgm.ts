@@ -85,7 +85,10 @@ export class LocalPgm {
   command(command: PlayoutExecutionCommand) {
     if (command.id !== this.commandId || !this.state.requestId) return;
     if (command.status === "failed") this.result(this.state.requestId, true);
-    if (command.status === "unconfirmed")
+    if (
+      command.status === "unconfirmed" &&
+      command.reason !== "superseded_by_command"
+    )
       this.result(this.state.requestId, false);
   }
   observe(session: PlayoutExecutionSession) {
@@ -97,6 +100,9 @@ export class LocalPgm {
     }
     // Older observations and a lost HTTP response must not undo local TAKE.
     if (session.progress <= active.progress) return;
+    // Do not reject an optimistic frame while its bound command is still the active pending command
+    // (e.g. an immediately preceding TAKE finished on the server right before CUT was accepted).
+    if (this.commandId && session.pendingCommandId === this.commandId) return;
     const matches =
       playoutOutputSnapshotKey(session.observed.snapshot) === active.key;
     if (matches && this.state.status === "confirmed") return;

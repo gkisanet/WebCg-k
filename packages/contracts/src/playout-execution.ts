@@ -82,9 +82,19 @@ const nextAction = z.strictObject({
   kind: z.literal("next"),
   blockId: id,
   expectedStep: id,
+  interruptPlaying: z.literal(true).optional(),
+});
+const takeAction = z.strictObject({
+  kind: z.literal("take"),
+  preparationId: id,
+  targetBlockId: id.optional(),
+  digest: playoutStateHashSchema,
+  retireBlockIds: z.array(id).max(16).optional(),
+  paintOrder: z.array(id).max(16).optional(),
 });
 export const playoutWarmActionSchema = z.discriminatedUnion("kind", [
   positionAction,
+  takeAction,
   outAction,
   updateAction,
   nextAction,
@@ -96,14 +106,7 @@ export const playoutExecutionActionSchema = z.discriminatedUnion("kind", [
     change: whiteboardOutputOperationSchema,
   }),
   positionAction,
-  z.strictObject({
-    kind: z.literal("take"),
-    preparationId: id,
-    targetBlockId: id.optional(),
-    digest: playoutStateHashSchema,
-    retireBlockIds: z.array(id).max(16).optional(),
-    paintOrder: z.array(id).max(16).optional(),
-  }),
+  takeAction,
   outAction,
   updateAction,
   z.strictObject({
@@ -143,6 +146,8 @@ export const playoutExecuteSchema = z.strictObject({
   expectedObservedHash: playoutStateHashSchema,
   expectedProjectRevision: revision.min(1).optional(),
   expiresAtMs: safeCounter,
+  supersedePending: z.literal(true).optional(),
+  supersedeCommandId: id.optional(),
   command: playoutExecutionActionSchema,
 });
 export type PlayoutExecute = z.infer<typeof playoutExecuteSchema>;

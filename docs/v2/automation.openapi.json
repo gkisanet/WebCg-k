@@ -8558,6 +8558,15 @@
                 "minimum": 0,
                 "maximum": 9007199254740991
               },
+              "supersedePending": {
+                "type": "boolean",
+                "const": true
+              },
+              "supersedeCommandId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
               "command": {
                 "oneOf": [
                   {
@@ -9076,6 +9085,10 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 160
+                      },
+                      "interruptPlaying": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -9188,6 +9201,15 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 9007199254740991
+                  },
+                  "supersedePending": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "supersedeCommandId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
                   },
                   "command": {
                     "oneOf": [
@@ -9707,6 +9729,10 @@
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 160
+                          },
+                          "interruptPlaying": {
+                            "type": "boolean",
+                            "const": true
                           }
                         },
                         "required": [
@@ -9955,6 +9981,15 @@
                           "type": "integer",
                           "minimum": 0,
                           "maximum": 9007199254740991
+                        },
+                        "supersedePending": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "supersedeCommandId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
                         },
                         "command": {
                           "oneOf": [
@@ -10474,6 +10509,10 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 160
+                                },
+                                "interruptPlaying": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
@@ -10770,6 +10809,15 @@
                             "type": "integer",
                             "minimum": 0,
                             "maximum": 9007199254740991
+                          },
+                          "supersedePending": {
+                            "type": "boolean",
+                            "const": true
+                          },
+                          "supersedeCommandId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 160
                           },
                           "command": {
                             "oneOf": [
@@ -11289,6 +11337,10 @@
                                     "type": "string",
                                     "minLength": 1,
                                     "maxLength": 160
+                                  },
+                                  "interruptPlaying": {
+                                    "type": "boolean",
+                                    "const": true
                                   }
                                 },
                                 "required": [
@@ -14663,6 +14715,15 @@
                     "minimum": 0,
                     "maximum": 9007199254740991
                   },
+                  "supersedePending": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "supersedeCommandId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  },
                   "command": {
                     "oneOf": [
                       {
@@ -15181,6 +15242,10 @@
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 160
+                          },
+                          "interruptPlaying": {
+                            "type": "boolean",
+                            "const": true
                           }
                         },
                         "required": [
@@ -15360,6 +15425,15 @@
                           "type": "integer",
                           "minimum": 0,
                           "maximum": 9007199254740991
+                        },
+                        "supersedePending": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "supersedeCommandId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
                         },
                         "command": {
                           "oneOf": [
@@ -15879,6 +15953,10 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 160
+                                },
+                                "interruptPlaying": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
@@ -16354,6 +16432,15 @@
                                 "type": "integer",
                                 "minimum": 0,
                                 "maximum": 9007199254740991
+                              },
+                              "supersedePending": {
+                                "type": "boolean",
+                                "const": true
+                              },
+                              "supersedeCommandId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
                               },
                               "command": {
                                 "oneOf": [
@@ -16873,6 +16960,10 @@
                                         "type": "string",
                                         "minLength": 1,
                                         "maxLength": 160
+                                      },
+                                      "interruptPlaying": {
+                                        "type": "boolean",
+                                        "const": true
                                       }
                                     },
                                     "required": [

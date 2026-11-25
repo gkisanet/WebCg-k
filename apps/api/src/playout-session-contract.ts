@@ -16,7 +16,7 @@ export function isPlayoutSessionRoute(url: string) {
     /^\/api\/v2\/workspaces\/[^/]+\/playout-session-operations(?:\/|$)/.test(
       url,
     ) ||
-    /^\/api\/v2\/workspaces\/[^/]+\/playout-projects\/[^/]+\/(?:program-output|sessions|output-preparations|presence)(?:\/|$)/.test(
+    /^\/api\/v2\/workspaces\/[^/]+\/playout-projects\/[^/]+\/(?:program-output|sessions|output-preparations|presence|html-card-states)(?:\/|$)/.test(
       url,
     )
   );

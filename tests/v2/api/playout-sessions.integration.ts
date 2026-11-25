@@ -4418,4 +4418,136 @@ describe("persistent program output URLs", () => {
     expect(session.observed.snapshot.layers).toHaveLength(0);
     expect((await programLink()).key).toBe(key);
   });
+  it("supersedes pending TAKE/position under Option 3 causal checks, rejects late receipts, and keeps CUT protected", async () => {
+    await connect();
+    const first = await positionAction();
+    const second = await positionAction(true);
+    const firstAccepted = await execute(first);
+    expect(firstAccepted.statusCode, firstAccepted.body).toBe(202);
+    const cmd1 = firstAccepted.json().command as PlayoutExecutionCommand;
+
+    // Default request without supersedePending still returns 409 playout_session_busy.
+    const defaultSecond = await execute(second);
+    expect(defaultSecond.statusCode).toBe(409);
+    expect(defaultSecond.json().error.code).toBe("playout_session_busy");
+
+    // Malformed supersedeCommandId without supersedePending fails 400.
+    const bad = await request("POST", `${sessionPath()}/commands`, {
+      ...commandBody(second),
+      supersedeCommandId: cmd1.id,
+    });
+    expect(bad.statusCode).toBe(400);
+
+    // Mismatched supersedeCommandId fails 409 conflict.
+    const wrongId = await request("POST", `${sessionPath()}/commands`, {
+      ...commandBody(second),
+      supersedePending: true,
+      supersedeCommandId: randomUUID(),
+    });
+    expect(wrongId.statusCode).toBe(409);
+    expect(wrongId.json().error.code).toBe("playout_progress_conflict");
+
+    // Option 3 interrupt succeeds with matching pending causal basis.
+    const interrupted = await request("POST", `${sessionPath()}/commands`, {
+      ...commandBody(second),
+      supersedePending: true,
+      supersedeCommandId: cmd1.id,
+    });
+    expect(interrupted.statusCode, interrupted.body).toBe(202);
+    const cmd2 = interrupted.json().command as PlayoutExecutionCommand;
+    expect(cmd2.sequence).toBe(cmd1.sequence + 1);
+    expect(interrupted.json().session.pendingCommandId).toBe(cmd2.id);
+    expect(interrupted.json().session.reconciliationRequired).toBe(false);
+    expect(interrupted.json().session.renderer?.restored).toBe(true);
+    expect((await getCommand(cmd1)).json().command).toMatchObject({
+      status: "unconfirmed",
+      reason: "superseded_by_command",
+    });
+
+    // Late ready/applied from superseded cmd1 is fenced (409).
+    expect((await renderer("POST", "ready", report(cmd1))).statusCode).toBe(
+      409,
+    );
+    expect(
+      (
+        await renderer("POST", "applied", {
+          kind: "command",
+          ...report(cmd1),
+        })
+      ).statusCode,
+    ).toBe(409);
+
+    // Apply cmd2 and verify late cmd3 referencing applied cmd2 causal basis also succeeds.
+    await apply(cmd2);
+    expect(session.progress).toBe(cmd2.sequence);
+    const thirdRes = await request("POST", `${sessionPath()}/commands`, {
+      controllerId: firstController,
+      epoch: session.lease.epoch,
+      expectedProgress: cmd1.sequence - 1,
+      expectedObservedHash: cmd1.snapshotHash.replace(
+        /.$/,
+        cmd1.snapshotHash.endsWith("0") ? "1" : "0",
+      ),
+      expiresAtMs: Date.now() + 20_000,
+      supersedePending: true,
+      supersedeCommandId: cmd2.id,
+      command: first,
+    });
+    expect(thirdRes.statusCode, thirdRes.body).toBe(202);
+    const cmd3 = thirdRes.json().command as PlayoutExecutionCommand;
+    await apply(cmd3);
+
+    // Pending CUT can never be superseded (409 playout_session_busy).
+    const cutRes = await execute({ kind: "cut" });
+    expect(cutRes.statusCode).toBe(202);
+    const pendingCut = cutRes.json().command as PlayoutExecutionCommand;
+    const blockedByCut = await request("POST", `${sessionPath()}/commands`, {
+      ...commandBody(first),
+      supersedePending: true,
+      supersedeCommandId: pendingCut.id,
+    });
+    expect(blockedByCut.statusCode).toBe(409);
+    expect(blockedByCut.json().error.code).toBe("playout_session_busy");
+  });
+  it("supports take action in stage and grants inline permit on sync", async () => {
+    await connect();
+    const takeAction = {
+      kind: "take" as const,
+      preparationId: preparation.id,
+      digest: preparation.digest,
+      ...(preparation.candidate.targetBlockId
+        ? { targetBlockId: preparation.candidate.targetBlockId }
+        : {}),
+    };
+    const staged = await request("POST", `${sessionPath()}/stage`, {
+      controllerId: firstController,
+      epoch: session.lease.epoch,
+      selection: 1,
+      expectedProgress: session.progress,
+      expectedObservedHash: session.observed.hash,
+      preparationId: preparation.id,
+      digest: preparation.digest,
+      action: takeAction,
+    });
+    expect(staged.statusCode, staged.body).toBe(200);
+    expect(staged.json().staged).toBe(true);
+    const syncWarm = await renderer("GET", "sync");
+    expect(syncWarm.statusCode).toBe(200);
+    expect(syncWarm.json().stage?.preparationId).toBe(preparation.id);
+    const stageReady = await renderer("POST", "stage-ready", {
+      bootId,
+      generation,
+      preparationId: preparation.id,
+      digest: preparation.digest,
+      snapshotHash: syncWarm.json().stage.snapshotHash,
+      action: syncWarm.json().stage.action,
+    });
+    expect(stageReady.statusCode, stageReady.body).toBe(200);
+    const taken = await execute(takeAction);
+    expect(taken.statusCode, taken.body).toBe(202);
+    const syncCmd = await renderer("GET", "sync");
+    expect(syncCmd.statusCode).toBe(200);
+    expect(syncCmd.json().directive.kind).toBe("command");
+    expect(syncCmd.json().directive.permit).toBeDefined();
+  });
 });

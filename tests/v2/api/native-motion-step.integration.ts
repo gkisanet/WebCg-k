@@ -952,3 +952,70 @@ it("records actual motion positions, blocks playing NEXT, preserves UPDATE time 
   expect(ended.json().session.observed.snapshot.layers).toEqual([]);
   expect(ended.json().session.observed.motion).toBeUndefined();
 });
+
+it("permits playing NEXT when interruptPlaying is set while keeping default NEXT blocked", async () => {
+  const f = await motionRehearsal(true);
+  let session = f.session;
+  const action = async (command: object) =>
+    request("POST", `${f.path}/commands`, {
+      controllerId: "motion-controller",
+      epoch: session.lease.epoch,
+      expectedProgress: session.progress,
+      expectedObservedHash: session.observed.hash,
+      expiresAtMs: Date.now() + 20000,
+      command,
+    });
+  const take = await action({
+    kind: "take",
+    preparationId: f.preparation.id,
+    digest: f.preparation.digest,
+  });
+  expect(take.statusCode).toBe(202);
+  const cmd1 = take.json().command;
+  await app.inject({
+    method: "POST",
+    url: "/api/v2/playout-renderer/ready",
+    headers: { authorization: `Bearer ${f.rendererToken}` },
+    payload: {
+      bootId: f.bootId,
+      generation: session.renderer?.generation,
+      commandId: cmd1.id,
+      sequence: cmd1.sequence,
+      snapshotHash: cmd1.snapshotHash,
+    },
+  });
+  const applied = await app.inject({
+    method: "POST",
+    url: "/api/v2/playout-renderer/applied",
+    headers: { authorization: `Bearer ${f.rendererToken}` },
+    payload: {
+      kind: "command",
+      bootId: f.bootId,
+      generation: session.renderer?.generation,
+      commandId: cmd1.id,
+      sequence: cmd1.sequence,
+      snapshotHash: cmd1.snapshotHash,
+      motion: [
+        { blockId: f.block.id, step: "intro", timeMs: 120, playing: true },
+      ],
+    },
+  });
+  expect(applied.statusCode).toBe(200);
+  session = applied.json().session;
+
+  const blocked = await action({
+    kind: "next",
+    blockId: f.block.id,
+    expectedStep: "intro",
+  });
+  expect(blocked.statusCode).toBe(409);
+
+  const interrupted = await action({
+    kind: "next",
+    blockId: f.block.id,
+    expectedStep: "intro",
+    interruptPlaying: true,
+  });
+  expect(interrupted.statusCode, interrupted.body).toBe(202);
+  expect(interrupted.json().command.snapshot.layers[0].input.step).toBe("hold");
+});
