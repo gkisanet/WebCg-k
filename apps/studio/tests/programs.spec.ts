@@ -245,15 +245,15 @@ test("프로그램 상세의 역할·필터 왕복·모바일·직접 접근", a
   await expect(
     page.getByRole("combobox", { name: "프로그램", exact: true }),
   ).toHaveValue("programs-0");
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 820, height: 1024 });
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth + 1,
     ),
   ).toBe(true);
   await page.screenshot({
-    path: "../../.local/v2/navigation-preview/graphic-mapping-mobile.png",
-    fullPage: true,
+    path: "../../.local/v2/navigation-preview/graphic-mapping-tablet.png",
+    fullPage: false,
   });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.getByRole("link", { name: "프로그램의 테마 관리" }).click();
@@ -519,4 +519,67 @@ test("간결한 테마 구성·행 미리보기·원본 아이콘·이력·추�
   await expect(page.getByLabel("새 그래픽 용도")).toHaveValue("경기 결과");
   await page.keyboard.press("Escape");
   expect(errors).toEqual([]);
+});
+
+test("용도 입력 규격 설정·자동 슬롯 칩·게시 Soft Guard 경고가 연동된다", async ({
+  page,
+}, info) => {
+  await page.goto("/dashboard/");
+  await person(page, "이지안");
+  await program(page);
+  await page.getByRole("button", { name: "용도 추가", exact: true }).click();
+  const addSlot = page.getByRole("dialog", { name: "그래픽 용도 추가" });
+  await addSlot.getByLabel("새 그래픽 용도").fill("경기 결과");
+  await addSlot.getByRole("button", { name: "추가", exact: true }).click();
+  const slotRow = page
+    .locator(".theme-binding")
+    .filter({ hasText: "경기 결과" });
+  await slotRow.getByRole("button", { name: "규격 설정" }).click();
+  const schemaDialog = page.getByRole("dialog", {
+    name: "경기 결과 · 입력 규격",
+  });
+  await schemaDialog
+    .getByRole("button", { name: "입력 항목 추가", exact: true })
+    .click();
+  await schemaDialog
+    .getByLabel("입력 항목 1 이름", { exact: true })
+    .fill("출연자");
+  await schemaDialog.getByLabel("필수", { exact: true }).check();
+  await schemaDialog
+    .getByRole("button", { name: "규격 저장", exact: true })
+    .click();
+  await expect(schemaDialog).toHaveCount(0);
+  await expect(slotRow).toContainText("규격 1");
+  await slotRow
+    .getByRole("link", { name: "경기 결과 그래픽 만들기", exact: true })
+    .click();
+  const createDialog = page.getByRole("dialog");
+  await createDialog
+    .getByLabel("그래픽 이름", { exact: true })
+    .fill("경기 결과 자막");
+  await createDialog
+    .getByRole("button", { name: "그래픽 만들기", exact: true })
+    .click();
+  const slotSection = page.getByRole("region", {
+    name: "용도 입력 슬롯",
+    exact: true,
+  });
+  await expect(slotSection).toContainText("출연자");
+  await page.screenshot({ path: info.outputPath("slot-chips-editor.png") });
+  await page.getByRole("button", { name: "게시", exact: true }).click();
+  const publishDialog = page.getByRole("dialog");
+  await expect(publishDialog).toContainText(
+    "연결되지 않은 입력 슬롯이 있습니다: 출연자",
+  );
+  await expect(
+    publishDialog.getByRole("button", { name: "게시본 만들기", exact: true }),
+  ).toBeEnabled();
+  await page.keyboard.press("Escape");
+  await slotSection.getByRole("button", { name: /출연자/ }).click();
+  await page.getByRole("button", { name: "목업 저장", exact: true }).click();
+  await page.getByRole("button", { name: "게시", exact: true }).click();
+  await expect(page.getByRole("dialog")).not.toContainText(
+    "연결되지 않은 입력 슬롯이 있습니다",
+  );
+  await page.keyboard.press("Escape");
 });

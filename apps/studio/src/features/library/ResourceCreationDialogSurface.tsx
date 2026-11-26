@@ -1,3 +1,4 @@
+import type { ProgramSlotField } from "@webcg/contracts";
 import {
   type ReactNode,
   useEffect,
@@ -29,7 +30,7 @@ export type CreationDraft = {
 export type CreationProgram = {
   id: string;
   title: string;
-  slots: { id: string; name: string }[];
+  slots: { id: string; name: string; fields?: ProgramSlotField[] }[];
 };
 export type CreationTheme = { id: string; programId: string; name: string };
 const sameDraft = (a: CreationDraft, b: CreationDraft) =>

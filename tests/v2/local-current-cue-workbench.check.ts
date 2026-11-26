@@ -328,7 +328,6 @@ try {
   check(
     "Reporter detail input saves to API; cue undo/redo use monotonic server revisions",
   );
-  await a.getByRole("button", { name: "다음 입력", exact: true }).click();
   await a
     .getByLabel("방송 문구 문구 4", { exact: true })
     .fill("다음 페이지 입력");
@@ -336,7 +335,7 @@ try {
   await expect
     .poll(async () => (await read()).items.find((i) => i.id === "first"))
     .toMatchObject({ data: { values: { "field-4": "다음 페이지 입력" } } });
-  check("All six fields remain editable across compact pages");
+  check("All six fields remain editable in one scrollable list");
   await a.getByRole("button", { name: "그래픽 복제", exact: true }).click();
   await a.getByLabel("복제할 이름", { exact: true }).fill("독립 복사 가지");
   await a.getByRole("button", { name: "복제하기", exact: true }).click();
@@ -668,7 +667,6 @@ try {
     "HTML 원문",
   );
   await a.getByLabel("HTML 문구 1", { exact: true }).fill("HTML 첫 입력");
-  await a.getByRole("button", { name: "다음 입력", exact: true }).click();
   await a.getByLabel("HTML 문구 2", { exact: true }).fill("HTML 다음 입력");
   await a.getByLabel("시작 단계", { exact: true }).selectOption("detail");
   await a.getByRole("button", { name: "입력 저장", exact: true }).click();

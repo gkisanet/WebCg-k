@@ -487,8 +487,8 @@ test("단계 이름·순서·삭제/undo와 여러 화면 폭의 트리 타임�
   await expect(pane(page).locator(".gm-step")).toHaveCount(1);
   await button(page, "되돌리기").click();
   await expect(pane(page).locator(".gm-step")).toHaveCount(2);
-  for (const width of [2560, 1920, 1440, 1280, 1024, 390]) {
-    await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
+  for (const width of [2560, 1920, 1440, 1280, 1024, 820]) {
+    await page.setViewportSize({ width, height: 1000 });
     await expect
       .poll(() =>
         page.evaluate(
@@ -497,10 +497,10 @@ test("단계 이름·순서·삭제/undo와 여러 화면 폭의 트리 타임�
       )
       .toBe(true);
     await expect(button(pane(page), "단계 추가")).toBeVisible();
-    if (width === 390)
+    if (width === 820)
       await page.screenshot({
-        path: info.outputPath("motion-390.png"),
-        fullPage: true,
+        path: info.outputPath("motion-820.png"),
+        fullPage: false,
       });
   }
   await page.evaluate(() =>
@@ -515,6 +515,71 @@ test("단계 이름·순서·삭제/undo와 여러 화면 폭의 트리 타임�
     .toBe(true);
   await page.screenshot({
     path: info.outputPath("motion-large-text.png"),
-    fullPage: true,
+    fullPage: false,
   });
+});
+
+test("파워포인트형 빠른 애니메이션 바·인라인 편집기·캔버스 단계 배지·도착 위치 드래그가 동작한다", async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await editor(page);
+  const quick = pane(page).getByRole("region", {
+    name: "빠른 애니메이션 추가",
+    exact: true,
+  });
+  await button(page, "레이어 선택: 이름").click();
+  await button(quick, "새 단계로").click();
+  await button(quick, "등장").click();
+  await expect(pane(page).locator(".gm-step")).toHaveCount(1);
+  await expect(button(page, "이름 1단계 동작")).toBeVisible();
+  await button(quick, "현재 단계에 함께").click();
+  await button(page, "레이어 선택: 직함").click();
+  await button(quick, "이동·변경").click();
+  await expect(pane(page).locator(".gm-step")).toHaveCount(1);
+  const inspector = pane(page).getByRole("region", {
+    name: "선택 동작 빠른 편집",
+    exact: true,
+  });
+  await expect(inspector).toBeVisible();
+  const handle = page.locator(".ga-motion-pose-handle");
+  await expect(handle).toBeVisible();
+  const box = await handle.boundingBox();
+  if (!box) throw new Error("Missing motion pose handle");
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(
+    box.x + box.width / 2 + 70,
+    box.y + box.height / 2 + 25,
+    {
+      steps: 6,
+    },
+  );
+  await page.screenshot({
+    path: info.outputPath("motion-pose-drag.png"),
+    fullPage: false,
+  });
+  await page.mouse.up();
+  await expect
+    .poll(async () =>
+      Number(
+        await inspector
+          .getByRole("spinbutton", { name: "빠른 가로 이동", exact: true })
+          .inputValue(),
+      ),
+    )
+    .toBeGreaterThan(0);
+  await button(inspector, "위치 편집 완료").click();
+  await expect(handle).toHaveCount(0);
+  await expect(button(page, "직함 1단계 동작")).toBeVisible();
+  await button(page, "되돌리기").click();
+  await expect
+    .poll(async () =>
+      Number(
+        await inspector
+          .getByRole("spinbutton", { name: "빠른 가로 이동", exact: true })
+          .inputValue(),
+      ),
+    )
+    .toBe(0);
 });

@@ -11,6 +11,7 @@ import {
   type ProgramDesignCatalog,
   type ProgramDesignMapping,
   type ProgramRecord,
+  type ProgramSlotField,
   parseGraphicPublication,
   validateHtmlProgramDesignFieldBindings,
   validateProgramDesignFieldBindings,
@@ -39,6 +40,7 @@ import { Input } from "../../components/ui/input";
 import { HtmlGraphicPreview } from "../../features/html-editor/HtmlGraphicPreview";
 import { HtmlPlayback } from "../../features/html-editor/HtmlPlayback";
 import { htmlEditorPath } from "../../features/html-editor/html-graphic-document";
+import { SlotFieldsDialog } from "../../features/program/SlotFieldsDialog";
 import { ThemeInputStatus } from "../../features/program/ThemeInputStatus";
 import { tr, useLocale } from "../../i18n";
 import type {
@@ -254,6 +256,31 @@ export function ConnectedProgramThemes({
           );
         }
       });
+  };
+  const saveSlotFields = async (slotId: string, fields: ProgramSlotField[]) => {
+    const updatedSlots = program.slots.map((s) =>
+      s.id === slotId
+        ? fields.length
+          ? { ...s, fields }
+          : { id: s.id, name: s.name }
+        : s,
+    );
+    const result = await writer.execute(
+      "program.save",
+      `/programs/${encodeURIComponent(program.id)}`,
+      "PUT",
+      {
+        expectedRevision: catalog.programRevision,
+        title: program.title,
+        slots: updatedSlots,
+      },
+    );
+    if (!result)
+      throw new Error(
+        writer.snapshot().error || "입력 규격을 저장하지 못했습니다.",
+      );
+    accept(result);
+    setNotice("용도 입력 규격을 저장했습니다.");
   };
   const selectTheme = (id: string) =>
     void navigate({
@@ -532,6 +559,11 @@ export function ConnectedProgramThemes({
                 }
                 themeId={theme.id}
                 save={(next) => saveMapping(slot.id, next)}
+                saveSlotFields={
+                  canEdit && program.slots.some((s) => s.id === slot.id)
+                    ? (fields) => saveSlotFields(slot.id, fields)
+                    : undefined
+                }
               />
             ))}
           </div>
@@ -751,11 +783,12 @@ function ThemeBinding({
   recovery,
   recovering,
   recover,
+  saveSlotFields,
 }: {
   api: GraphicApi;
   program: ProgramRecord;
   inputIssues?: string[];
-  slot: { id: string; name: string };
+  slot: { id: string; name: string; fields?: ProgramSlotField[] };
   mapping: ProgramDesignMapping | PendingProgramDesignMapping | undefined;
   choices: Choice[];
   blocked: boolean;
@@ -765,6 +798,7 @@ function ThemeBinding({
   recovering: boolean;
   recover: () => void;
   save: (m: ProgramDesignMapping | PendingProgramDesignMapping | null) => void;
+  saveSlotFields?: (fields: ProgramSlotField[]) => Promise<void>;
 }) {
   useLocale();
   const selected = choices.find(
@@ -796,6 +830,44 @@ function ThemeBinding({
     <div className="theme-binding">
       <div>
         <strong>{slot.name}</strong>
+        {saveSlotFields && (
+          <SlotFieldsDialog
+            slotName={slot.name}
+            fields={slot.fields ?? []}
+            disabled={blocked}
+            importSourceLabel={selected?.title}
+            onImportFromGraphic={
+              mapping?.revision
+                ? async () => {
+                    if (mapping.kind === "html") {
+                      const pub = htmlPublicationSchema.parse(
+                        await api.request(
+                          `/html-publications/${encodeURIComponent(mapping.graphicId)}/revisions/${mapping.revision}`,
+                        ),
+                      );
+                      return pub.document.fields.map((f) => ({
+                        key: f.id,
+                        label: f.label,
+                        type: f.type === "image" ? "image" : "text",
+                      }));
+                    }
+                    const pub = parseGraphicPublication(
+                      await api.request(
+                        `/publications/${encodeURIComponent(mapping.graphicId)}/revisions/${mapping.revision}`,
+                      ),
+                    );
+                    return pub.definition.base.fields.map((f) => ({
+                      key: f.id,
+                      label: f.label,
+                      type: f.type === "image" ? "image" : "text",
+                      ...(f.required ? { required: true } : {}),
+                    }));
+                  }
+                : undefined
+            }
+            onSave={saveSlotFields}
+          />
+        )}
         {mapping?.revision && <ThemeInputStatus issues={inputIssues} />}
       </div>
       <div className="theme-graphic-choice">
@@ -831,6 +903,8 @@ function ThemeBinding({
                     key={`${mapping.kind ?? "scene"}:${mapping.graphicId}:${mapping.revision}:${mapping.htmlStep ?? ""}:${canonicalJson(mapping.fieldBindings ?? {})}`}
                     publication={publication}
                     mapping={mapping}
+                    slotFields={slot.fields}
+                    hasIssues={!!inputIssues?.length}
                     blocked={blocked}
                     save={save}
                   />
@@ -1108,11 +1182,15 @@ function NativeProgramGraphicPreview({
 function FieldBindings({
   publication,
   mapping,
+  slotFields,
+  hasIssues = false,
   blocked,
   save,
 }: {
   publication: GraphicPublication | HtmlGraphicPublication;
   mapping: ProgramDesignMapping;
+  slotFields?: readonly ProgramSlotField[];
+  hasIssues?: boolean;
   blocked: boolean;
   save: (mapping: ProgramDesignMapping) => void;
 }) {
@@ -1155,8 +1233,13 @@ function FieldBindings({
         values[field.id]?.trim() !==
         (mapping.fieldBindings?.[field.id] ?? field.id),
     );
+  const hasCustomKeys = Object.keys(mapping.fieldBindings ?? {}).some(
+    (id) => mapping.fieldBindings?.[id] !== id,
+  );
+  const schemaMatched =
+    !!slotFields?.length && !hasIssues && !hasCustomKeys && !html;
   if (!fields.length && !html) return null;
-  return (
+  const form = (
     <form
       className="resource-create-form"
       aria-label={tr("테마 입력 연결")}
@@ -1223,4 +1306,19 @@ function FieldBindings({
       </Button>
     </form>
   );
+  if (schemaMatched)
+    return (
+      <div className="theme-slot-schema-summary">
+        <strong>
+          {tr("용도 규격 자동 일치 · {{value0}}", {
+            value0: slotFields.map((f) => f.label).join(", "),
+          })}
+        </strong>
+        <details className="theme-advanced-bindings">
+          <summary>{tr("고급 · 수동 입력 키 대응")}</summary>
+          {form}
+        </details>
+      </div>
+    );
+  return form;
 }

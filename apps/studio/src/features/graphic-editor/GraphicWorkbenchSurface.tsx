@@ -1,5 +1,6 @@
 import type { SvgImageSource } from "@webcg/contracts";
 import {
+  AlertTriangle,
   AlignCenterHorizontal,
   AlignCenterVertical,
   AlignEndHorizontal,
@@ -18,6 +19,8 @@ import {
   Layers,
   MousePointer2,
   Paintbrush,
+  PanelLeft,
+  PanelRight,
   RectangleEllipsis,
   Redo2,
   Rows3,
@@ -72,6 +75,7 @@ import { GraphicLayers } from "./GraphicLayers";
 import { GraphicTemplateDialog } from "./GraphicLayoutDialogs";
 import { GraphicMotionPanel } from "./GraphicMotionPanel";
 import { GraphicProperties } from "./GraphicProperties";
+import { GraphicSlotChips, type GraphicSlotContext } from "./GraphicSlotChips";
 import { GraphicSvgDialog } from "./GraphicSvgDialog";
 import { GraphicTrialCases } from "./GraphicTrialCases";
 import {
@@ -111,6 +115,11 @@ import {
   selectedGraphicLeafIds,
   toggleGraphicSelection,
 } from "./graphic-groups";
+import {
+  emptyMotion,
+  type MotionTrack,
+  setGraphicMotion,
+} from "./graphic-motion";
 import { nextGraphicName } from "./graphic-names";
 import {
   copyGraphicStyle,
@@ -164,6 +173,7 @@ export type GraphicWorkbenchSurfaceProps = {
   graphic: GraphicWorkbenchRecord;
   initialPreview: string;
   initialMapping: boolean;
+  slotContext?: GraphicSlotContext;
   identity: string;
   canDesign: boolean;
   canPublish?: boolean;
@@ -226,6 +236,7 @@ function GraphicWorkbenchSession({
   graphic,
   initialPreview,
   initialMapping,
+  slotContext,
   identity,
   canDesign,
   canPublish = canDesign,
@@ -290,9 +301,12 @@ function GraphicWorkbenchSession({
   const [rightTab, setRightTab] = useState<
     "properties" | "trial" | "mapping" | "versions"
   >(initialMapping ? "mapping" : "properties");
-  const [mobilePanel, setMobilePanel] = useState<
-    "canvas" | "layers" | "properties"
-  >("canvas");
+  const [leftOpen, setLeftOpen] = useState(true);
+  const [rightOpen, setRightOpen] = useState(true);
+  const [motionEdit, setMotionEdit] = useState<{
+    stepId: string;
+    trackId: string;
+  } | null>(null);
   const [booleanDraft, setBooleanDraft] = useState<{
     document: GraphicDocument;
     id: string;
@@ -341,6 +355,15 @@ function GraphicWorkbenchSession({
     if (!editable) assetLoad.current?.abort();
   }, [editable]);
   const motion = useGraphicMotion(doc, `${draftKey}:${preview}`);
+  const activeMotionTrack = motionEdit
+    ? doc.motion?.steps
+        .find((s) => s.id === motionEdit.stepId)
+        ?.tracks.find((t) => t.id === motionEdit.trackId && t.kind === "change")
+    : undefined;
+  const activeMotionEdit =
+    editable && !motion.active && motionEdit && activeMotionTrack
+      ? { stepId: motionEdit.stepId, track: activeMotionTrack }
+      : null;
   const ids = selected.filter(
     (id) =>
       doc.elements.some((node) => node.id === id) ||
@@ -676,6 +699,7 @@ function GraphicWorkbenchSession({
       return;
     if (event.key === "Escape") {
       motion.design();
+      setMotionEdit(null);
       setSelected([]);
       return;
     }
@@ -831,6 +855,7 @@ function GraphicWorkbenchSession({
     setViewGuideId(undefined);
     setTrial({});
     setPreview(value);
+    setMotionEdit(null);
     setSelected([]);
     setNotice("");
   };
@@ -869,6 +894,19 @@ function GraphicWorkbenchSession({
                 ? tr("저장 전 변경 있음")
                 : tr("저장됨")}
           </span>
+          <select
+            className="ga-version-select"
+            aria-label={tr("미리볼 그래픽 게시본")}
+            value={preview}
+            onChange={(event) => changePreview(event.target.value)}
+          >
+            <option value="draft">{tr("작업 중인 초안")}</option>
+            {graphic.publications.map((entry) => (
+              <option key={entry.revision} value={entry.revision}>
+                {tr("게시 r{{value0}} · 읽기 전용", { value0: entry.revision })}
+              </option>
+            ))}
+          </select>
           {onSaveAs && (
             <ResourceSaveAs
               title={edit.present.title}
@@ -920,6 +958,28 @@ function GraphicWorkbenchSession({
         </div>
       )}
       <section className="ga-toolbar" aria-label={tr("그래픽 제작 도구")}>
+        <div className="ga-panel-toggles">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={tr("레이어 패널 표시")}
+            title={tr("레이어 패널 접기/펼치기")}
+            aria-pressed={leftOpen}
+            onClick={() => setLeftOpen((value) => !value)}
+          >
+            <PanelLeft size={16} />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={tr("속성 패널 표시")}
+            title={tr("속성 패널 접기/펼치기")}
+            aria-pressed={rightOpen}
+            onClick={() => setRightOpen((value) => !value)}
+          >
+            <PanelRight size={16} />
+          </Button>
+        </div>
         <div>
           <Button
             variant="ghost"
@@ -945,7 +1005,6 @@ function GraphicWorkbenchSession({
             variant="ghost"
             onClick={() => {
               setSelected([]);
-              setMobilePanel("canvas");
             }}
           >
             <MousePointer2 size={16} />
@@ -1164,25 +1223,11 @@ function GraphicWorkbenchSession({
           {tr("시작 구성")}
         </Button>
       </section>
-      <nav className="ga-mobile-tabs" aria-label={tr("편집 패널")}>
-        {(
-          [
-            { id: "layers", name: "레이어" },
-            { id: "canvas", name: "캔버스" },
-            { id: "properties", name: "속성" },
-          ] as const
-        ).map((tab) => (
-          <Button
-            key={tab.id}
-            variant={mobilePanel === tab.id ? "secondary" : "ghost"}
-            aria-pressed={mobilePanel === tab.id}
-            onClick={() => setMobilePanel(tab.id)}
-          >
-            {tr(tab.name)}
-          </Button>
-        ))}
-      </nav>
-      <div className="graphic-editor-layout ga-layout" data-panel={mobilePanel}>
+      <div
+        className="graphic-editor-layout ga-layout"
+        data-left-open={leftOpen}
+        data-right-open={rightOpen}
+      >
         <aside className="ga-layers" aria-label={tr("그래픽 레이어와 자산")}>
           <nav className="ga-panel-tabs" aria-label={tr("왼쪽 패널")}>
             <button
@@ -1204,6 +1249,15 @@ function GraphicWorkbenchSession({
           </nav>
           {leftTab === "layers" ? (
             <>
+              <GraphicSlotChips
+                doc={doc}
+                slotContext={slotContext}
+                selectedNodes={nodes}
+                editable={editable}
+                onChange={commit}
+                onSelect={(id) => select(id, false, true)}
+                onNotice={setNotice}
+              />
               <GraphicLayers
                 doc={doc}
                 ids={ids}
@@ -1286,6 +1340,8 @@ function GraphicWorkbenchSession({
                 selected={leafIds}
                 editable={editable}
                 controller={motion}
+                motionEdit={motionEdit}
+                onMotionEdit={setMotionEdit}
                 onChange={commit}
                 onSelect={(id) => select(id, false, true)}
                 onNotice={setNotice}
@@ -1310,6 +1366,30 @@ function GraphicWorkbenchSession({
         >
           <GraphicCanvas
             motion={motion}
+            motionEdit={activeMotionEdit}
+            onMotionTrackChange={(stepId: string, updated: MotionTrack) => {
+              const current = doc.motion ?? emptyMotion();
+              commit(
+                setGraphicMotion(doc, {
+                  ...current,
+                  steps: current.steps.map((s) =>
+                    s.id === stepId
+                      ? {
+                          ...s,
+                          tracks: s.tracks.map((t) =>
+                            t.id === updated.id ? updated : t,
+                          ),
+                        }
+                      : s,
+                  ),
+                }),
+              );
+            }}
+            onMotionEditClose={() => setMotionEdit(null)}
+            onSelectMotionStep={(stepId: string, nodeId: string) => {
+              motion.selectForEdit(stepId);
+              select(nodeId, false, true);
+            }}
             effects={effects}
             paint={paint}
             document={previewDocument}
@@ -1493,6 +1573,7 @@ function GraphicWorkbenchSession({
                   doc={doc}
                   node={single}
                   publication={!!publication}
+                  slotFields={slotContext?.fields}
                   editable={editable && !nodeIsLocked(doc, single)}
                   onChange={(value) => commit(value)}
                 />
@@ -1550,24 +1631,6 @@ function GraphicWorkbenchSession({
           )}
         </aside>
       </div>
-      <footer className="ga-document-footer">
-        <label>
-          {tr("편집 대상")}
-          <select
-            aria-label={tr("미리볼 그래픽 게시본")}
-            value={preview}
-            onChange={(event) => changePreview(event.target.value)}
-          >
-            <option value="draft">{tr("작업 중인 초안")}</option>
-            {graphic.publications.map((entry) => (
-              <option key={entry.revision} value={entry.revision}>
-                {tr("게시 r{{value0}} · 읽기 전용", { value0: entry.revision })}
-              </option>
-            ))}
-          </select>
-        </label>
-        <span>{tr(labels.footer)}</span>
-      </footer>
       <GraphicTemplateDialog
         createDocument={createDocument}
         open={templateOpen}
@@ -1706,6 +1769,33 @@ function GraphicWorkbenchSession({
               value2: (latest?.revision ?? 0) + 1,
             })}
           </p>
+          {(() => {
+            const boundIds = new Set(
+              edit.present.document.elements.flatMap((n) =>
+                n.fieldId ? [n.fieldId] : [],
+              ),
+            );
+            const missingSlot = (slotContext?.fields ?? []).filter(
+              (f) => !boundIds.has(f.key),
+            );
+            const missingDoc = (edit.present.document.fields ?? []).filter(
+              (f) =>
+                !boundIds.has(f.id) &&
+                !(slotContext?.fields ?? []).some((sf) => sf.key === f.id),
+            );
+            const unbound = [...missingSlot, ...missingDoc];
+            if (!unbound.length) return null;
+            return (
+              <div className="ga-publish-slot-warning" role="status">
+                <AlertTriangle size={15} aria-hidden="true" />
+                <span>
+                  {tr("연결되지 않은 입력 슬롯이 있습니다: {{value0}}", {
+                    value0: unbound.map((f) => f.label).join(", "),
+                  })}
+                </span>
+              </div>
+            );
+          })()}
           {publicationReview}
           <DialogFooter>
             <Button

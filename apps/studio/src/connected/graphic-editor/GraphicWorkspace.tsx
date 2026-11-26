@@ -4,7 +4,11 @@ import {
   useLocation,
   useParams,
 } from "@tanstack/react-router";
-import { type GraphicDraft, parseGraphicPublication } from "@webcg/contracts";
+import {
+  type GraphicDraft,
+  type ProgramSlotField,
+  parseGraphicPublication,
+} from "@webcg/contracts";
 import {
   useCallback,
   useEffect,
@@ -33,6 +37,7 @@ import {
   type DraftRecord,
   messageFor,
   type Page,
+  type Program,
   type PublicationPreparation,
   type PublicationRecord,
   type PublicationSummary,
@@ -71,6 +76,11 @@ type Loaded = {
   record: DraftRecord;
   graphic: GraphicWorkbenchRecord;
   context: ReturnType<typeof graphicCueContext>;
+  slotContext?: {
+    slotId: string;
+    slotName: string;
+    fields: readonly ProgramSlotField[];
+  };
   query: string;
 };
 type WriteResult = DraftRecord | PublicationRecord;
@@ -290,6 +300,31 @@ function GraphicWorkspaceSession({ graphicId }: { graphicId?: string }) {
               throw error;
           }
         }
+        let slotContext: Loaded["slotContext"];
+        const programId =
+          record.draft.metadata.programIds[0] ?? params.get("program") ?? "";
+        const targetSlotId =
+          params.get("slot") ?? record.draft.metadata.purposeRef?.id ?? "";
+        if (programId && targetSlotId) {
+          try {
+            const programResponse = await api.request<{ program: Program }>(
+              `/programs/${encodeURIComponent(programId)}`,
+              { signal: abort.signal },
+            );
+            const matchedSlot = programResponse.program.slots?.find(
+              (s) => s.id === targetSlotId,
+            );
+            if (matchedSlot) {
+              slotContext = {
+                slotId: matchedSlot.id,
+                slotName: matchedSlot.name,
+                fields: matchedSlot.fields ?? [],
+              };
+            }
+          } catch {
+            // Optional slot metadata should never block opening the graphic editor.
+          }
+        }
         const context = graphicCueContext({
           draft: record.draft,
           cueId,
@@ -302,6 +337,7 @@ function GraphicWorkspaceSession({ graphicId }: { graphicId?: string }) {
           setLoaded({
             record,
             context,
+            slotContext,
             query,
             graphic: {
               id: record.draft.id,
@@ -453,6 +489,7 @@ function GraphicWorkspaceSession({ graphicId }: { graphicId?: string }) {
         return {
           record,
           context: before.context,
+          slotContext: before.slotContext,
           query: before.query,
           graphic: {
             ...before.graphic,
@@ -585,6 +622,7 @@ function GraphicWorkspaceSession({ graphicId }: { graphicId?: string }) {
             identity={`${api.workspace}:${api.owner}`}
             graphic={loaded.graphic}
             parents={loaded.context.parents}
+            slotContext={loaded.slotContext}
             initialPreview={loaded.context.initialPreview}
             initialMapping={!!params.get("theme")}
             canDesign={api.allowed("draft.edit")}

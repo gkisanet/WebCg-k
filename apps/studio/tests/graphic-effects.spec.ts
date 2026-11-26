@@ -357,13 +357,8 @@ test("6개 화면 폭과 큰 글자에서 효과 값과 적용·취소가 화면
   page,
 }, info) => {
   await editor(page);
-  for (const width of [1920, 1440, 1280, 960, 820, 390]) {
+  for (const width of [1920, 1440, 1280, 1024, 820, 768]) {
     await page.setViewportSize({ width, height: 844 });
-    if (width <= 1000)
-      await page
-        .getByRole("navigation", { name: "편집 패널" })
-        .getByRole("button", { name: "속성", exact: true })
-        .click();
     await button(page, "그림자 추가").click();
     const box = await popup(page, "그림자").boundingBox();
     expect(box?.x).toBeGreaterThanOrEqual(0);

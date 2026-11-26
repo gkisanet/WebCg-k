@@ -1,3 +1,4 @@
+import type { ProgramSlotField } from "@webcg/contracts";
 import {
   createContext,
   type ReactNode,
@@ -48,7 +49,7 @@ export type GraphicRef = {
 };
 export type ThemeRef = { themeId: string; revision: number };
 export type Program = Item & {
-  slots: { id: string; name: string }[];
+  slots: { id: string; name: string; fields?: ProgramSlotField[] }[];
   defaultTheme: ThemeRef | null;
 };
 export type Theme = {

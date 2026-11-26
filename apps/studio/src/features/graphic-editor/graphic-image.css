@@ -180,24 +180,6 @@
   appearance: none;
   margin: 0;
 }
-@media (max-width: 680px) {
-  .gi-dialog[data-slot="dialog-content"] {
-    padding: 16px;
-  }
-  .gi-dialog-body {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-  .gi-crop-stage {
-    width: min(100%, calc(26vh * var(--image-ratio)));
-  }
-  .gi-color-preview > svg {
-    max-height: 26vh;
-  }
-  .gi-result > svg {
-    height: 100px;
-  }
-}
 @media (pointer: coarse) {
   .gi-crop-handle {
     width: 28px;

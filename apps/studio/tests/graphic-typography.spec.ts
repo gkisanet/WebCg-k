@@ -508,13 +508,8 @@ test("6개 폭·큰 글자에서 간결한 문자 폼과 수치 취소·입력 �
   await spacing.fill("20");
   await spacing.press("Escape");
   await expect(spacing).toHaveValue(original);
-  for (const width of [1920, 1440, 1280, 960, 820, 390]) {
+  for (const width of [1920, 1440, 1280, 1024, 820, 768]) {
     await page.setViewportSize({ width, height: 900 });
-    if (width <= 1000)
-      await page
-        .getByRole("navigation", { name: "편집 패널" })
-        .getByRole("button", { name: "속성", exact: true })
-        .click();
     await font(page, "pretendard");
     await number(page, "자간", 3.5);
     await number(page, "행간", 150);
@@ -525,8 +520,8 @@ test("6개 폭·큰 글자에서 간결한 문자 폼과 수치 취소·입력 �
       expect(box?.x).toBeGreaterThanOrEqual(0);
       expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width);
     }
-    if (width === 390)
-      await page.screenshot({ path: info.outputPath("typography-390.png") });
+    if (width === 820)
+      await page.screenshot({ path: info.outputPath("typography-820.png") });
   }
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.evaluate(() =>

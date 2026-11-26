@@ -12,9 +12,11 @@ import {
   type ProgramDesignReference,
   type ProgramDesignRelease,
   type ProgramDesignVersion,
+  type ProgramSlot,
   type programDesignActionSchema,
   programDesignConnectionIssues,
   programDesignInputIssues,
+  programSlotSchemaIssues,
   publishProgramDesignSchema,
   saveProgramDesignSchema,
   setProgramDesignDefaultSchema,
@@ -148,10 +150,17 @@ async function inputChecks(
   programId: string,
   mappings: ProgramDesignMapping[],
 ) {
-  const releases = await client.query<{ mapping: ProgramDesignMapping }>(
-    `SELECT DISTINCT ON (m->>'key') m AS mapping FROM v2_authoring.program_design_releases r CROSS JOIN LATERAL jsonb_array_elements(r.document->'mappings') m WHERE workspace_id=$1 AND program_id=$2 ORDER BY m->>'key', created_at, design_id COLLATE "C", revision`,
-    [workspaceId, programId],
-  );
+  const [releases, programRow] = await Promise.all([
+    client.query<{ mapping: ProgramDesignMapping }>(
+      `SELECT DISTINCT ON (m->>'key') m AS mapping FROM v2_authoring.program_design_releases r CROSS JOIN LATERAL jsonb_array_elements(r.document->'mappings') m WHERE workspace_id=$1 AND program_id=$2 ORDER BY m->>'key', created_at, design_id COLLATE "C", revision`,
+      [workspaceId, programId],
+    ),
+    client.query<{ slots: ProgramSlot[] }>(
+      `SELECT slots FROM v2_authoring.programs WHERE workspace_id=$1 AND id=$2`,
+      [workspaceId, programId],
+    ),
+  ]);
+  const slots = programRow.rows[0]?.slots ?? [];
   const cache = new Map<string, GraphicPublication | HtmlGraphicPublication>();
   async function publication(m: ProgramDesignMapping) {
     const key = `${m.kind ?? "scene"}:${m.graphicId}:${m.revision}`;
@@ -197,6 +206,11 @@ async function inputChecks(
           mapping,
         ),
       );
+    else {
+      const slot = slots.find((s) => s.id === mapping.key);
+      if (slot?.fields?.length)
+        messages.push(...programSlotSchemaIssues(target, mapping, slot.fields));
+    }
     checks.push({ key: mapping.key, messages });
   }
   return checks;

@@ -348,11 +348,7 @@ test("그룹 패널은 작은 화면에서도 조작할 수 있고 숨긴 그룹
   await expect(page.locator('[data-snap-x="964"]')).toHaveCount(0);
   await page.mouse.up();
   await group(page, "숨긴 문구").click();
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page
-    .getByRole("navigation", { name: "편집 패널" })
-    .getByRole("button", { name: "속성", exact: true })
-    .click();
+  await page.setViewportSize({ width: 820, height: 1024 });
   await expect(
     page.getByRole("spinbutton", { name: "그룹 너비", exact: true }),
   ).toBeVisible();
@@ -365,7 +361,7 @@ test("그룹 패널은 작은 화면에서도 조작할 수 있고 숨긴 그룹
     )
     .toBeLessThanOrEqual(0);
   await page.screenshot({
-    path: ".local/v2/group-snap/reference/group-properties-390.png",
-    fullPage: true,
+    path: ".local/v2/group-snap/reference/group-properties-820.png",
+    fullPage: false,
   });
 });

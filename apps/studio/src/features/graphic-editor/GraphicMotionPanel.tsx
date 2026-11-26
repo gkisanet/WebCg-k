@@ -3,14 +3,19 @@ import "./graphic-motion.css";
 import {
   ChevronDown,
   ChevronRight,
+  Crosshair,
   MoreHorizontal,
+  Move,
   Pause,
   Play,
   Plus,
   RotateCcw,
   Settings2,
   SkipForward,
+  SlidersHorizontal,
+  Sparkles,
   Square,
+  Trash2,
   Undo2,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -28,9 +33,14 @@ import { nodeIsHidden, nodeIsLocked } from "./graphic-groups";
 import {
   emptyMotion,
   type GraphicMotion,
+  type MotionEasing,
+  type MotionPreset,
   type MotionStep,
   type MotionTrack,
   motionDuration,
+  motionEasings,
+  motionPresets,
+  newMotionTrack,
   setGraphicMotion,
 } from "./graphic-motion";
 import type { GraphicMotionController } from "./useGraphicMotion";
@@ -41,6 +51,8 @@ export function GraphicMotionPanel({
   selected,
   editable,
   controller,
+  motionEdit,
+  onMotionEdit,
   onChange,
   onSelect,
   onNotice,
@@ -50,6 +62,8 @@ export function GraphicMotionPanel({
   selected: string[];
   editable: boolean;
   controller: GraphicMotionController;
+  motionEdit?: { stepId: string; trackId: string } | null;
+  onMotionEdit?: (target: { stepId: string; trackId: string } | null) => void;
   onChange: (doc: GraphicDocument) => void;
   onSelect: (id: string) => void;
   onNotice: (message: string) => void;
@@ -58,6 +72,13 @@ export function GraphicMotionPanel({
   useLocale();
   const motion = doc.motion ?? emptyMotion();
   const [open, setOpen] = useState<Record<string, boolean>>({});
+  const [appendMode, setAppendMode] = useState<"new-step" | "current-step">(
+    "new-step",
+  );
+  const [selectedTrack, setSelectedTrack] = useState<{
+    stepId: string;
+    trackId: string;
+  } | null>(null);
   const [request, setRequest] = useState<MotionRequest | null>(null);
   const opener = useRef<HTMLElement | null>(null);
   const tree = useRef<HTMLElement | null>(null);
@@ -121,7 +142,98 @@ export function GraphicMotionPanel({
   };
   const preview = (action: () => void) => {
     beforePreview();
+    onMotionEdit?.(null);
     action();
+  };
+  const quickTargets = doc.elements.filter(
+    (node) =>
+      selected.includes(node.id) &&
+      !nodeIsLocked(doc, node) &&
+      !nodeIsHidden(doc, node),
+  );
+  const quickAdd = (kind: MotionTrack["kind"]) => {
+    if (!editable || !quickTargets.length) return;
+    beforePreview();
+    controller.design();
+    const makeTrack = (nodeId: string): MotionTrack => ({
+      ...newMotionTrack(nodeId),
+      kind,
+      preset: "fade",
+      easing:
+        kind === "change"
+          ? "easeInOut"
+          : kind === "exit"
+            ? "easeIn"
+            : "easeOut",
+      durationMs: kind === "exit" ? 400 : 500,
+    });
+    const activeTargetStep =
+      appendMode === "current-step"
+        ? (motion.steps.find((s) => s.id === controller.step?.id) ??
+          motion.steps[0])
+        : undefined;
+
+    if (activeTargetStep) {
+      const existing = new Set(activeTargetStep.tracks.map((t) => t.nodeId));
+      const addedTracks = quickTargets
+        .filter((node) => !existing.has(node.id))
+        .map((node) => makeTrack(node.id));
+      if (!addedTracks.length) {
+        onNotice(
+          tr("선택한 요소는 이미 현재 단계에 동작이 등록되어 있습니다."),
+        );
+        return;
+      }
+      commit({
+        ...motion,
+        steps: motion.steps.map((s) =>
+          s.id === activeTargetStep.id
+            ? { ...s, tracks: [...s.tracks, ...addedTracks] }
+            : s,
+        ),
+      });
+      setOpen((prev) => ({ ...prev, [activeTargetStep.id]: true }));
+      const firstAdded = addedTracks[0];
+      if (firstAdded) {
+        setSelectedTrack({
+          stepId: activeTargetStep.id,
+          trackId: firstAdded.id,
+        });
+        if (kind === "change")
+          onMotionEdit?.({
+            stepId: activeTargetStep.id,
+            trackId: firstAdded.id,
+          });
+      }
+      return;
+    }
+
+    if (motion.steps.length >= 20) {
+      onNotice(tr("단계는 최대 20개까지 만들 수 있습니다."));
+      return;
+    }
+    const stepId = crypto.randomUUID();
+    const tracks = quickTargets.map((node) => makeTrack(node.id));
+    const firstTarget = quickTargets[0];
+    const stepName =
+      firstTarget && quickTargets.length === 1
+        ? `${firstTarget.name} ${kindName[kind]}`
+        : `${motion.steps.length + 1}단계 · ${kindName[kind]}`;
+    commit({
+      ...motion,
+      steps: [...motion.steps, { id: stepId, name: stepName, tracks }],
+    });
+    controller.selectForEdit(stepId);
+    setOpen(
+      Object.fromEntries([
+        ...motion.steps.map((s) => [s.id, false]),
+        [stepId, true],
+      ]),
+    );
+    if (tracks[0]) {
+      setSelectedTrack({ stepId, trackId: tracks[0].id });
+      if (kind === "change") onMotionEdit?.({ stepId, trackId: tracks[0].id });
+    }
   };
   return (
     <section
@@ -210,6 +322,66 @@ export function GraphicMotionPanel({
           {tr("단계 추가")}
         </Button>
       </div>
+      <section className="gm-quick-add" aria-label={tr("빠른 애니메이션 추가")}>
+        <span className="gm-quick-target">
+          {quickTargets.length
+            ? quickTargets.length === 1 && quickTargets[0]
+              ? quickTargets[0].name
+              : tr("{{value0}}개 선택", { value0: quickTargets.length })
+            : tr("도형 선택 후 클릭")}
+        </span>
+        <fieldset className="gm-quick-mode" aria-label={tr("단계 추가 방식")}>
+          <button
+            type="button"
+            aria-pressed={appendMode === "new-step"}
+            disabled={!editable}
+            onClick={() => setAppendMode("new-step")}
+          >
+            {tr("새 단계로")}
+          </button>
+          <button
+            type="button"
+            aria-pressed={appendMode === "current-step"}
+            disabled={!editable || !motion.steps.length}
+            onClick={() => setAppendMode("current-step")}
+          >
+            {tr("현재 단계에 함께")}
+          </button>
+        </fieldset>
+        <div className="gm-quick-effects">
+          <Button
+            type="button"
+            variant="outline"
+            size="xs"
+            disabled={!editable || !quickTargets.length}
+            onClick={() => quickAdd("enter")}
+          >
+            <Sparkles size={12} aria-hidden="true" />
+            {tr("등장")}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="xs"
+            disabled={!editable || !quickTargets.length}
+            onClick={() => quickAdd("change")}
+          >
+            <Move size={12} aria-hidden="true" />
+            {tr("이동·변경")}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="xs"
+            aria-label={tr("빠른 퇴장 추가")}
+            disabled={!editable || !quickTargets.length}
+            onClick={() => quickAdd("exit")}
+          >
+            <Square size={11} aria-hidden="true" />
+            {tr("퇴장")}
+          </Button>
+        </div>
+      </section>
       {motion.steps.length > 0 && (
         <div className="gm-scrubber">
           <span>
@@ -404,104 +576,353 @@ export function GraphicMotionPanel({
                     const select = () => {
                       controller.selectForEdit(step.id);
                       onSelect(node.id);
+                      setSelectedTrack({ stepId: step.id, trackId: track.id });
                     };
+                    const trackFocused =
+                      selectedTrack?.stepId === step.id &&
+                      selectedTrack.trackId === track.id;
+                    const editingPose =
+                      motionEdit?.stepId === step.id &&
+                      motionEdit.trackId === track.id;
                     return (
-                      <div
-                        key={track.id}
-                        className="gm-track-row"
-                        data-selected={selected.includes(node.id)}
-                      >
-                        <button
-                          type="button"
-                          className="gm-track-name"
-                          aria-label={tr("{{value0}} 동작 대상: {{value1}}", {
-                            value0: step.name,
-                            value1: node.name,
-                          })}
-                          aria-pressed={selected.includes(node.id)}
-                          onClick={select}
+                      <div key={track.id} className="gm-track-group">
+                        <div
+                          className="gm-track-row"
+                          data-selected={selected.includes(node.id)}
+                          data-track-focused={trackFocused}
                         >
-                          <span>{node.name}</span>
-                          <small>
-                            {kindName[track.kind]}
-                            {nodeIsHidden(doc, node)
-                              ? tr(" · 숨김")
-                              : nodeIsLocked(doc, node)
-                                ? tr(" · 잠금")
-                                : ""}
-                          </small>
-                        </button>
-                        <GraphicMotionBar
-                          track={track}
-                          span={span}
-                          label={`${step.name} ${node.name}`}
-                          disabled={!editable || nodeIsLocked(doc, node)}
-                          onSelect={select}
-                          onChange={(value) => changeTrack(step, value)}
-                        />
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button
-                              variant="ghost"
-                              size="icon-sm"
-                              aria-label={tr(
-                                "{{value0}} {{value1}} 동작 메뉴",
-                                { value0: step.name, value1: node.name },
-                              )}
-                              onFocus={(e) => {
-                                opener.current = e.currentTarget;
-                              }}
-                              onPointerDown={(e) => {
-                                opener.current = e.currentTarget;
-                              }}
+                          <button
+                            type="button"
+                            className="gm-track-name"
+                            aria-label={tr("{{value0}} 동작 대상: {{value1}}", {
+                              value0: step.name,
+                              value1: node.name,
+                            })}
+                            aria-pressed={selected.includes(node.id)}
+                            onClick={select}
+                          >
+                            <span>{node.name}</span>
+                            <small>
+                              {kindName[track.kind]}
+                              {nodeIsHidden(doc, node)
+                                ? tr(" · 숨김")
+                                : nodeIsLocked(doc, node)
+                                  ? tr(" · 잠금")
+                                  : ""}
+                            </small>
+                          </button>
+                          <GraphicMotionBar
+                            track={track}
+                            span={span}
+                            label={`${step.name} ${node.name}`}
+                            disabled={!editable || nodeIsLocked(doc, node)}
+                            onSelect={select}
+                            onChange={(value) => changeTrack(step, value)}
+                          />
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="icon-sm"
+                                aria-label={tr(
+                                  "{{value0}} {{value1}} 동작 메뉴",
+                                  { value0: step.name, value1: node.name },
+                                )}
+                                onFocus={(e) => {
+                                  opener.current = e.currentTarget;
+                                }}
+                                onPointerDown={(e) => {
+                                  opener.current = e.currentTarget;
+                                }}
+                              >
+                                <MoreHorizontal size={14} />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem
+                                disabled={!editable || nodeIsLocked(doc, node)}
+                                onSelect={() =>
+                                  dialog({ kind: "track", step, track })
+                                }
+                              >
+                                {tr("동작 설정")}
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                disabled={!editable || nodeIsLocked(doc, node)}
+                                onSelect={() =>
+                                  dialog({
+                                    kind: "track",
+                                    step,
+                                    track,
+                                    advanced: true,
+                                  })
+                                }
+                              >
+                                {tr("키프레임·곡선 편집")}
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                disabled={!editable || nodeIsLocked(doc, node)}
+                                onSelect={() => {
+                                  if (
+                                    motionEdit?.stepId === step.id &&
+                                    motionEdit.trackId === track.id
+                                  )
+                                    onMotionEdit?.(null);
+                                  commit({
+                                    ...motion,
+                                    steps: motion.steps.map((s) =>
+                                      s.id === step.id
+                                        ? {
+                                            ...s,
+                                            tracks: s.tracks.filter(
+                                              (t) => t.id !== track.id,
+                                            ),
+                                          }
+                                        : s,
+                                    ),
+                                  });
+                                }}
+                              >
+                                {tr("동작 삭제")}
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </div>
+                        {trackFocused &&
+                          editable &&
+                          !nodeIsLocked(doc, node) && (
+                            <section
+                              className="gm-track-inspector"
+                              aria-label={tr("선택 동작 빠른 편집")}
                             >
-                              <MoreHorizontal size={14} />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem
-                              disabled={!editable || nodeIsLocked(doc, node)}
-                              onSelect={() =>
-                                dialog({ kind: "track", step, track })
-                              }
-                            >
-                              {tr("동작 설정")}
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              disabled={!editable || nodeIsLocked(doc, node)}
-                              onSelect={() =>
-                                dialog({
-                                  kind: "track",
-                                  step,
-                                  track,
-                                  advanced: true,
-                                })
-                              }
-                            >
-                              {tr("키프레임·곡선 편집")}
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              disabled={!editable || nodeIsLocked(doc, node)}
-                              onSelect={() =>
-                                commit({
-                                  ...motion,
-                                  steps: motion.steps.map((s) =>
-                                    s.id === step.id
-                                      ? {
-                                          ...s,
-                                          tracks: s.tracks.filter(
-                                            (t) => t.id !== track.id,
-                                          ),
-                                        }
-                                      : s,
+                              <fieldset
+                                className="gm-inline-kinds"
+                                aria-label={tr("동작 종류")}
+                              >
+                                {(["enter", "change", "exit"] as const).map(
+                                  (kind) => (
+                                    <button
+                                      key={kind}
+                                      type="button"
+                                      aria-pressed={track.kind === kind}
+                                      onClick={() => {
+                                        changeTrack(step, { ...track, kind });
+                                        if (kind !== "change" && editingPose)
+                                          onMotionEdit?.(null);
+                                      }}
+                                    >
+                                      {tr(kindName[kind])}
+                                    </button>
                                   ),
-                                })
-                              }
-                            >
-                              {tr("동작 삭제")}
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
+                                )}
+                              </fieldset>
+                              {track.kind !== "change" && (
+                                <select
+                                  aria-label={tr("빠른 효과")}
+                                  value={track.preset}
+                                  onChange={(e) =>
+                                    changeTrack(step, {
+                                      ...track,
+                                      preset: e.target.value as MotionPreset,
+                                    })
+                                  }
+                                >
+                                  {Object.entries(motionPresets).map(
+                                    ([value, label]) => (
+                                      <option key={value} value={value}>
+                                        {label}
+                                      </option>
+                                    ),
+                                  )}
+                                </select>
+                              )}
+                              <select
+                                aria-label={tr("빠른 속도 변화")}
+                                value={track.easing}
+                                disabled={!!track.curve}
+                                onChange={(e) =>
+                                  changeTrack(step, {
+                                    ...track,
+                                    easing: e.target.value as MotionEasing,
+                                  })
+                                }
+                              >
+                                {Object.entries(motionEasings).map(
+                                  ([value, label]) => (
+                                    <option key={value} value={value}>
+                                      {label}
+                                    </option>
+                                  ),
+                                )}
+                              </select>
+                              <label className="gm-inline-num">
+                                <span>{tr("시작")}</span>
+                                <input
+                                  type="number"
+                                  min={0}
+                                  max={10}
+                                  step={0.05}
+                                  aria-label={tr("빠른 시작 시간")}
+                                  value={Number(
+                                    (track.delayMs / 1000).toFixed(2),
+                                  )}
+                                  onChange={(e) => {
+                                    const n = Number(e.target.value);
+                                    if (Number.isFinite(n))
+                                      changeTrack(step, {
+                                        ...track,
+                                        delayMs: Math.max(
+                                          0,
+                                          Math.min(10000, Math.round(n * 1000)),
+                                        ),
+                                      });
+                                  }}
+                                />
+                                <small>{tr("초")}</small>
+                              </label>
+                              <label className="gm-inline-num">
+                                <span>{tr("길이")}</span>
+                                <input
+                                  type="number"
+                                  min={0}
+                                  max={10}
+                                  step={0.05}
+                                  aria-label={tr("빠른 동작 길이")}
+                                  value={Number(
+                                    (track.durationMs / 1000).toFixed(2),
+                                  )}
+                                  onChange={(e) => {
+                                    const n = Number(e.target.value);
+                                    if (Number.isFinite(n))
+                                      changeTrack(step, {
+                                        ...track,
+                                        durationMs: Math.max(
+                                          0,
+                                          Math.min(10000, Math.round(n * 1000)),
+                                        ),
+                                      });
+                                  }}
+                                />
+                                <small>{tr("초")}</small>
+                              </label>
+                              {track.kind === "change" && (
+                                <>
+                                  <Button
+                                    type="button"
+                                    variant={
+                                      editingPose ? "secondary" : "outline"
+                                    }
+                                    size="xs"
+                                    aria-pressed={editingPose}
+                                    onClick={() =>
+                                      onMotionEdit?.(
+                                        editingPose
+                                          ? null
+                                          : {
+                                              stepId: step.id,
+                                              trackId: track.id,
+                                            },
+                                      )
+                                    }
+                                  >
+                                    <Crosshair size={12} aria-hidden="true" />
+                                    {editingPose
+                                      ? tr("위치 편집 완료")
+                                      : tr("도착 위치 잡기")}
+                                  </Button>
+                                  <label className="gm-inline-num">
+                                    <span>ΔX</span>
+                                    <input
+                                      type="number"
+                                      step={1}
+                                      aria-label={tr("빠른 가로 이동")}
+                                      value={Math.round(track.to.x)}
+                                      onChange={(e) => {
+                                        const x = Number(e.target.value);
+                                        if (Number.isFinite(x))
+                                          changeTrack(step, {
+                                            ...track,
+                                            to: {
+                                              ...track.to,
+                                              x: Math.max(
+                                                -7680,
+                                                Math.min(7680, x),
+                                              ),
+                                            },
+                                          });
+                                      }}
+                                    />
+                                  </label>
+                                  <label className="gm-inline-num">
+                                    <span>ΔY</span>
+                                    <input
+                                      type="number"
+                                      step={1}
+                                      aria-label={tr("빠른 세로 이동")}
+                                      value={Math.round(track.to.y)}
+                                      onChange={(e) => {
+                                        const y = Number(e.target.value);
+                                        if (Number.isFinite(y))
+                                          changeTrack(step, {
+                                            ...track,
+                                            to: {
+                                              ...track.to,
+                                              y: Math.max(
+                                                -7680,
+                                                Math.min(7680, y),
+                                              ),
+                                            },
+                                          });
+                                      }}
+                                    />
+                                  </label>
+                                </>
+                              )}
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="xs"
+                                onClick={() =>
+                                  dialog({
+                                    kind: "track",
+                                    step,
+                                    track,
+                                    advanced: true,
+                                  })
+                                }
+                              >
+                                <SlidersHorizontal
+                                  size={12}
+                                  aria-hidden="true"
+                                />
+                                {tr("곡선·키프레임")}
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon-xs"
+                                aria-label={tr("선택 동작 삭제")}
+                                onClick={() => {
+                                  if (editingPose) onMotionEdit?.(null);
+                                  commit({
+                                    ...motion,
+                                    steps: motion.steps.map((s) =>
+                                      s.id === step.id
+                                        ? {
+                                            ...s,
+                                            tracks: s.tracks.filter(
+                                              (t) => t.id !== track.id,
+                                            ),
+                                          }
+                                        : s,
+                                    ),
+                                  });
+                                }}
+                              >
+                                <Trash2 size={12} />
+                              </Button>
+                            </section>
+                          )}
                       </div>
                     );
                   })}

@@ -59,16 +59,3 @@
   color: var(--destructive);
   overflow-wrap: anywhere;
 }
-@media (max-width: 680px) {
-  .ga-text-format-body {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .ga-text-format-tools {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 10px;
-  }
-  .ga-text-format-tools .ga-hint {
-    grid-column: 1 / -1;
-  }
-}

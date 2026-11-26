@@ -512,8 +512,8 @@ test("모바일에서도 맞춤 속성·원문·넘침 경고와 캔버스 비�
   await page
     .getByRole("textbox", { name: "시험 직함", exact: true })
     .fill(longJob);
-  for (const width of [1440, 390]) {
-    await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
+  for (const width of [1440, 820]) {
+    await page.setViewportSize({ width, height: 1000 });
     await expect
       .poll(() =>
         page.evaluate(
@@ -526,18 +526,10 @@ test("모바일에서도 맞춤 속성·원문·넘침 경고와 캔버스 비�
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({
       path: `../../.local/v2/text-fit-validation/fit-${width}.png`,
-      fullPage: true,
+      fullPage: false,
     });
   }
-  await page
-    .getByRole("navigation", { name: "편집 패널" })
-    .getByRole("button", { name: "레이어", exact: true })
-    .click();
   await button(page, "레이어 선택: 이름").click();
-  await page
-    .getByRole("navigation", { name: "편집 패널" })
-    .getByRole("button", { name: "속성", exact: true })
-    .click();
   await expect(
     page.getByRole("combobox", { name: "문구 맞춤 방식" }),
   ).toHaveValue("shrink");
@@ -545,10 +537,6 @@ test("모바일에서도 맞춤 속성·원문·넘침 경고와 캔버스 비�
     .getByRole("combobox", { name: "문구 맞춤 방식" })
     .selectOption("none");
   await rightTab(page, "시험 입력").click();
-  await page
-    .getByRole("navigation", { name: "편집 패널" })
-    .getByRole("button", { name: "캔버스", exact: true })
-    .click();
   await expect(
     page.locator(".ga-stage-footer > .ga-text-warning"),
   ).toBeVisible();
@@ -561,14 +549,9 @@ test("모바일에서도 맞춤 속성·원문·넘침 경고와 캔버스 비�
   );
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({
-    path: "../../.local/v2/text-fit-validation/overflow-390.png",
-    fullPage: true,
+    path: "../../.local/v2/text-fit-validation/overflow-820.png",
+    fullPage: false,
   });
-  await page
-    .getByRole("navigation", { name: "편집 패널" })
-    .getByRole("button", { name: "속성", exact: true })
-    .click();
-  await rightTab(page, "시험 입력").click();
   await expect(
     page.getByRole("textbox", { name: "시험 이름", exact: true }),
   ).toHaveValue(longName);

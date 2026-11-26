@@ -8,6 +8,7 @@ import type {
   ProgramDesignMapping,
   ProgramDesignRelease,
 } from "./program-designs";
+import type { ProgramSlotField } from "./programs";
 import { walkElements } from "./scene";
 
 export function programDesignFieldKey(
@@ -345,4 +346,50 @@ export function programDesignConnectionIssues(
       (f) =>
         `${f.label}: 화면 요소에 연결되지 않았습니다. 에디터에서 입력을 연결하세요.`,
     );
+}
+
+/** Validate a publication's form against a program slot's canonical field schema. */
+export function programSlotSchemaIssues(
+  publication: GraphicPublication | HtmlGraphicPublication,
+  mapping: ProgramDesignMapping,
+  slotFields?: readonly ProgramSlotField[],
+): string[] {
+  if (!slotFields?.length) return [];
+  const fields =
+    "definition" in publication
+      ? publication.definition.base.fields
+      : publication.document.fields;
+  const issues: string[] = [];
+  const keys = fields.map((f) => programDesignFieldKey(mapping, f.id));
+  const matchesType = (expected: ProgramSlotField["type"], actual: string) =>
+    expected === "text"
+      ? actual === "string" || actual === "text" || actual === "multiline"
+      : actual === "image";
+
+  // 1. Verify every expected slot field exists in the publication with matching type/label/order.
+  for (const [index, expected] of slotFields.entries()) {
+    const actualIndex = keys.indexOf(expected.key);
+    const actual = fields[actualIndex];
+    if (!actual) {
+      issues.push(
+        `${expected.label}: 용도 입력 규격이 누락되었습니다. 에디터에서 '${expected.label}' 슬롯을 연결하세요.`,
+      );
+      continue;
+    }
+    if (!matchesType(expected.type, actual.type))
+      issues.push(`${expected.label}: 용도 입력 종류가 다릅니다.`);
+    if (!!expected.required !== ("required" in actual && !!actual.required))
+      issues.push(`${expected.label}: 용도 입력 필수 여부가 다릅니다.`);
+    if (expected.label !== actual.label)
+      issues.push(`${expected.label}: 용도 입력 이름을 동일하게 맞춰 주세요.`);
+    if (index !== actualIndex)
+      issues.push(`${expected.label}: 용도 입력 순서를 동일하게 맞춰 주세요.`);
+  }
+
+  // 2. Reject unmapped extra fields so themes stay interchangeable without data loss.
+  const expectedKeys = new Set(slotFields.map((f) => f.key));
+  for (const [index, field] of fields.entries())
+    if (!expectedKeys.has(keys[index] as string))
+      issues.push(`${field.label}: 용도 입력 규격에 없는 추가 입력입니다.`);
+  return issues;
 }

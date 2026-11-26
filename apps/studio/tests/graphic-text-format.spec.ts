@@ -142,7 +142,7 @@ test("부분 서식 대화창은 좁은 화면과 큰 글자에서도 편집·�
 }, info) => {
   await editor(page);
   await button(page, "부분 서식").click();
-  for (const width of [1920, 1280, 960, 680, 390]) {
+  for (const width of [1920, 1280, 1024, 820, 768]) {
     await page.setViewportSize({ width, height: 900 });
     await range(page, 0, 2);
     await color(page);
@@ -158,7 +158,7 @@ test("부분 서식 대화창은 좁은 화면과 큰 글자에서도 편집·�
     expect(
       await dialog(page).evaluate((n) => n.scrollWidth - n.clientWidth),
     ).toBeLessThanOrEqual(1);
-    if (width === 1280 || width === 390)
+    if (width === 1280 || width === 768)
       await page.screenshot({
         path: info.outputPath(`partial-text-${width}.png`),
       });

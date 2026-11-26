@@ -261,6 +261,17 @@ test("반응형 작업 패널·모바일 추가 모달·키보드 선택·빈 �
   await section(page, "주요 소식").focus();
   await page.keyboard.press("ArrowDown");
   await expect(page.getByLabel("방송 문구", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "다음 입력", exact: true }),
+  ).toHaveCount(0);
+  const headlineInput = page.getByLabel("방송 문구", { exact: true });
+  await headlineInput.focus();
+  await expect(
+    page.locator('.cue-field-cell[data-field-id="headline"]'),
+  ).toHaveAttribute("data-active", "true");
+  await expect(
+    page.locator('.cue-field-cell[data-field-id="image"]'),
+  ).toBeVisible();
   for (const width of [1920, 1440, 1280, 960, 820, 390]) {
     await page.setViewportSize({ width, height: 900 });
     expect(

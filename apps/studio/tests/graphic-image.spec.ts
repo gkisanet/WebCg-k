@@ -461,13 +461,8 @@ test("좁은 폭·큰 글자에서도 이미지 도구는 선택별로 표시되
   await expect(button(page, "크롭")).toHaveCount(0);
   await expect(button(page, "색 보정")).toHaveCount(0);
   await layer(page, "인물 사진").click();
-  for (const width of [1920, 1440, 1280, 960, 820, 390]) {
+  for (const width of [1920, 1440, 1280, 1024, 820, 768]) {
     await page.setViewportSize({ width, height: 844 });
-    if (width <= 1000)
-      await page
-        .getByRole("navigation", { name: "편집 패널" })
-        .getByRole("button", { name: "속성", exact: true })
-        .click();
     for (const mode of ["크롭", "색 보정"]) {
       await button(page, mode).click();
       const modal = dialog(page, `이미지 ${mode}`);
@@ -477,8 +472,8 @@ test("좁은 폭·큰 글자에서도 이미지 도구는 선택별로 표시되
       expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width);
       await expect(button(modal, `${mode} 적용`)).toBeInViewport();
       await expect(button(modal, "취소")).toBeInViewport();
-      if (width === 390)
-        await page.screenshot({ path: info.outputPath(`${mode}-390.png`) });
+      if (width === 820)
+        await page.screenshot({ path: info.outputPath(`${mode}-820.png`) });
       await button(modal, "취소").click();
     }
   }

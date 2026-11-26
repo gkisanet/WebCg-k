@@ -4,6 +4,7 @@ import {
   editorFontWeight,
   type GraphicDraft,
   imageCropWithinRegion,
+  type ProgramSlotField,
   parseGraphicDraft,
   RUNTIME_VERSION,
   type SceneDocument,
@@ -562,9 +563,16 @@ export function emptyStaticEditorDraft(
   workspaceId: string,
   title: string,
   programId = "",
+  slot?: { id: string; fields?: readonly ProgramSlotField[] },
 ): GraphicDraft {
   const id = crypto.randomUUID(),
     graphicId = crypto.randomUUID();
+  const fields = (slot?.fields ?? []).map((f) => ({
+    id: f.key,
+    label: f.label,
+    type: f.type,
+    required: Boolean(f.required),
+  }));
   const editorSource: StaticEditorSource = {
     schemaVersion: 1,
     document: {
@@ -572,7 +580,7 @@ export function emptyStaticEditorDraft(
       height: 1080,
       elements: [],
       groups: [],
-      fields: [],
+      fields,
     },
     fonts: [],
   };
@@ -592,11 +600,15 @@ export function emptyStaticEditorDraft(
     metadata: {
       title: title.trim(),
       programIds: programId ? [programId] : [],
-      purposeRef: null,
+      purposeRef: programId && slot ? { programId, id: slot.id } : null,
     },
     scene,
     editorSource,
-    form: [],
+    form: fields.map((f) => ({
+      fieldId: f.id,
+      help: "",
+      semanticId: f.id,
+    })),
     elementMetadata: [],
     exposedProperties: [],
     editorExposedProperties: [],

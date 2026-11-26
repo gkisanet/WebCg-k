@@ -1,4 +1,15 @@
-import { type GraphicPublication, isCuesheetHtml } from "@webcg/contracts";
+import {
+  type GraphicPublication,
+  isCuesheetHtml,
+  type SceneElement,
+} from "@webcg/contracts";
+import {
+  IDENTITY,
+  localMatrix,
+  type Matrix,
+  multiply,
+  transformPoint,
+} from "@webcg/scene";
 import { Layers, Maximize2, Square } from "lucide-react";
 import { type ReactNode, useMemo, useRef, useState } from "react";
 import {
@@ -24,6 +35,58 @@ import type { TextDraft } from "./cuesheet-text";
 import { useCuesheetHtmlPublications } from "./useCuesheetHtmlPublications";
 import { useCuesheetPreviewLayers } from "./useCuesheetPreviewLayers";
 
+function collectFieldBoxes(
+  elements: readonly SceneElement[],
+  parent: Matrix = IDENTITY,
+): Array<{
+  nodeId: string;
+  fieldId: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}> {
+  const out: Array<{
+    nodeId: string;
+    fieldId: string;
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  }> = [];
+  for (const node of elements) {
+    const world = multiply(parent, localMatrix(node));
+    if ((node.type === "text" || node.type === "image") && node.fieldId) {
+      const corners = [
+        transformPoint({ x: 0, y: 0 }, world),
+        transformPoint({ x: node.width, y: 0 }, world),
+        transformPoint({ x: 0, y: node.height }, world),
+        transformPoint({ x: node.width, y: node.height }, world),
+      ];
+      const xs = corners.map((c) => c.x);
+      const ys = corners.map((c) => c.y);
+      const minX = Math.min(...xs);
+      const minY = Math.min(...ys);
+      const maxX = Math.max(...xs);
+      const maxY = Math.max(...ys);
+      if (maxX > minX && maxY > minY) {
+        out.push({
+          nodeId: node.id,
+          fieldId: node.fieldId,
+          x: minX,
+          y: minY,
+          width: maxX - minX,
+          height: maxY - minY,
+        });
+      }
+    }
+    if (node.type === "group") {
+      out.push(...collectFieldBoxes(node.children, world));
+    }
+  }
+  return out;
+}
+
 export function CuesheetGraphicPreview({
   api,
   record,
@@ -36,6 +99,9 @@ export function CuesheetGraphicPreview({
   retryPublication,
   composite: controlledComposite,
   onCompositeChange,
+  activeFieldId = null,
+  onHoverField,
+  onSelectField,
 }: {
   api: GraphicApi;
   record: CuesheetRecord;
@@ -48,6 +114,9 @@ export function CuesheetGraphicPreview({
   retryPublication?: () => void;
   composite?: boolean;
   onCompositeChange?: (composite: boolean) => void;
+  activeFieldId?: string | null;
+  onHoverField?: (fieldId: string | null) => void;
+  onSelectField?: (fieldId: string) => void;
 }) {
   useLocale();
   const [localComposite, setLocalComposite] = useState(false);
@@ -207,9 +276,70 @@ export function CuesheetGraphicPreview({
       </div>
     );
   };
+  const firstLayer = layers.length === 1 ? layers[0] : undefined;
+  const singleNativeLayer =
+    firstLayer && !isCuesheetHtml(firstLayer.usage) ? firstLayer.usage : null;
+  const singlePublication = singleNativeLayer
+    ? publications.get(
+        `${singleNativeLayer.instance.definitionRef.id}@${singleNativeLayer.instance.definitionRef.revision}`,
+      )
+    : undefined;
+  const fieldOverlayData = useMemo(() => {
+    if (!singlePublication || pending.error || nativeError) return null;
+    const base = singlePublication.definition.base;
+    const boxes = collectFieldBoxes(base.elements);
+    if (!boxes.length) return null;
+    const labels = new Map(base.fields.map((f) => [f.id, f.label]));
+    return {
+      width: base.width,
+      height: base.height,
+      boxes,
+      labels,
+    };
+  }, [singlePublication, pending.error, nativeError]);
   return (
     <div className="cue-graphic-preview">
-      <div className="cue-graphic-preview-screen">{preview()}</div>
+      <div className="cue-graphic-preview-screen">
+        {preview()}
+        {fieldOverlayData && (onHoverField || onSelectField) && (
+          <svg
+            className="cue-preview-field-overlay"
+            viewBox={`0 0 ${fieldOverlayData.width} ${fieldOverlayData.height}`}
+            preserveAspectRatio="xMidYMid meet"
+            aria-label={tr("미리보기 입력 영역 선택")}
+          >
+            {fieldOverlayData.boxes.map((box) => {
+              const label =
+                fieldOverlayData.labels.get(box.fieldId) ?? box.fieldId;
+              return (
+                <foreignObject
+                  key={box.nodeId}
+                  className="cue-preview-field-slot"
+                  x={box.x}
+                  y={box.y}
+                  width={box.width}
+                  height={box.height}
+                >
+                  <button
+                    type="button"
+                    className="cue-preview-field-hit"
+                    data-field-id={box.fieldId}
+                    data-active={
+                      activeFieldId === box.fieldId ? "true" : undefined
+                    }
+                    aria-label={tr("{{value0}} 입력으로 이동", {
+                      value0: label,
+                    })}
+                    onMouseEnter={() => onHoverField?.(box.fieldId)}
+                    onMouseLeave={() => onHoverField?.(null)}
+                    onClick={() => onSelectField?.(box.fieldId)}
+                  />
+                </foreignObject>
+              );
+            })}
+          </svg>
+        )}
+      </div>
       {playbackControls()}
       <div className="cue-graphic-preview-tools">
         <small>

@@ -127,12 +127,8 @@ try {
   await page.getByRole("button", { name: "데이터", exact: true }).click();
   await expect(fixed).toHaveValue("방송 그래픽 직접 편집");
   assert.deepEqual(await stored(), draft);
-  for (const width of [1440, 390]) {
-    await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
-    if (width === 390)
-      await page
-        .getByRole("button", { name: "미리보기·시험", exact: true })
-        .click();
+  for (const width of [1440, 820]) {
+    await page.setViewportSize({ width, height: 1000 });
     await start();
     await ready();
     await page.screenshot({

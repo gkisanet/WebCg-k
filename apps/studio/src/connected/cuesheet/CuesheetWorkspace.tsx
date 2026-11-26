@@ -313,6 +313,32 @@ function Workspace({ id }: { id: string }) {
     [checking, setChecking] = useState(false);
   const [mobile, setMobile] = useState("tree");
   const [compositePreview, setCompositePreview] = useState(false);
+  const [hoveredField, setHoveredField] = useState<{
+    item: string;
+    field: string;
+  } | null>(null);
+  const [focusedField, setFocusedField] = useState<{
+    item: string;
+    field: string;
+  } | null>(null);
+  const activeFieldId =
+    (hoveredField?.item === selected ? hoveredField.field : null) ??
+    (focusedField?.item === selected ? focusedField.field : null);
+  const cueInputScrollRef = useRef<HTMLDivElement>(null);
+  const setHoveredFieldId = (field: string | null) =>
+    setHoveredField(field ? { item: selected, field } : null);
+  const setFocusedFieldId = (field: string | null) =>
+    setFocusedField(field ? { item: selected, field } : null);
+  const selectFieldFromPreview = (fieldId: string) => {
+    setFocusedField({ item: selected, field: fieldId });
+    const cell = cueInputScrollRef.current?.querySelector<HTMLElement>(
+      `.cue-field-cell[data-field-id="${CSS.escape(fieldId)}"]`,
+    );
+    cell?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    cell
+      ?.querySelector<HTMLElement>("textarea, input, button, select")
+      ?.focus();
+  };
   const [publications, setPublications] = useState(
       new Map<string, GraphicPublication>(),
     ),
@@ -2255,6 +2281,9 @@ function Workspace({ id }: { id: string }) {
                 retryPublication={() => retryPublication((n) => n + 1)}
                 composite={compositePreview}
                 onCompositeChange={setCompositePreview}
+                activeFieldId={activeFieldId}
+                onHoverField={setHoveredFieldId}
+                onSelectField={selectFieldFromPreview}
               />
               <form
                 className="cue-work-fields cue-native-fields"
@@ -2263,7 +2292,7 @@ function Workspace({ id }: { id: string }) {
                   if (draft) void save(draft);
                 }}
               >
-                <div className="cue-input-scroll">
+                <div className="cue-input-scroll" ref={cueInputScrollRef}>
                   {publicationError && (
                     <p role="alert">
                       {publicationError}
@@ -2301,6 +2330,9 @@ function Workspace({ id }: { id: string }) {
                     key={`fields:${current.id}`}
                     fields={fields}
                     label={draft ? tr("방송 입력 · 미저장") : tr("방송 입력")}
+                    activeFieldId={activeFieldId}
+                    onFieldHover={setHoveredFieldId}
+                    onFieldFocus={setFocusedFieldId}
                   >
                     {(field) =>
                       field.type === "image" ? (

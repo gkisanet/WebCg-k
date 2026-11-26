@@ -25,12 +25,33 @@ export function GraphicWorkbench({
   const { data, update, canDesign } = usePrograms();
   const { person, workspace } = useMock();
   const navigate = useNavigate();
+  const program = data.programs.find((p) => p.id === graphic.programId);
+  const resolvedSlotId =
+    slotId ||
+    Object.entries(
+      data.themes.find(
+        (t) =>
+          t.programId === graphic.programId &&
+          Object.values(t.bindings).some((b) => b.graphicId === graphic.id),
+      )?.bindings ?? {},
+    ).find(([, b]) => b.graphicId === graphic.id)?.[0] ||
+    "";
+  const slot = program?.slots.find((s) => s.id === resolvedSlotId);
   return (
     <GraphicWorkbenchSurface
       parents={parents}
       graphic={graphic}
       initialPreview={initialPreview}
       initialMapping={!!themeId}
+      slotContext={
+        slot
+          ? {
+              slotId: slot.id,
+              slotName: slot.name,
+              fields: slot.fields ?? [],
+            }
+          : undefined
+      }
       identity={`${workspace.id}:${person.id}`}
       canDesign={canDesign}
       grids={data.grids}

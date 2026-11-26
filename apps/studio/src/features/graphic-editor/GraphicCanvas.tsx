@@ -1,4 +1,11 @@
 import {
+  initialMotionFrame,
+  type MotionTrack,
+  motionDuration,
+  restPose,
+  sampleMotionStep,
+} from "@webcg/contracts";
+import {
   inverse,
   localMatrix,
   type Matrix,
@@ -96,6 +103,10 @@ export function GraphicCanvas({
   paint,
   effects,
   motion,
+  motionEdit,
+  onMotionTrackChange,
+  onMotionEditClose,
+  onSelectMotionStep,
   artwork,
   onReference,
   onReferenceChange,
@@ -116,6 +127,10 @@ export function GraphicCanvas({
   paint?: GraphicPaintController;
   effects?: GraphicEffectsController;
   motion?: GraphicMotionController;
+  motionEdit?: { stepId: string; track: MotionTrack } | null;
+  onMotionTrackChange?: (stepId: string, track: MotionTrack) => void;
+  onMotionEditClose?: () => void;
+  onSelectMotionStep?: (stepId: string, nodeId: string) => void;
   artwork?: (document: GraphicDocument) => import("react").ReactNode;
   onReference?: () => void;
   onReferenceChange?: (
@@ -138,6 +153,17 @@ export function GraphicCanvas({
   const selectionBox = (node: GraphicElement) =>
     selectionBoxes.get(node.id) ?? graphicSelectionBox(node);
   const gesture = useRef<Gesture | null>(null);
+  const motionDrag = useRef<{
+    stepId: string;
+    track: MotionTrack;
+    startPoint: { x: number; y: number };
+    parent: Matrix;
+    originTo: { x: number; y: number };
+  } | null>(null);
+  const [motionDraftTo, setMotionDraftTo] = useState<{
+    x: number;
+    y: number;
+  } | null>(null);
   const interactionSource = useRef<GraphicDocument | null>(null);
   const [editing, setEditing] = useState("");
   const preferences = useWorkPreference("graphic");
@@ -597,6 +623,16 @@ export function GraphicCanvas({
             </Button>
           </div>
         )}
+        {!motion?.active && motionEdit && (
+          <div className="gm-preview-status">
+            <span role="status">
+              {tr("도착 위치 편집 중 · 캔버스에서 도형을 드래그하세요")}
+            </span>
+            <Button variant="ghost" size="sm" onClick={onMotionEditClose}>
+              {tr("완료")}
+            </Button>
+          </div>
+        )}
 
         <div
           className="ga-board-surround"
@@ -708,6 +744,212 @@ export function GraphicCanvas({
                   <span className="sr-only">{node.name}</span>
                 </button>
               ))}
+            {!motion?.active &&
+              !motionEdit &&
+              doc.motion?.steps.length &&
+              doc.elements
+                .filter((n) => !nodeIsHidden(doc, n))
+                .map((node) => {
+                  const badges = (doc.motion?.steps ?? []).flatMap(
+                    (step, idx) => {
+                      const track = step.tracks.find(
+                        (t) => t.nodeId === node.id,
+                      );
+                      return track
+                        ? [
+                            {
+                              stepId: step.id,
+                              number: idx + 1,
+                              kind: track.kind,
+                            },
+                          ]
+                        : [];
+                    },
+                  );
+                  if (!badges.length) return null;
+                  const box = selectionBox(node);
+                  const corner = transformPoint(
+                    { x: box.x, y: box.y },
+                    graphicNodeGeometry(doc, node).world,
+                  );
+                  return (
+                    <div
+                      key={`badges-${node.id}`}
+                      className="ga-motion-badges"
+                      style={{
+                        left: corner.x * scale,
+                        top: corner.y * scale,
+                      }}
+                    >
+                      {badges.slice(0, 3).map((b) => (
+                        <button
+                          key={`${b.stepId}-${b.number}`}
+                          type="button"
+                          className="ga-motion-badge"
+                          data-motion-kind={b.kind}
+                          aria-label={tr("{{value0}} {{value1}}단계 동작", {
+                            value0: node.name,
+                            value1: b.number,
+                          })}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            onSelectMotionStep?.(b.stepId, node.id);
+                          }}
+                        >
+                          {b.number}
+                        </button>
+                      ))}
+                    </div>
+                  );
+                })}
+            {!motion?.active &&
+              motionEdit &&
+              (() => {
+                const targetNode = doc.elements.find(
+                  (n) => n.id === motionEdit.track.nodeId,
+                );
+                if (!targetNode) return null;
+                const steps = doc.motion?.steps ?? [];
+                const idx = steps.findIndex((s) => s.id === motionEdit.stepId);
+                const prevStep = idx > 0 ? steps[idx - 1] : undefined;
+                const beforePose =
+                  (prevStep
+                    ? sampleMotionStep(
+                        doc,
+                        prevStep.id,
+                        motionDuration(prevStep),
+                      )
+                    : initialMotionFrame(doc))[targetNode.id] ?? restPose;
+                const activeTo = motionDraftTo ?? motionEdit.track.to;
+                const world = graphicNodeGeometry(doc, targetNode).world;
+                const startWorld = transformPoint(
+                  {
+                    x: beforePose.x + targetNode.width / 2,
+                    y: beforePose.y + targetNode.height / 2,
+                  },
+                  world,
+                );
+                const targetWorld = transformPoint(
+                  {
+                    x: activeTo.x + targetNode.width / 2,
+                    y: activeTo.y + targetNode.height / 2,
+                  },
+                  world,
+                );
+                const targetBox = selectionBox(targetNode);
+                const targetTopLeft = transformPoint(
+                  {
+                    x: targetBox.x + activeTo.x,
+                    y: targetBox.y + activeTo.y,
+                  },
+                  world,
+                );
+                const finishMotionDrag = (cancel = false) => {
+                  const active = motionDrag.current;
+                  motionDrag.current = null;
+                  const finalTo = motionDraftTo;
+                  setMotionDraftTo(null);
+                  if (!cancel && active && finalTo) {
+                    onMotionTrackChange?.(active.stepId, {
+                      ...active.track,
+                      to: {
+                        ...active.track.to,
+                        x: Math.max(
+                          -7680,
+                          Math.min(7680, Math.round(finalTo.x)),
+                        ),
+                        y: Math.max(
+                          -7680,
+                          Math.min(7680, Math.round(finalTo.y)),
+                        ),
+                      },
+                    });
+                  }
+                };
+                return (
+                  <div className="ga-motion-pose-overlay">
+                    <svg
+                      className="ga-motion-path"
+                      viewBox={`0 0 ${doc.width} ${doc.height}`}
+                      aria-hidden="true"
+                    >
+                      <line
+                        x1={startWorld.x}
+                        y1={startWorld.y}
+                        x2={targetWorld.x}
+                        y2={targetWorld.y}
+                        stroke="currentColor"
+                        strokeWidth={2 / scale}
+                        strokeDasharray={`${6 / scale} ${4 / scale}`}
+                      />
+                      <circle
+                        cx={startWorld.x}
+                        cy={startWorld.y}
+                        r={5 / scale}
+                        fill="currentColor"
+                      />
+                    </svg>
+                    <button
+                      type="button"
+                      className="ga-motion-pose-handle"
+                      aria-label={tr("{{value0}} 도착 위치 드래그", {
+                        value0: targetNode.name,
+                      })}
+                      style={{
+                        left: targetTopLeft.x * scale,
+                        top: targetTopLeft.y * scale,
+                        width: targetBox.width * scale,
+                        height: targetBox.height * scale,
+                      }}
+                      onPointerDown={(event) => {
+                        if (event.button !== 0) return;
+                        event.preventDefault();
+                        event.stopPropagation();
+                        event.currentTarget.setPointerCapture(event.pointerId);
+                        motionDrag.current = {
+                          stepId: motionEdit.stepId,
+                          track: motionEdit.track,
+                          startPoint: pointAt(event),
+                          parent: nodeParentMatrix(doc, targetNode),
+                          originTo: {
+                            x: motionEdit.track.to.x,
+                            y: motionEdit.track.to.y,
+                          },
+                        };
+                        setMotionDraftTo({
+                          x: motionEdit.track.to.x,
+                          y: motionEdit.track.to.y,
+                        });
+                      }}
+                      onPointerMove={(event) => {
+                        const active = motionDrag.current;
+                        if (
+                          !active ||
+                          !event.currentTarget.hasPointerCapture(
+                            event.pointerId,
+                          )
+                        )
+                          return;
+                        const current = pointAt(event);
+                        const inv = inverse(active.parent);
+                        const a = transformPoint(active.startPoint, inv);
+                        const b = transformPoint(current, inv);
+                        setMotionDraftTo({
+                          x: Math.round(active.originTo.x + b.x - a.x),
+                          y: Math.round(active.originTo.y + b.y - a.y),
+                        });
+                      }}
+                      onPointerUp={() => finishMotionDrag()}
+                      onPointerCancel={() => finishMotionDrag(true)}
+                      onLostPointerCapture={() => finishMotionDrag(true)}
+                    >
+                      <span className="ga-motion-pose-pill">
+                        {`ΔX ${Math.round(activeTo.x)}, ΔY ${Math.round(activeTo.y)}`}
+                      </span>
+                    </button>
+                  </div>
+                );
+              })()}
             <div className="ga-snap-guides" aria-hidden="true">
               {snapGuides.vertical.map((x) => (
                 <span

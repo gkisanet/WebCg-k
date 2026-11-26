@@ -1,4 +1,5 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import type { ProgramSlotField } from "@webcg/contracts";
 import { ArrowUpRight, Check, History, Image, Plus } from "lucide-react";
 import { type FormEvent, useId, useState } from "react";
 import { GraphicPreview, Status } from "../../components/ui";
@@ -24,6 +25,7 @@ import {
   themeLabel,
   usePrograms,
 } from "./program-data";
+import { SlotFieldsDialog } from "./SlotFieldsDialog";
 
 export function ProgramThemes({ program }: { program: Program }) {
   useLocale();
@@ -304,7 +306,39 @@ export function ProgramThemes({ program }: { program: Program }) {
               );
               return (
                 <div className="theme-binding" key={slot.id}>
-                  <strong>{slot.name}</strong>
+                  <div>
+                    <strong>{slot.name}</strong>
+                    {canDesign && (
+                      <SlotFieldsDialog
+                        slotName={slot.name}
+                        fields={slot.fields ?? []}
+                        importSourceLabel={graphic?.title}
+                        onImportFromGraphic={
+                          graphic?.document
+                            ? () =>
+                                (graphic.document?.fields ?? []).map((f) => ({
+                                  key: f.id,
+                                  label: f.label,
+                                  type: f.type,
+                                  ...(f.required ? { required: true } : {}),
+                                }))
+                            : undefined
+                        }
+                        onSave={(fields: ProgramSlotField[]) => {
+                          update((draft) => {
+                            const target = draft.programs
+                              .find((p) => p.id === program.id)
+                              ?.slots.find((s) => s.id === slot.id);
+                            if (target) {
+                              if (fields.length) target.fields = fields;
+                              else delete target.fields;
+                            }
+                          });
+                          setNotice("용도 입력 규격을 저장했습니다.");
+                        }}
+                      />
+                    )}
+                  </div>
                   <div className="theme-graphic-choice">
                     {graphic ? (
                       <Dialog>

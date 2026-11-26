@@ -1,3 +1,49 @@
+.ga-field-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  padding: 5px 9px;
+  margin-bottom: 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--subtle);
+  color: var(--foreground);
+  font-size: calc(11px * var(--ui-font-scale));
+  text-align: left;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+.ga-field-toggle[aria-checked="true"] {
+  border-color: var(--primary);
+  background: var(--accent);
+}
+.ga-field-toggle-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--muted-foreground);
+}
+.ga-field-toggle[aria-checked="true"] .ga-field-toggle-dot {
+  background: var(--positive-text);
+}
+.ga-field-toggle > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+}
+.ga-field-toggle > small {
+  font-size: calc(10px * var(--ui-font-scale));
+  color: var(--muted-foreground);
+}
+.ga-field-toggle[aria-checked="true"] > small {
+  color: var(--primary);
+  font-weight: 600;
+}
 .ga-field-connection > .ga-field-group {
   flex: 1;
   min-width: 0;

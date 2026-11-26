@@ -1,3 +1,4 @@
+import type { ProgramSlotField } from "@webcg/contracts";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { DetailHint } from "../../components/DetailPanel";
 import { Button } from "../../components/ui/button";
@@ -6,7 +7,7 @@ import { tr, useLocale } from "../../i18n";
 export type GraphicMappingProgram = {
   id: string;
   title: string;
-  slots: { id: string; name: string }[];
+  slots: { id: string; name: string; fields?: ProgramSlotField[] }[];
 };
 export type GraphicMappingTheme = {
   id: string;

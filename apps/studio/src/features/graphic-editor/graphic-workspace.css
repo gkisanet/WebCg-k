@@ -135,19 +135,3 @@
 .ga-trial-panel .ga-input-image > button {
   grid-column: 2;
 }
-@media (max-width: 1000px) {
-  .ga-layout .ga-canvas-column.ga-canvas-workspace {
-    display: none;
-    height: max(540px, 75dvh);
-  }
-  .ga-layout[data-panel="canvas"] .ga-canvas-column.ga-canvas-workspace {
-    display: grid;
-  }
-  .ga-properties > .ga-panel-tabs > button {
-    min-height: 44px;
-  }
-  .ga-animation-heading [data-slot="button"] {
-    width: 44px;
-    height: 44px;
-  }
-}

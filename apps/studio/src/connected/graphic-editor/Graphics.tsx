@@ -522,10 +522,14 @@ export function Graphics() {
     });
   };
   const create = async (value: Readonly<CreationDraft>) => {
+    const selectedSlot = data?.programs
+      .find((program) => program.id === value.program)
+      ?.slots?.find((slot) => slot.id === value.slot);
     const draft = emptyStaticEditorDraft(
       api.workspace,
       value.name,
       value.program,
+      selectedSlot,
     );
     let designBinding:
       | {

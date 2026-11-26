@@ -172,45 +172,42 @@ test("경계 조절 취소·새로고침과 화면 높이 변경은 개인 배�
   await expect(save(page)).toBeDisabled();
 });
 
-test("모바일·큰 글자에서도 시험 입력과 캔버스/하단 패널을 전환하고 높이를 조절한다", async ({
+test("태블릿·큰 글자에서도 3열 도크와 시험 입력/하단 패널 높이 조절이 동작한다", async ({
   page,
 }, info) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 820, height: 1024 });
   await editor(page);
-  const navigation = page.getByRole("navigation", { name: "편집 패널" });
-  await navigation.getByRole("button", { name: "속성", exact: true }).click();
+  await expect(page.locator(".ga-mobile-tabs")).toHaveCount(0);
   await right(page, "시험 입력").click();
   await page
     .getByRole("textbox", { name: "시험 이름", exact: true })
-    .fill("모바일 입력 유지");
+    .fill("태블릿 입력 유지");
   await noOverflow(page);
   await page.screenshot({
-    path: info.outputPath("workspace-inputs-390.png"),
-    fullPage: true,
+    path: info.outputPath("workspace-inputs-820.png"),
+    fullPage: false,
   });
-  await navigation.getByRole("button", { name: "캔버스", exact: true }).click();
   await expect(page.locator('.ga-board [data-text-id="name"]')).toContainText(
-    "모바일 입력 유지",
+    "태블릿 입력 유지",
   );
   await separator(page).press("ArrowUp");
   const board = await box(page.locator(".ga-board"));
   expect(board.width / board.height).toBeCloseTo(16 / 9, 2);
   await noOverflow(page);
   await page.screenshot({
-    path: info.outputPath("workspace-canvas-390.png"),
-    fullPage: true,
+    path: info.outputPath("workspace-canvas-820.png"),
+    fullPage: false,
   });
-  await navigation.getByRole("button", { name: "속성", exact: true }).click();
   await expect(
     page.getByRole("textbox", { name: "시험 이름", exact: true }),
-  ).toHaveValue("모바일 입력 유지");
+  ).toHaveValue("태블릿 입력 유지");
   await page.evaluate(() =>
     document.documentElement.style.setProperty("--ui-font-scale", "1.6"),
   );
   await noOverflow(page);
   await page.screenshot({
     path: info.outputPath("workspace-large-text.png"),
-    fullPage: true,
+    fullPage: false,
   });
 });
 

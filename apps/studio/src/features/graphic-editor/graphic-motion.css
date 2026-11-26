@@ -34,6 +34,96 @@
 .gm-controls .gm-add-step {
   margin-left: auto;
 }
+.gm-quick-add {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--subtle);
+}
+.gm-quick-target {
+  font-size: calc(10px * var(--ui-font-scale));
+  font-weight: 600;
+  color: var(--foreground);
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gm-quick-mode,
+.gm-inline-kinds {
+  display: inline-flex;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card);
+  overflow: hidden;
+}
+.gm-quick-mode > button,
+.gm-inline-kinds > button {
+  padding: 2px 7px;
+  min-height: 24px;
+  font-size: calc(10px * var(--ui-font-scale));
+  color: var(--muted-foreground);
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+.gm-quick-mode > button[aria-pressed="true"],
+.gm-inline-kinds > button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--primary);
+  font-weight: 600;
+}
+.gm-quick-effects {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+.gm-track-group {
+  border-bottom: 1px solid color-mix(in oklch, var(--border) 50%, transparent);
+}
+.gm-track-inspector {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 12px 6px 32px;
+  background: var(--subtle);
+  border-top: 1px solid var(--border);
+}
+.gm-track-inspector select {
+  height: 26px;
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: calc(10px * var(--ui-font-scale));
+}
+.gm-inline-num {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: calc(10px * var(--ui-font-scale));
+  color: var(--muted-foreground);
+}
+.gm-inline-num input {
+  width: 56px;
+  height: 26px;
+  padding: 2px 5px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: calc(11px * var(--ui-font-scale));
+  font-variant-numeric: tabular-nums;
+}
 .gm-scrubber {
   flex-shrink: 0;
   min-height: 30px;
@@ -265,45 +355,6 @@
 .gm-error {
   color: var(--warning-text);
   font-size: calc(12px * var(--ui-font-scale));
-}
-@media (max-width: 680px) {
-  .gm-controls {
-    gap: 2px;
-    padding: 4px;
-  }
-  .gm-controls [data-slot="button"] {
-    min-height: 44px;
-    padding-inline: 6px;
-  }
-  .gm-scrubber {
-    gap: 6px;
-  }
-  .gm-step-heading > button:first-child,
-  .gm-step-heading [data-slot="button"],
-  .gm-track-row [data-slot="button"],
-  .gm-out-row [data-slot="button"] {
-    min-width: 44px;
-    min-height: 44px;
-  }
-  .gm-track-row {
-    grid-template-columns: minmax(140px, 23%) minmax(240px, 1fr) 44px;
-    min-height: 48px;
-  }
-  .gm-ruler {
-    min-height: 24px;
-  }
-  .gm-track-name {
-    min-height: 44px;
-  }
-  .gm-rail {
-    height: 48px;
-  }
-  .gm-bar {
-    height: 44px;
-  }
-  .gm-dialog {
-    width: calc(100vw - 24px);
-  }
 }
 
 /* Keyframes stay inside the existing motion dialog and track time scale. */

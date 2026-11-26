@@ -6,6 +6,9 @@
   padding: 12px var(--work-page-gutter, 16px) 16px;
   min-width: 0;
 }
+.app-shell[data-layout="work"] .main-content > .graphic-editor-page {
+  padding: 0;
+}
 .app-shell .sidebar-edge-toggle {
   top: 10px;
 }
@@ -113,6 +116,64 @@
 .app-shell[data-layout="work"] .cue-work-panels,
 .app-shell[data-layout="work"] .graphic-editor-layout {
   gap: 8px;
+}
+@media (min-width: 768px) {
+  .app-shell[data-layout="work"]:has(.graphic-editor-page) .app-column {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+  }
+  .app-shell[data-layout="work"]:has(.graphic-editor-page) .main-content {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .app-shell[data-layout="work"] .main-content > .graphic-editor-page,
+  .app-shell[data-layout="work"] .ga-workbench {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+  .app-shell[data-layout="work"] .ga-workbench > * {
+    flex-shrink: 0;
+  }
+  .app-shell[data-layout="work"] .ga-workbench .ga-layout {
+    flex: 1;
+    min-height: 0;
+    height: auto;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .app-shell[data-layout="work"] :is(.ga-layers, .ga-properties, .ga-stage) {
+    min-height: 0;
+    max-height: none;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .app-shell[data-layout="work"] .ga-canvas-column {
+    min-height: 0;
+    overflow: auto;
+  }
+  .app-shell[data-layout="work"] .ga-canvas-column > .ga-stage {
+    flex: 1;
+    min-height: 220px;
+  }
+  .app-shell[data-layout="work"] .ga-canvas-column > :not(.ga-stage) {
+    flex-shrink: 0;
+  }
+  .app-shell[data-layout="work"] .ga-viewport {
+    flex: 1;
+    min-height: 0;
+    height: auto;
+  }
+  .app-shell[data-layout="work"] .ga-stage > :not(.ga-viewport),
+  .app-shell[data-layout="work"] .ga-layers > :not(.ga-layer-list) {
+    flex-shrink: 0;
+  }
+  .app-shell[data-layout="work"] .ga-layer-list {
+    min-height: 0;
+    max-height: none;
+  }
 }
 @media (min-width: 1001px) {
   .app-shell[data-layout="work"] .app-column {

@@ -61,7 +61,7 @@ corepack pnpm test:db:stop
 독립 렌더러와 API 프록시를 확인할 수 있습니다. 결과와 캡처는 Git에서 제외된
 `.local/public-smoke/`에 저장됩니다. 테스트와 MCP 설정 도구에는 Python 3.10 이상도 필요합니다.
 
-[기여 안내](CONTRIBUTING.md) · [보안 보고](SECURITY.md) · [API 계약](apps/api/README.md) · [MCP 연결](apps/mcp/README.md) · [이번 공개본의 검증 범위](docs/VALIDATION.md)
+[기여 안내](CONTRIBUTING.md) · [보안 보고](SECURITY.md) · [API 계약](apps/api/README.md) · [MCP 연결](apps/mcp/README.md) · [이번 공개본의 검증 범위](docs/VALIDATION.md) · [에디터·워크플로우 ADR](docs/EDITOR-WORKFLOW-ADR.md)
 
 이 공개본은 검증된 로컬 송출 개발본의 소스를 독립적으로 정리한 것입니다. 기존 Git 이력·원격 저장소 설정·운영 시드·발표 자료·개인 설정은 가져오지 않았습니다. 기준 소스와 제외 범위는 [SOURCE.json](docs/SOURCE.json)에 기록했습니다.
 

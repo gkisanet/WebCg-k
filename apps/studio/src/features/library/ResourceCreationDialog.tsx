@@ -1,6 +1,7 @@
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { allowed, pageById } from "../../model";
 import { useMock } from "../../state";
+import { createGraphicDocument } from "../graphic-editor/graphic-document";
 import { createGrid, gridEditorPath } from "../grid/grid-model";
 import {
   createHtmlStarterDocument,
@@ -69,10 +70,24 @@ export function ResourceCreationDialog() {
             variant: 0,
           };
           if (graphic) {
+            const slotSchema = target?.slots.find((s) => s.id === slot)?.fields;
             draft.graphics.unshift({
               ...item,
               programId: program,
               publications: [],
+              ...(slotSchema?.length
+                ? {
+                    document: {
+                      ...createGraphicDocument("empty", 0),
+                      fields: slotSchema.map((f) => ({
+                        id: f.key,
+                        label: f.label,
+                        type: f.type,
+                        required: Boolean(f.required),
+                      })),
+                    },
+                  }
+                : {}),
             });
             const linked = draft.themes.find(
               (t) => t.id === theme && t.programId === program,

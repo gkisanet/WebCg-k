@@ -64,14 +64,22 @@ test("에디터는 얇은 여백으로 넓게 쓰고 송출 목록은 기존 바
       await expect(page.locator("#desktop-sidebar")).toHaveCount(0);
       await expect(page.locator(".app-footer")).toHaveCount(0);
     }
-    for (const width of [2560, 1920, 1440, 1280, 960, 820, 390]) {
+    const widths =
+      name === "graphic"
+        ? [2560, 1920, 1440, 1280, 1024, 820, 768]
+        : [2560, 1920, 1440, 1280, 960, 820, 390];
+    for (const width of widths) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
       if (name === "playout") await managementSpacing(page);
       else {
         await availableWidth(page, ".main-content > .page");
-        await availableWidth(page, panel, width <= 680 ? 12 : 16);
+        await availableWidth(
+          page,
+          panel,
+          name === "graphic" ? 0 : width <= 680 ? 12 : 16,
+        );
       }
-      if ([2560, 1440, 390].includes(width))
+      if ([2560, 1440, 820, 390].includes(width))
         await page.screenshot({
           path: `../../.local/v2/navigation-preview/work-inset-${name}-${width}.png`,
           fullPage: false,
@@ -260,13 +268,23 @@ test("작업 헤더에 복귀 경로·문서·저장 도구를 모으고 패널�
       page.locator("main h1, main > .page > .quiet-link"),
     ).toHaveCount(0);
     await expect(page.locator(panels)).toBeVisible();
-    for (const [width, height] of [
-      [1440, 900],
-      [1366, 768],
-      [1280, 720],
-      [1024, 768],
-      [390, 844],
-    ] as const) {
+    const viewports =
+      name === "graphic"
+        ? ([
+            [1440, 900],
+            [1366, 768],
+            [1280, 720],
+            [1024, 768],
+            [820, 1000],
+          ] as const)
+        : ([
+            [1440, 900],
+            [1366, 768],
+            [1280, 720],
+            [1024, 768],
+            [390, 844],
+          ] as const);
+    for (const [width, height] of viewports) {
       await page.setViewportSize({ width: width, height: height });
       const sizes = await page.evaluate(() => ({
         width: document.documentElement.scrollWidth,

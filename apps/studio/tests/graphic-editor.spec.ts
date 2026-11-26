@@ -596,14 +596,16 @@ test("사용자별 미저장 초안을 보존하고 다른 저장본 덮어쓰�
   ).toBeDisabled();
 });
 
-test("여러 화면 폭에서 넘침 없이 캔버스 비율·선택·속성 패널을 유지한다", async ({
+test("PC·태블릿 화면 폭에서 넘침 없이 캔버스 비율·도크 토글·선택·속성 패널을 유지한다", async ({
   page,
 }) => {
   await editor(page);
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  for (const width of [1920, 1440, 1280, 960, 820, 390]) {
-    await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
+  await expect(page.locator(".ga-mobile-tabs")).toHaveCount(0);
+  await expect(page.locator(".ga-document-footer")).toHaveCount(0);
+  for (const width of [1920, 1440, 1280, 1024, 820, 768]) {
+    await page.setViewportSize({ width, height: 1000 });
     await expect
       .poll(() =>
         page.evaluate(
@@ -614,21 +616,39 @@ test("여러 화면 폭에서 넘침 없이 캔버스 비율·선택·속성 패
     const bounds = await page.locator(".ga-board").boundingBox();
     if (!bounds) throw new Error("Missing board");
     expect(bounds.width / bounds.height).toBeCloseTo(16 / 9, 2);
-    await page.screenshot({
-      path: `../../.local/v2/graphic-editor-validation/editor-${width}.png`,
-      fullPage: true,
-    });
+    if (width === 1024) {
+      await expect(page.locator(".ga-align-tools")).toBeVisible();
+    }
+    if (width === 1440 || width === 820) {
+      await page.screenshot({
+        path: `../../.local/v2/graphic-editor-validation/editor-${width}.png`,
+        fullPage: false,
+      });
+    }
   }
-  const panels = page.getByRole("navigation", { name: "편집 패널" });
-  await panels.getByRole("button", { name: "레이어", exact: true }).click();
+  await page.setViewportSize({ width: 1280, height: 1000 });
   await layer(page, "이름").click();
-  await panels.getByRole("button", { name: "속성", exact: true }).click();
   await expect(
     page.getByRole("textbox", { name: "문구", exact: true }),
   ).toHaveValue("김민서");
   await number(page, "X", 200);
-  await panels.getByRole("button", { name: "캔버스", exact: true }).click();
   await expect(node(page, "이름")).toHaveAttribute("aria-pressed", "true");
+  const toggleLeft = page.getByRole("button", {
+    name: "레이어 패널 표시",
+    exact: true,
+  });
+  const toggleRight = page.getByRole("button", {
+    name: "속성 패널 표시",
+    exact: true,
+  });
+  await toggleLeft.click();
+  await expect(page.locator(".ga-layers")).toBeHidden();
+  await toggleRight.click();
+  await expect(page.locator(".ga-properties")).toBeHidden();
+  await toggleLeft.click();
+  await toggleRight.click();
+  await expect(page.locator(".ga-layers")).toBeVisible();
+  await expect(page.locator(".ga-properties")).toBeVisible();
   expect(errors).toEqual([]);
 });
 

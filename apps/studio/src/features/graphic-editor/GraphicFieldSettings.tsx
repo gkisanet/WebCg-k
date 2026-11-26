@@ -1,3 +1,4 @@
+import type { ProgramSlotField } from "@webcg/contracts";
 import { MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { Button } from "../../components/ui/button";
@@ -37,12 +38,14 @@ export function GraphicFieldSettings({
   node,
   editable,
   publication = false,
+  slotFields,
   onChange,
 }: {
   doc: GraphicDocument;
   node: GraphicElement;
   editable: boolean;
   publication?: boolean;
+  slotFields?: readonly ProgramSlotField[];
   onChange: (doc: GraphicDocument) => void;
 }) {
   useLocale();
@@ -68,11 +71,123 @@ export function GraphicFieldSettings({
     dialogActive.current = false;
     setDialog(null);
   };
+
+  const toggleDynamicField = () => {
+    if (!allowed || node.type === "rect") return;
+    if (field) {
+      const others = doc.elements.some(
+        (n) => n.id !== node.id && n.fieldId === field.id,
+      );
+      const isSlotField = !!slotFields?.some((sf) => sf.key === field.id);
+      if (!others && !isSlotField && !locked) {
+        onChange(deleteGraphicField(doc, field.id));
+      } else {
+        onChange({
+          ...doc,
+          elements: doc.elements.map((n) =>
+            n.id === node.id
+              ? { ...n, fieldId: undefined, contentDefault: undefined }
+              : n,
+          ),
+        });
+      }
+      return;
+    }
+
+    // Bind the first unbound compatible slot field if available, else create a new field in 1 click.
+    const unboundSlot = slotFields?.find(
+      (sf) =>
+        sf.type === node.type &&
+        !doc.elements.some((n) => n.fieldId === sf.key),
+    );
+    if (unboundSlot) {
+      const hasField = doc.fields?.some((f) => f.id === unboundSlot.key);
+      const nextFields = hasField
+        ? (doc.fields ?? [])
+        : [
+            ...(doc.fields ?? []),
+            {
+              id: unboundSlot.key,
+              label: unboundSlot.label,
+              type: unboundSlot.type,
+              required: Boolean(unboundSlot.required),
+            },
+          ];
+      onChange({
+        ...doc,
+        fields: nextFields,
+        elements: doc.elements.map((n) =>
+          n.id === node.id
+            ? { ...n, fieldId: unboundSlot.key, contentDefault: undefined }
+            : n,
+        ),
+      });
+      return;
+    }
+
+    if ((doc.fields?.length ?? 0) >= MAX_GRAPHIC_FIELDS) return;
+    const baseLabel =
+      node.name.trim() || (node.type === "text" ? tr("문구") : tr("이미지"));
+    onChange(
+      addGraphicField(doc, node.id, {
+        id: crypto.randomUUID(),
+        label: baseLabel,
+      }),
+    );
+  };
+
   return (
     <section className="ga-field-settings" aria-label={tr("큐시트 입력 연결")}>
       {node.type !== "rect" && (
         <>
           <h3>{tr("큐시트 입력 연결")}</h3>
+          <button
+            type="button"
+            role="switch"
+            aria-label={tr("큐시트에서 내용 변경")}
+            aria-checked={!!field}
+            className="ga-field-toggle"
+            disabled={
+              !allowed ||
+              (!field &&
+                !slotFields?.some(
+                  (sf) =>
+                    sf.type === node.type &&
+                    !doc.elements.some((n) => n.fieldId === sf.key),
+                ) &&
+                (doc.fields?.length ?? 0) >= MAX_GRAPHIC_FIELDS)
+            }
+            onClick={toggleDynamicField}
+          >
+            <span className="ga-field-toggle-dot" aria-hidden="true" />
+            <span>{tr("큐시트에서 내용 변경")}</span>
+            <small>{field ? tr("사용 중") : tr("고정")}</small>
+          </button>
+          {field && (
+            <GraphicPropertyField
+              label={tr("표시 이름")}
+              shortLabel={tr("표시명")}
+            >
+              {(control) => (
+                <Input
+                  {...control}
+                  value={field.label}
+                  maxLength={160}
+                  disabled={!allowed}
+                  onChange={(event) => {
+                    const nextLabel = event.target.value;
+                    if (!nextLabel.trim()) return;
+                    onChange(
+                      updateGraphicField(doc, field.id, {
+                        id: field.id,
+                        label: nextLabel,
+                      }),
+                    );
+                  }}
+                />
+              )}
+            </GraphicPropertyField>
+          )}
           <div className="ga-field-connection">
             <GraphicPropertyField
               label={tr("연결할 입력")}

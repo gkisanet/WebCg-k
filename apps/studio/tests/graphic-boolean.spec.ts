@@ -482,7 +482,7 @@ test("여섯 화면 폭·큰 글자에서 결합 모달과 원본 편집·적용
 }, info) => {
   await editor(page);
   await shapes(page);
-  for (const width of [1920, 1440, 1280, 960, 820, 390]) {
+  for (const width of [1920, 1440, 1280, 1024, 820, 768]) {
     await page.setViewportSize({ width, height: 950 });
     await button(page, "도형 결합").click();
     await dialog(page)
@@ -494,17 +494,8 @@ test("여섯 화면 폭·큰 글자에서 결합 모달과 원본 편집·적용
     const box = await apply.boundingBox();
     expect(box?.x).toBeGreaterThanOrEqual(0);
     expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width);
-    if (width === 390) {
-      const compareBox = required(
-        await button(dialog(page), "원본 비교").boundingBox(),
-      );
-      const controlsBox = required(
-        await dialog(page).locator(".ga-boolean-controls").boundingBox(),
-      );
-      expect(compareBox.y + compareBox.height).toBeLessThanOrEqual(
-        controlsBox.y,
-      );
-      await page.screenshot({ path: info.outputPath("boolean-390.png") });
+    if (width === 768) {
+      await page.screenshot({ path: info.outputPath("boolean-768.png") });
     }
     await button(dialog(page), "취소").click();
   }

@@ -3,8 +3,29 @@ import { z } from "zod";
 const id = z.string().trim().min(1).max(160);
 // Stored resource identifiers are opaque; create/path schemas do not trim them.
 const storedId = z.string().min(1).max(160);
+export const programSlotFieldSchema = z.strictObject({
+  key: id,
+  label: id,
+  type: z.enum(["text", "image"]),
+  required: z.boolean().optional(),
+});
+export type ProgramSlotField = z.infer<typeof programSlotFieldSchema>;
 export const programSlotsSchema = z
-  .array(z.strictObject({ id, name: id }))
+  .array(
+    z.strictObject({
+      id,
+      name: id,
+      fields: z
+        .array(programSlotFieldSchema)
+        .max(20)
+        .refine(
+          (fields) =>
+            new Set(fields.map((field) => field.key)).size === fields.length,
+          "용도 입력 키가 중복되었습니다.",
+        )
+        .optional(),
+    }),
+  )
   .max(500)
   .refine(
     (slots) => new Set(slots.map((slot) => slot.id)).size === slots.length,

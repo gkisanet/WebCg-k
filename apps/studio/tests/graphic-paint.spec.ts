@@ -362,13 +362,8 @@ test("여섯 화면 폭과 큰 글자에서 채우기 팝오버의 입력·적�
   page,
 }, info) => {
   await editor(page);
-  for (const width of [1920, 1440, 1280, 960, 820, 390]) {
+  for (const width of [1920, 1440, 1280, 1024, 820, 768]) {
     await page.setViewportSize({ width, height: 1000 });
-    if (width <= 1000)
-      await page
-        .getByRole("navigation", { name: "편집 패널" })
-        .getByRole("button", { name: "속성", exact: true })
-        .click();
     await openPaint(page);
     await button(page, "색상 마커 추가").click();
     const box = await paintDialog(page).boundingBox();

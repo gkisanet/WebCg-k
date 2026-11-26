@@ -6,6 +6,7 @@ import {
   Group,
   ImagePlus,
   Layers,
+  Link2,
   Lock,
   RectangleEllipsis,
   Square,
@@ -42,6 +43,18 @@ export function GraphicLayers({
   const positions = new Map(
     doc.elements.map((node, index) => [node.id, index]),
   );
+  const fieldsById = new Map((doc.fields ?? []).map((f) => [f.id, f]));
+  const motionStepsByNode = new Map<
+    string,
+    { stepNumber: number; kind: "enter" | "change" | "exit" }[]
+  >();
+  (doc.motion?.steps ?? []).forEach((step, idx) => {
+    for (const track of step.tracks) {
+      const list = motionStepsByNode.get(track.nodeId) ?? [];
+      list.push({ stepNumber: idx + 1, kind: track.kind });
+      motionStepsByNode.set(track.nodeId, list);
+    }
+  });
   const render = (
     parent: string | undefined,
     depth: number,
@@ -241,6 +254,32 @@ export function GraphicLayers({
               {node.name || tr("이름 없는 요소")}
             </span>
           </button>
+          {(node.fieldId && fieldsById.has(node.fieldId)) ||
+          motionStepsByNode.has(node.id) ? (
+            <span className="ga-layer-badges" aria-hidden="true">
+              {node.fieldId && fieldsById.has(node.fieldId) && (
+                <span
+                  className="ga-layer-link-badge"
+                  title={tr("큐시트 입력 연결: {{value0}}", {
+                    value0: fieldsById.get(node.fieldId)?.label ?? "",
+                  })}
+                >
+                  <Link2 size={10} />
+                </span>
+              )}
+              {(motionStepsByNode.get(node.id) ?? [])
+                .slice(0, 2)
+                .map((badge) => (
+                  <span
+                    key={`${badge.stepNumber}-${badge.kind}`}
+                    className="ga-layer-step-badge"
+                    data-kind={badge.kind}
+                  >
+                    {badge.stepNumber}
+                  </span>
+                ))}
+            </span>
+          ) : null}
           <button
             type="button"
             className="ga-layer-control"

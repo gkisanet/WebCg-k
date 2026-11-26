@@ -236,3 +236,33 @@ test("사진 입력도 관리하고 새 게시본의 입력 변경은 기존 게
     path: info.outputPath("field-publication-readonly.png"),
   });
 });
+
+test("원클릭 큐시트 변경 토글과 인라인 표시명, 왼쪽 슬롯 칩이 연동된다", async ({
+  page,
+}) => {
+  await editor(page);
+  await button(page, "텍스트").click();
+  const toggle = page.getByRole("switch", {
+    name: "큐시트에서 내용 변경",
+    exact: true,
+  });
+  await expect(toggle).toHaveAttribute("aria-checked", "false");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-checked", "true");
+  const labelInput = page.getByRole("textbox", {
+    name: "표시 이름",
+    exact: true,
+  });
+  await expect(labelInput).toBeVisible();
+  await labelInput.fill("앵커 직함");
+  await expect(connection(page).locator("option:checked")).toHaveText(
+    "앵커 직함",
+  );
+  const chips = page.getByRole("region", {
+    name: "큐시트 입력 항목",
+    exact: true,
+  });
+  await expect(chips).toContainText("앵커 직함");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-checked", "false");
+});

@@ -901,6 +901,9 @@ function EntryFields({
   const [draft, setDraft] = useState(
     () => entryDrafts.get(draftKey) ?? current,
   );
+  const [hoveredFieldId, setHoveredFieldId] = useState<string | null>(null);
+  const [focusedFieldId, setFocusedFieldId] = useState<string | null>(null);
+  const activeFieldId = hoveredFieldId ?? focusedFieldId;
   const dirty = JSON.stringify(draft) !== JSON.stringify(current);
   const values = editable ? draft : current;
   const graphic = data.graphics.find((item) => item.id === entry.ref.graphicId);
@@ -1005,7 +1008,12 @@ function EntryFields({
         }}
       >
         {document && (
-          <CueFieldPage fields={fields}>
+          <CueFieldPage
+            fields={fields}
+            activeFieldId={activeFieldId}
+            onFieldHover={setHoveredFieldId}
+            onFieldFocus={setFocusedFieldId}
+          >
             {(field) => {
               const value = inputValue(
                 document,

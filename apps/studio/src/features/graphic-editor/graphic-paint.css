@@ -357,12 +357,6 @@ button.ga-color-value:hover:not(:disabled) {
   border-radius: 3px;
 }
 
-@media (max-width: 680px) {
-  .ga-paint-popover {
-    width: min(330px, calc(100vw - 24px));
-  }
-}
-
 @media (pointer: coarse) {
   .ga-paint-stop {
     width: 24px;

@@ -2,9 +2,12 @@ import {
   findProgramDesignSourceMapping,
   type ProgramDesignMapping,
   type ProgramDesignRelease,
+  type ProgramSlotField,
   programDesignConnectionIssues,
   programDesignInputIssues,
   programDesignMappingSchema,
+  programSlotSchemaIssues,
+  programSlotsSchema,
   remapProgramDesignData,
   validateProgramDesignFieldBindings,
   walkElements,
@@ -383,4 +386,78 @@ it("blocks disconnected inputs but permits extra decorative text", () => {
   expect(
     programDesignConnectionIssues(f.targetPublication, f.target),
   ).toHaveLength(2);
+});
+
+describe("program slot schema", () => {
+  it("accepts optional canonical slot fields and rejects duplicate field keys", () => {
+    const legacy = programSlotsSchema.parse([
+      { id: "lower", name: "하단 자막" },
+    ]);
+    expect(legacy[0]?.fields).toBeUndefined();
+
+    const withFields = programSlotsSchema.parse([
+      {
+        id: "presenter",
+        name: "출연자",
+        fields: [
+          { key: "name", label: "이름", type: "text", required: true },
+          { key: "photo", label: "사진", type: "image" },
+        ],
+      },
+    ]);
+    expect(withFields[0]?.fields).toHaveLength(2);
+
+    expect(() =>
+      programSlotsSchema.parse([
+        {
+          id: "presenter",
+          name: "출연자",
+          fields: [
+            { key: "dup", label: "이름", type: "text" },
+            { key: "dup", label: "직함", type: "text" },
+          ],
+        },
+      ]),
+    ).toThrow("중복");
+  });
+
+  it("validates publications against slot fields by key, type, label, and order", () => {
+    const f = setup();
+    const slotFields: ProgramSlotField[] = [
+      { key: "person-name", label: "제목", type: "text", required: false },
+      { key: "person-photo", label: "사진", type: "image", required: false },
+    ];
+    for (const field of f.publication.definition.base.fields) {
+      if (field.id === "title-field") {
+        field.label = "제목";
+        field.required = false;
+      }
+      if (field.id === "photo-field") {
+        field.label = "사진";
+        field.required = false;
+      }
+    }
+    expect(
+      programSlotSchemaIssues(f.publication, f.source, slotFields),
+    ).toEqual([]);
+
+    const missing = programSlotSchemaIssues(f.publication, f.source, [
+      ...slotFields,
+      { key: "extra", label: "소속", type: "text" },
+    ]);
+    expect(
+      missing.some((msg) => msg.includes("소속") && msg.includes("누락")),
+    ).toBe(true);
+
+    const wrongType = programSlotSchemaIssues(f.publication, f.source, [
+      { key: "person-name", label: "제목", type: "image", required: false },
+      { key: "person-photo", label: "사진", type: "image", required: false },
+    ]);
+    expect(wrongType.some((msg) => msg.includes("종류가 다릅니다"))).toBe(true);
+
+    const extraField = programSlotSchemaIssues(f.publication, f.source, [
+      slotFields[0] as ProgramSlotField,
+    ]);
+    expect(extraField.some((msg) => msg.includes("추가 입력"))).toBe(true);
+  });
 });
