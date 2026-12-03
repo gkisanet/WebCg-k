@@ -5,6 +5,7 @@ import {
   liveOutputStateSchema,
 } from "@webcg/contracts";
 import { useEffect, useState } from "react";
+import { LiveHtmlSandboxLayer } from "./LiveHtmlSandboxLayer";
 import "./live-studio.css";
 
 /**
@@ -70,40 +71,53 @@ export function LiveStudioOutputPage() {
     <main
       className="ls-output-window"
       data-has-output={card ? "true" : "false"}
+      data-render-engine={card?.htmlGraphic ? "html-sandbox" : "plain-card"}
       aria-live="polite"
     >
       <div className="ls-output-stage">
-        {card && zoneRect && state && (
-          <div
-            className="ls-overlay-slot"
-            data-zone={card.zone}
-            style={{
-              left: `${zoneRect.x * 100}%`,
-              top: `${zoneRect.y * 100}%`,
-              width: `${zoneRect.width * 100}%`,
-              height: `${zoneRect.height * 100}%`,
-            }}
-          >
+        {card && state && card.htmlGraphic ? (
+          <LiveHtmlSandboxLayer
+            key={`${card.id}:${card.htmlGraphic.revision}:${state.revision}`}
+            document={card.htmlGraphic}
+            action={exiting ? "out" : "show"}
+          />
+        ) : (
+          card &&
+          zoneRect &&
+          state && (
             <div
-              className="ls-cg-card"
-              data-theme={state.styleTheme}
-              data-kind={card.kind}
-              data-exiting={exiting ? "true" : "false"}
+              className="ls-overlay-slot"
+              data-zone={card.zone}
+              style={{
+                left: `${zoneRect.x * 100}%`,
+                top: `${zoneRect.y * 100}%`,
+                width: `${zoneRect.width * 100}%`,
+                height: `${zoneRect.height * 100}%`,
+              }}
             >
-              {(card.badge || card.author) && (
-                <div className="ls-cg-top">
-                  {card.badge && (
-                    <span className="ls-cg-badge">{card.badge}</span>
-                  )}
-                  {card.author && (
-                    <span className="ls-cg-author">{card.author}</span>
-                  )}
-                </div>
-              )}
-              <strong className="ls-cg-headline">{card.headline}</strong>
-              {card.subtext && <p className="ls-cg-subtext">{card.subtext}</p>}
+              <div
+                className="ls-cg-card"
+                data-theme={state.styleTheme}
+                data-kind={card.kind}
+                data-exiting={exiting ? "true" : "false"}
+              >
+                {(card.badge || card.author) && (
+                  <div className="ls-cg-top">
+                    {card.badge && (
+                      <span className="ls-cg-badge">{card.badge}</span>
+                    )}
+                    {card.author && (
+                      <span className="ls-cg-author">{card.author}</span>
+                    )}
+                  </div>
+                )}
+                <strong className="ls-cg-headline">{card.headline}</strong>
+                {card.subtext && (
+                  <p className="ls-cg-subtext">{card.subtext}</p>
+                )}
+              </div>
             </div>
-          </div>
+          )
         )}
       </div>
     </main>

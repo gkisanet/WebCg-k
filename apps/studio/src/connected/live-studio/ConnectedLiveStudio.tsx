@@ -8,8 +8,11 @@ import {
   LIVE_CAMERA_PRESETS,
   type LiveCameraPreset,
   type LiveFeedEvent,
+  type LiveHtmlDocument,
   type LiveOutputPublish,
   type LiveProposal,
+  type LiveQueueItem,
+  liveHtmlDocumentSchema,
   liveOutputChannelReceiptSchema,
   type PlayoutSummary,
 } from "@webcg/contracts";
@@ -21,6 +24,11 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import {
+  applyHtmlAiResponse,
+  type HtmlAiConfig,
+} from "../../features/html-editor/html-ai";
+import type { LiveHtmlGenerateParams } from "../../features/live-studio/LiveHtmlStudioDialog";
 import { LiveStudioSurface } from "../../features/live-studio/LiveStudioSurface";
 import { tr, useLocale } from "../../i18n";
 import {
@@ -29,6 +37,7 @@ import {
   type PublicationSummary,
 } from "../../services/api";
 import { pages } from "../../shell/navigation-catalog";
+import { useProductHtmlAi } from "../ai/html-ai";
 import { useWorkspaceApi } from "../context";
 import { type CueAiConfig, cueAiPost } from "../cuesheet/cuesheet-ai-client";
 import type { CueAiDraftResponse } from "../cuesheet/cuesheet-ai-draft";
@@ -76,7 +85,9 @@ export function ConnectedLiveStudio() {
   const [projects, setProjects] = useState<PlayoutSummary[]>([]);
   const [selectedProjectId, setSelectedProjectId] = useState("");
   const [aiConfig, setAiConfig] = useState<CueAiConfig | null>(null);
+  const [htmlAiConfig, setHtmlAiConfig] = useState<HtmlAiConfig | null>(null);
   const [templates, setTemplates] = useState<CatalogTemplate[]>([]);
+  const htmlAi = useProductHtmlAi(api);
 
   // 보안 규칙: OBS 실시간 투명 출력 URL에는 단기 #key= 토큰이 포함되므로
   // React 메모리 상태에만 일시 보관하고 localStorage/sessionStorage에 저장하지 않습니다.
@@ -129,6 +140,19 @@ export function ConnectedLiveStudio() {
       setAiConfig(null);
     }
 
+    if (api.allowed("draft.edit")) {
+      void htmlAi
+        .config(abort.signal)
+        .then((cfg) => {
+          if (!abort.signal.aborted) setHtmlAiConfig(cfg);
+        })
+        .catch(() => {
+          if (!abort.signal.aborted) setHtmlAiConfig(null);
+        });
+    } else {
+      setHtmlAiConfig(null);
+    }
+
     void Promise.all([
       libraryPages<PublicationSummary>(api, "/publications", abort.signal, 50),
       libraryPages<HtmlPublicationSummary>(
@@ -166,7 +190,7 @@ export function ConnectedLiveStudio() {
       });
 
     return () => abort.abort();
-  }, [api]);
+  }, [api, htmlAi]);
 
   // Pro 송출대 바로가기용 프로젝트 선택을 갱신합니다 (직접 OBS 릴레이 채널은 독립 유지).
   const handleSelectProject = useCallback((id: string) => {
@@ -358,6 +382,102 @@ export function ConnectedLiveStudio() {
     [api],
   );
 
+  const serverHtmlAiAvailable = Boolean(
+    htmlAiConfig?.enabled &&
+      htmlAiConfig.defaultModelId &&
+      api.allowed("draft.edit"),
+  );
+
+  // 5단계: Phase 3 — 서버 HTML AI(/ai/html/generate)로 카메라 안전 영역 맞춤형 HTML 모션을 생성합니다.
+  const handleServerGenerateHtml = useCallback(
+    async (
+      params: LiveHtmlGenerateParams,
+    ): Promise<{ document: LiveHtmlDocument; reply?: string } | null> => {
+      if (!serverHtmlAiAvailable || !htmlAiConfig?.defaultModelId) return null;
+      const controller = new AbortController();
+      const requestId = crypto.randomUUID();
+      const targetId = params.baseDocument.layout.selectedIds[0] ?? "lower";
+      const promptParts = [
+        `카메라 구도(${LIVE_CAMERA_PRESETS[params.cameraPreset].name}) 안전 영역(${targetId}) 안에서`,
+        `테마(${params.styleTheme}), 모션 스타일(${params.motionStyle})로 방송용 HTML 모션 그래픽을 제작해 주세요.`,
+        `핵심 문구: "${params.item.headline}"`,
+        params.item.subtext ? `보조 설명: "${params.item.subtext}"` : "",
+        params.instruction.trim()
+          ? `추가 연출 지시: ${params.instruction.trim()}`
+          : "",
+        "기존 data-field(badge, author, headline, subtext) 바인딩과 show/out/settle WAAPI 훅을 유지하세요.",
+      ]
+        .filter(Boolean)
+        .join(" ");
+      try {
+        const result = await htmlAi.generate(
+          htmlAiConfig,
+          {
+            requestId,
+            modelId: htmlAiConfig.defaultModelId,
+            request: promptParts,
+            document: params.baseDocument,
+            brief: params.styleBrief,
+            target: targetId,
+            testValues: params.baseDocument.values,
+            runtime: { step: "main", error: "", outdated: false },
+            history: [],
+            recent: [],
+            earlier: [],
+            previousFailure: null,
+          },
+          controller.signal,
+        );
+        const applied = applyHtmlAiResponse(
+          params.baseDocument,
+          result.proposal,
+          requestId,
+        );
+        const validated = liveHtmlDocumentSchema.parse(applied.doc);
+        return { document: validated, reply: applied.reply };
+      } catch {
+        return null;
+      }
+    },
+    [htmlAi, htmlAiConfig, serverHtmlAiAvailable],
+  );
+
+  // 6단계: 생성된 AI HTML 모션 그래픽을 작업공간 HTML 그래픽 라이브러리(/catalog/html)에 저장합니다.
+  const handleSaveHtmlToLibrary = useCallback(
+    async (item: LiveQueueItem, document: LiveHtmlDocument) => {
+      if (!api.allowed("draft.edit")) {
+        throw new Error(
+          tr("HTML 그래픽 라이브러리에 저장할 편집 권한이 필요합니다."),
+        );
+      }
+      const validated = liveHtmlDocumentSchema.parse(document);
+      validateCatalog(
+        api,
+        await api.json<CatalogRecord>(
+          "/catalog/html",
+          "POST",
+          {
+            id: crypto.randomUUID(),
+            scope: "private",
+            value: {
+              kind: "html" as const,
+              title: (item.title || item.headline).slice(0, 120),
+              description: "라이브 퀵 스튜디오 AI HTML 모션 그래픽",
+              width: validated.layout.grid.width,
+              height: validated.layout.grid.height,
+              programId: null,
+              document: validated,
+              html: validated.html,
+            },
+          },
+          crypto.randomUUID(),
+        ),
+        "html",
+      );
+    },
+    [api],
+  );
+
   const simpleMenuActive = useMemo(
     () => isSimpleCreatorMenu(menu.hidden),
     [menu.hidden],
@@ -410,6 +530,13 @@ export function ConnectedLiveStudio() {
       ]}
       serverAiAvailable={serverAiAvailable}
       onServerSuggest={serverAiAvailable ? handleServerSuggest : undefined}
+      serverHtmlAiAvailable={serverHtmlAiAvailable}
+      onServerGenerateHtml={
+        serverHtmlAiAvailable ? handleServerGenerateHtml : undefined
+      }
+      onSaveHtmlToLibrary={
+        api.allowed("draft.edit") ? handleSaveHtmlToLibrary : undefined
+      }
       availableTemplates={availableTemplates}
       projects={projectOptions}
       selectedProjectId={selectedProjectId}

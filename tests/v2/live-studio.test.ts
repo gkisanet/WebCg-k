@@ -1,16 +1,21 @@
 import {
+  applyLiveHtmlPatch,
+  buildLiveHtmlMcpPrompt,
   buildLiveStudioMcpPrompt,
   buildLiveStudioOutputUrl,
   cueDraftToLiveProposals,
+  findLiveHtmlSecurityIssue,
   generateLocalLiveProposals,
   isYouTubeQuestion,
   LIVE_CAMERA_PRESETS,
+  LIVE_HTML_MOTION_STYLES,
   liveFeedEventSchema,
   liveOutputPublishSchema,
   liveOutputStateSchema,
   liveProposalImportSchema,
   parseYouTubeChatLines,
   parseYouTubeVideoId,
+  synthesizeLiveHtmlDocument,
   youtubeLiveMessageSchema,
   youtubeMessagesToLiveProposals,
 } from "@webcg/contracts";
@@ -294,5 +299,114 @@ describe("live-studio contracts & proposal pipeline", () => {
     expect(proposals[0]?.status).toBe("pending");
     expect(proposals[1]?.author).toBe("별빛관측자");
     expect(proposals[1]?.badge).toBe("Q&A");
+  });
+
+  it("synthesizes camera-safe HtmlDocument across all 4 motion styles and validates relay payload", () => {
+    for (const styleId of Object.keys(LIVE_HTML_MOTION_STYLES) as Array<
+      keyof typeof LIVE_HTML_MOTION_STYLES
+    >) {
+      const doc = synthesizeLiveHtmlDocument({
+        cameraPreset: "slide-host",
+        zone: "side",
+        kind: "data-card",
+        styleTheme: "studio-dark",
+        motionStyle: styleId,
+        headline: "태양광 효율 28.4%",
+        subtext: "2026 에너지 리포트",
+        badge: "DATA",
+        revision: `rev-${styleId}`,
+      });
+      expect(doc.layout.selectedIds).toEqual(["side"]);
+      expect(doc.layout.grid.width).toBe(1920);
+      expect(doc.layout.grid.height).toBe(1080);
+      expect(doc.playoutMotion).toEqual({ in: true, out: true });
+      expect(doc.values.headline).toBe("태양광 효율 28.4%");
+      expect(findLiveHtmlSecurityIssue(doc)).toBeNull();
+
+      // Validated round-trip inside OBS relay publish payload
+      const published = liveOutputPublishSchema.parse({
+        cameraPreset: "slide-host",
+        styleTheme: "studio-dark",
+        action: "take",
+        card: {
+          id: `card-${styleId}`,
+          kind: "data-card",
+          zone: "side",
+          headline: "태양광 효율 28.4%",
+          subtext: "2026 에너지 리포트",
+          badge: "DATA",
+          htmlStyle: styleId,
+          htmlGraphic: doc,
+        },
+      });
+      expect(published.card?.htmlGraphic?.revision).toBe(`rev-${styleId}`);
+    }
+  });
+
+  it("blocks unsafe external scripts, iframes, inline event handlers, and @import in AI/MCP HTML patches", () => {
+    const base = synthesizeLiveHtmlDocument({
+      cameraPreset: "two-shot",
+      zone: "lower",
+      kind: "lower-third",
+      styleTheme: "broadcast-clean",
+      headline: "게스트 궤도",
+      subtext: "과학 커뮤니케이터",
+      revision: "rev-base",
+    });
+
+    const validPatched = applyLiveHtmlPatch(
+      base,
+      {
+        html: '<section class="custom"><h1 data-field="headline"></h1></section>',
+        css: ":host{font-family:'WebCG Preview',sans-serif;} .custom{color:#fff;}",
+        js: "export default () => ({ settle: () => {} });",
+      },
+      "rev-mcp-1",
+    );
+    expect(validPatched.revision).toBe("rev-mcp-1");
+    expect(validPatched.html).toContain("custom");
+
+    expect(() =>
+      applyLiveHtmlPatch(base, {
+        html: '<div class="x"><script src="https://evil.example/a.js"></script></div>',
+        css: "",
+        js: "",
+      }),
+    ).toThrow();
+    expect(() =>
+      applyLiveHtmlPatch(base, {
+        html: '<div onclick="alert(1)" data-field="headline"></div>',
+        css: "",
+        js: "",
+      }),
+    ).toThrow();
+    expect(() =>
+      applyLiveHtmlPatch(base, {
+        html: '<div data-field="headline"></div>',
+        css: '@import url("https://evil.example/x.css");',
+        js: "",
+      }),
+    ).toThrow();
+    expect(() =>
+      applyLiveHtmlPatch(base, {
+        html: '<img src="https://evil.example/p.png" />',
+        css: "",
+        js: "",
+      }),
+    ).toThrow();
+
+    const prompt = buildLiveHtmlMcpPrompt({
+      cameraPreset: "two-shot",
+      zone: "lower",
+      styleTheme: "studio-dark",
+      styleBrief: "유튜브 과학 토크쇼",
+      instruction: "좌측에서 네온 블루 라인이 스윽 들어오는 자막",
+      headline: "블랙홀 사건의 지평선",
+      subtext: "빛조차 탈출할 수 없는 경계",
+      badge: "SCIENCE",
+    });
+    expect(prompt).toContain("1690×173px");
+    expect(prompt).toContain("블랙홀 사건의 지평선");
+    expect(prompt).toContain("WebCG Preview");
   });
 });

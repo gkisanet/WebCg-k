@@ -1,6 +1,6 @@
 # ADR: AI-First 라이브 퀵 스튜디오 (Creator Live Hub)
 
-- 상태: Phase 1 ~ 2 구현 완료
+- 상태: Phase 1 ~ 3 구현 완료
 - 대상: `packages/contracts/src/live-studio.ts`, `apps/api/src/live-studio-relay.ts`, `apps/renderer/src/LiveStudioOutput.ts`, `apps/studio/src/features/live-studio/*`, `apps/studio/src/connected/live-studio/ConnectedLiveStudio.tsx`
 - 관련 문서: [구조 설명](ARCHITECTURE.md) · [에디터·워크플로우 ADR](EDITOR-WORKFLOW-ADR.md) · [검증 범위](VALIDATION.md)
 
@@ -108,18 +108,39 @@ Phase 1의 Confirm Gate 위에 실제 라이브 현장에서 바로 쓸 수 있�
 
 ---
 
-## 5. 보안 검증 체크리스트 (Security Verification)
+## 5. Phase 3 AI 동적 HTML 모션 그래픽 루프 (End-to-End Automation)
 
-1. **XSS 및 HTML 인젝션 방지:** 비정형 피드, 시청자 유튜브 채팅, 실시간 STT 발화, 외부 AI JSON 등 모든 입력은 `liveFeedEventSchema` / `liveProposalImportSchema` / `liveOutputPublishSchema` / `youtubeLiveMessageSchema`로 엄격한 Zod 검증을 거칩니다. 스튜디오 UI는 React JSX 자동 이스케이프, 독립 렌더러(`LiveStudioOutput.ts`)는 전량 `textContent` DOM 노드만 사용합니다(`dangerouslySetInnerHTML`, `innerHTML` 미사용).
-2. **OBS 출력 접속 키 및 릴레이 격리:** `POST /api/v2/workspaces/:workspaceId/live-studio/channels`로 발급된 256비트 읽기 키는 서버에 SHA-256 해시로만 저장하고 `crypto.timingSafeEqual`로 상수 시간 검증합니다. URL에서는 `#key=` 프래그먼트에만 배치해 HTTP 로그·Referer 유출을 차단하며, React 메모리 상태에만 일시 보관하고 `localStorage`/`sessionStorage`에 기록하지 않습니다. 또한 워크스페이스 ID 일치를 매 쓰기 요청마다 확인해 크로스 워크스페이스 IDOR을 차단합니다.
-3. **YouTube URL SSRF·키 유출 차단:** `parseYouTubeVideoId`는 `youtube.com`, `www.youtube.com`, `m.youtube.com`, `youtu.be` 호스트와 11자리 영상 ID만 화이트리스트 허용하며, Google API 엔드포인트(`https://www.googleapis.com/youtube/v3/...`)에만 요청합니다. YouTube API 키 역시 브라우저 메모리에만 임시 보관합니다.
-4. **카메라 참고 캡처 파일 검증:** 스튜디오 카메라 스크린샷 미리보기는 `image/png`, `image/jpeg`, `image/webp` MIME 화이트리스트와 `10MB` 크기 상한을 적용하며, 브라우저 로컬 `ObjectURL`은 교체·언마운트 시 `URL.revokeObjectURL`로 즉시 해제합니다.
-5. **권한 실패 안전(Fail-Closed RBAC):** 서버 AI 제안은 `cuesheet.edit`, OBS 릴레이 채널 발급·송출 상태 푸시는 `playout.rehearse`, 그리드 저장은 `draft.edit` 권한을 각각 확인하며 권한이 없으면 차단합니다.
-6. **입력 중 단축키 오송출 방지:** `Space` 키의 `TAKE` 송출 단축키는 `INPUT`, `TEXTAREA`, `SELECT`, `BUTTON`, `contentEditable` 및 열린 모달 내부에서는 무조건 무시하여 자막 입력 중 의도치 않은 송출을 차단합니다.
+단순 고정형 텍스트 자막 카드의 시각적 한계를 넘어, **카메라 안전 영역에 맞춘 맞춤형 HTML/WAAPI 모션 그래픽을 AI로 즉시 생성·검증·송출**하는 End-to-End 루프를 구축했습니다.
+
+### 5.1 아키텍처 선택 (Why: 기존 `@webcg/scene/html-runtime` 샌드박스 재사용)
+
+- **트레이드오프:** AI가 생성한 HTML/CSS/JS 코드를 스튜디오나 OBS 렌더러의 메인 DOM에 직접 주입(`innerHTML` 등)하면 단 한 번의 프롬프트 인젝션이나 오작동으로 전체 방송 UI와 인증 세션이 탈취되거나 멈출 수 있습니다.
+- **결정:** WebCg-k가 이미 검증해 둔 **`@webcg/scene/html-runtime` (`HtmlRuntimeClient`)**를 스튜디오 모니터(`LiveStudioMonitor`), AI HTML 모션 스튜디오 미리보기(`LiveHtmlStudioDialog`), 로컬 투명 출력창(`/live-output/`), 그리고 독립 OBS 렌더러(`apps/renderer/src/LiveStudioOutput.ts`) **4곳 모두에 동일하게 통합**했습니다.
+  - 모든 AI/MCP HTML 그래픽은 **불투명 오리진(`origin === "null"`), `sandbox="allow-scripts"`, `referrerPolicy="no-referrer"`, nonce 검증 `MessageChannel`** 내부에서 실행됩니다.
+  - 일반 카드 송출 시에는 초경량 Vanilla DOM 렌더러를 유지하고, `htmlGraphic`이 부착된 항목만 `@webcg/scene/html-runtime`을 동적 임포트하여 초기 로드 비용을 최소화했습니다.
+
+### 5.2 이중 생성 경로 + Pro 라이브러리 승격
+
+1. **서버 HTML AI (`/api/v2/workspaces/:id/ai/html/generate`) + 무키 로컬 합성 폴백:** 연결 모드에서 `draft.edit` 권한과 서버 HTML AI 모델이 설정되어 있으면 카메라 안전 영역(`1920×1080` 타깃 픽셀 박스)·스타일 브리프·사용자 연출 지시를 넘겨 맞춤형 패치를 생성합니다. 미설정·장애·데모 모드에서는 `synthesizeLiveHtmlDocument`가 4종 방송 모션(`키네틱 와이프`, `글래스 펄스`, `에디토리얼 리빌`, `데이터 인포 바`)과 WAAPI `show`/`out`/`settle` 훅을 즉시 합성합니다.
+2. **외부 AI / Claude / Antigravity / WebCG MCP 패치 루프:** `LiveHtmlStudioDialog`에서 정확한 픽셀 좌표와 `data-field` 규격이 포함된 HTML 프롬프트를 복사하고, `{ html, css, js }` 패치를 `applyLiveHtmlPatch` 보안 필터와 샌드박스 실시간 미리보기로 검증한 뒤 곧장 큐 항목에 적용할 수 있습니다.
+3. **HTML 그래픽 라이브러리 저장 (`/catalog/html`):** 라이브 중 만든 모션 그래픽을 원클릭으로 작업공간 HTML 라이브러리에 저장해, 방송 후 Pro HTML 에디터(`/html-graphics/:id/edit`)에서 영구 자산으로 다듬을 수 있습니다.
 
 ---
 
-## 6. 향후 로드맵 (Phase 3)
+## 6. 보안 검증 체크리스트 (Security Verification)
 
-- **Phase 3 (AI 동적 HTML 그래픽 루프):** 카메라 안전 영역 좌표와 채널 스타일 브리프를 WebCG MCP / HTML AI에 전달해, 승인 시점에 맞춤형 HTML 모션 그래픽을 즉시 생성·게시·송출하는 End-to-End 자동화.
-- **실장비 검증 항목 (별도 현장 검증 필요):** OBS Studio 실제 CEF 브라우저 소스 장시간 Alpha 합성 안정성, 실제 YouTube 라이브 방송의 프로덕션 API 쿼터 및 채팅 폭주 부하 테스트, 현장 마이크 잡음 환경에서의 Web Speech 인식률 점검.
+1. **XSS 및 AI 생성 HTML 샌드박스 격리:** 비정형 피드·채팅·STT·외부 AI JSON은 엄격한 Zod 스키마로 검증하며, 기본 카드는 React JSX/`textContent`만 사용합니다. Phase 3 동적 HTML 그래픽은 `findLiveHtmlSecurityIssue`가 `<script>`, `<iframe>`, `<object>`, `<embed>`, `<link>`, `<form>`, 인라인 `on*=` 속성, CSS `@import`/외부 `url(...)`, 외부 `<img src="http...">` 및 120KB 초과 페이로드를 사전 차단하며, 실행은 항상 불투명 오리진 `sandbox="allow-scripts"` iframe(`@webcg/scene/html-runtime`)으로 완전 격리합니다.
+2. **OBS 출력 접속 키 및 릴레이 메모리 격리:** `POST /api/v2/workspaces/:workspaceId/live-studio/channels`로 발급된 256비트 읽기 키는 서버에 SHA-256 해시로만 저장하고 `crypto.timingSafeEqual`로 상수 시간 검증합니다. URL에서는 `#key=` 프래그먼트에만 배치해 HTTP 로그·Referer 유출을 차단하며, React 메모리 상태에만 일시 보관하고 `localStorage`/`sessionStorage`에 기록하지 않습니다. 또한 채널 상한(200)과 HTML 코드 상한(120KB)으로 릴레이 메모리 사용량을 엄격히 제한하고, 워크스페이스 ID 일치를 매 쓰기 요청마다 확인해 IDOR을 차단합니다.
+3. **YouTube URL SSRF·키 유출 차단:** `parseYouTubeVideoId`는 `youtube.com`, `www.youtube.com`, `m.youtube.com`, `youtu.be` 호스트와 11자리 영상 ID만 화이트리스트 허용하며, Google API 엔드포인트(`https://www.googleapis.com/youtube/v3/...`)에만 요청합니다. YouTube API 키 역시 브라우저 메모리에만 임시 보관합니다.
+4. **카메라 참고 캡처 파일 검증:** 스튜디오 카메라 스크린샷 미리보기는 `image/png`, `image/jpeg`, `image/webp` MIME 화이트리스트와 `10MB` 크기 상한을 적용하며, 브라우저 로컬 `ObjectURL`은 교체·언마운트 시 `URL.revokeObjectURL`로 즉시 해제합니다.
+5. **권한 실패 안전(Fail-Closed RBAC):** 서버 AI 큐시트 제안은 `cuesheet.edit`, 서버 HTML AI 생성·그리드/HTML 라이브러리 저장은 `draft.edit`, OBS 릴레이 채널 발급·송출 상태 푸시는 `playout.rehearse` 권한을 각각 확인하며 권한이 없으면 차단합니다.
+6. **입력 중 단축키 오송출 방지 및 Confirm Gate:** `Space` 키의 `TAKE` 송출 단축키는 `INPUT`, `TEXTAREA`, `SELECT`, `BUTTON`, `contentEditable` 및 열린 모달 내부에서는 무조건 무시합니다. "승인 시 HTML 모션 자동 생성"을 켜도 그래픽은 대기 큐에만 머물며 운영자 `TAKE` 전에는 절대 자동 송출되지 않습니다.
+
+---
+
+## 7. 실장비 현장 검증 항목 (소프트웨어 테스트 외 별도 검증 필요)
+
+- OBS Studio 실제 CEF 브라우저 소스에서의 샌드박스 HTML WAAPI 모션 60fps 프레임 드롭 및 장시간 Alpha 투명 합성 안정성
+- 실제 YouTube 라이브 방송의 프로덕션 Data API v3 쿼터 및 대규모 채팅 유입 부하 테스트
+- 현장 방송 마이크·배경 소음 환경에서의 Web Speech API 인식률 및 지연 측정
+- 프로덕션 LLM API 응답 지연(2~15초) 중 라이브 오퍼레이터의 실시간 `TAKE` 큐 전환 체감 검증

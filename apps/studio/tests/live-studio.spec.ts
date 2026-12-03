@@ -193,12 +193,81 @@ test("라이브 퀵 스튜디오: 카메라 구도 · AI 피드 제안 · Confir
   // Studio에서 CUT -> 투명 출력창 자막이 즉시 소거되어야 함
   await transport.getByRole("button", { name: "CUT", exact: true }).click();
   await expect(outputPage.locator(".ls-cg-card")).toHaveCount(0);
-  await outputPage.close();
 
-  // 데스크톱 1440x1000 Phase 2 커넥터 스트립 포함 최종 스크린샷 캡처
+  // 8-1. Phase 3: AI 동적 HTML 모션 스튜디오 -> 샌드박스 iframe 생성·보안 패치 검증·라이브러리 저장·OBS 팝업 동기화
+  await page
+    .locator(".ls-queue-card")
+    .first()
+    .getByRole("button", { name: /HTML 모션 설정:/ })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "AI 동적 HTML 모션 스튜디오" }),
+  ).toBeVisible();
+  // 모달 내부 샌드박스 iframe이 정상 마운트되었는지 확인
+  await expect(
+    page.locator('.ls-html-stage iframe[sandbox="allow-scripts"]'),
+  ).toBeVisible();
+  await page.getByRole("button", { name: /데이터 인포 바/ }).click();
+  await page.getByRole("button", { name: "HTML 라이브러리 저장" }).click();
+  await expect(page.locator('[role="dialog"] .ls-notice-bar')).toContainText(
+    "HTML 그래픽 라이브러리에 저장했습니다",
+  );
+
+  // 외부 AI · MCP 패치 탭에서 위험한 <script> 태그는 차단되고 안전 패치는 수용되는지 확인
+  await page.getByRole("button", { name: "외부 AI · MCP 패치" }).click();
+  await page.getByLabel("HTML 모션 패치 JSON 붙여넣기").fill(
+    JSON.stringify({
+      html: '<div><script src="https://evil.example/x.js"></script></div>',
+      css: "",
+      js: "",
+    }),
+  );
+  await page
+    .getByRole("button", { name: "패치 보안 검사 및 미리보기" })
+    .click();
+  await expect(page.locator('[role="dialog"] .ls-alert')).toContainText(
+    "보안상",
+  );
+
+  // Phase 3 모달 스크린샷 캡처 후 큐 항목에 적용
+  await page.getByRole("button", { name: "AI 모션 생성" }).click();
   await page.screenshot({
-    path: "../../.local/v2/live-studio-preview/desktop-1440-phase2.png",
+    path: "../../.local/v2/live-studio-preview/desktop-1440-phase3-html-studio.png",
   });
+  await page.getByRole("button", { name: "큐 항목에 적용" }).click();
+  await expect(page.locator(".ls-queue-card").first()).toContainText("HTML");
+
+  // HTML 모션이 적용된 항목을 TAKE -> 스튜디오 모니터와 /live-output/ 팝업 모두 샌드박스 iframe으로 렌더링 확인
+  await page
+    .locator(".ls-queue-card")
+    .first()
+    .getByRole("button", { name: "TAKE", exact: true })
+    .click();
+  await expect(
+    page.locator('.ls-screen iframe[sandbox="allow-scripts"]'),
+  ).toBeVisible();
+  await expect(outputPage.locator(".ls-output-window")).toHaveAttribute(
+    "data-render-engine",
+    "html-sandbox",
+  );
+  await expect(
+    outputPage.locator('.ls-output-stage iframe[sandbox="allow-scripts"]'),
+  ).toBeVisible();
+  // WAAPI IN 모션 완료 시점 캡처
+  await page.waitForTimeout(550);
+  await outputPage.screenshot({
+    path: "../../.local/v2/live-studio-preview/live-output-popup-phase3-html.png",
+  });
+  await page.screenshot({
+    path: "../../.local/v2/live-studio-preview/desktop-1440-phase3-onair.png",
+  });
+
+  // CUT 시 샌드박스 iframe도 즉시 소거되는지 확인
+  await transport.getByRole("button", { name: "CUT", exact: true }).click();
+  await expect(
+    outputPage.locator('.ls-output-stage iframe[sandbox="allow-scripts"]'),
+  ).toHaveCount(0);
+  await outputPage.close();
 
   // 9. 간편 메뉴 모드 토글 및 복원
   await page.getByRole("button", { name: "간편 메뉴 모드" }).click();

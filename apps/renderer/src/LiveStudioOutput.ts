@@ -45,34 +45,42 @@ export function startLiveStudioOutput() {
 
   let outTimer: ReturnType<typeof setTimeout> | undefined;
   let lastRevision = -1;
+  let renderGeneration = 0;
+  let activeHtmlClient: {
+    command: (
+      op: "show" | "out" | "cut" | "settle",
+      payload?: unknown,
+    ) => Promise<unknown>;
+    destroy: () => void;
+  } | null = null;
+  let activeHtmlHost: HTMLDivElement | null = null;
+  let activeHtmlWidth = 1920;
 
-  function renderState(state: LiveOutputState) {
-    clearTimeout(outTimer);
-    if (state.revision < lastRevision && state.revision !== 0) return;
-    lastRevision = state.revision;
-
-    if (state.action === "cut" || state.action === "idle" || !state.card) {
-      stage.replaceChildren();
-      document.body.dataset.hasOutput = "false";
-      return;
+  const syncHtmlScale = () => {
+    if (!activeHtmlHost) return;
+    const width = stage.clientWidth;
+    if (width > 0) {
+      activeHtmlHost.style.transform = `scale(${width / activeHtmlWidth})`;
     }
+  };
+  const resizeObserver =
+    typeof ResizeObserver !== "undefined"
+      ? new ResizeObserver(syncHtmlScale)
+      : null;
+  resizeObserver?.observe(stage);
 
-    if (state.action === "out") {
-      const existing = stage.querySelector<HTMLElement>(".lso-card");
-      if (existing) {
-        existing.dataset.exiting = "true";
-        outTimer = setTimeout(() => {
-          stage.replaceChildren();
-          document.body.dataset.hasOutput = "false";
-        }, 240);
-      } else {
-        stage.replaceChildren();
-        document.body.dataset.hasOutput = "false";
-      }
-      return;
+  function teardownHtml() {
+    if (activeHtmlClient) {
+      try {
+        activeHtmlClient.destroy();
+      } catch {}
+      activeHtmlClient = null;
     }
+    activeHtmlHost = null;
+  }
 
-    // action === "take": render safe plain-text broadcast CG card at preset zone
+  function renderPlainCard(state: LiveOutputState) {
+    if (!state.card) return;
     const spec = LIVE_CAMERA_PRESETS[state.cameraPreset];
     const zoneRect =
       spec.zones.find((z) => z.zone === state.card?.zone) ?? spec.zones[0];
@@ -124,6 +132,109 @@ export function startLiveStudioOutput() {
     slot.append(card);
     stage.replaceChildren(slot);
     document.body.dataset.hasOutput = "true";
+    document.body.dataset.renderEngine = "plain-card";
+  }
+
+  async function renderSandboxedHtml(state: LiveOutputState, gen: number) {
+    const doc = state.card?.htmlGraphic;
+    if (!doc) return;
+    try {
+      const { buildHtmlRuntime, HtmlRuntimeClient } = await import(
+        "@webcg/scene/html-runtime"
+      );
+      if (gen !== renderGeneration) return;
+      const build = await buildHtmlRuntime(doc);
+      if (gen !== renderGeneration) return;
+
+      teardownHtml();
+      const layer = document.createElement("div");
+      layer.className = "lso-html-layer";
+      const scaleHost = document.createElement("div");
+      scaleHost.className = "lso-html-scale";
+      activeHtmlWidth = doc.layout.grid.width;
+      scaleHost.style.width = `${doc.layout.grid.width}px`;
+      scaleHost.style.height = `${doc.layout.grid.height}px`;
+      layer.append(scaleHost);
+      stage.replaceChildren(layer);
+      activeHtmlHost = scaleHost;
+      syncHtmlScale();
+
+      const client = new HtmlRuntimeClient(build, () => {
+        if (gen !== renderGeneration) return;
+        teardownHtml();
+        renderPlainCard(state);
+      });
+      client.frame.style.border = "0";
+      client.frame.style.display = "block";
+      client.frame.style.pointerEvents = "none";
+      activeHtmlClient = client;
+
+      const step = doc.steps[0]?.id ?? "main";
+      await client.mount(scaleHost, doc.values, { step, visible: false });
+      if (gen !== renderGeneration) {
+        client.destroy();
+        return;
+      }
+      await client.command("show", { step });
+      if (gen !== renderGeneration) return;
+      document.body.dataset.hasOutput = "true";
+      document.body.dataset.renderEngine = "html-sandbox";
+    } catch {
+      if (gen !== renderGeneration) return;
+      teardownHtml();
+      renderPlainCard(state);
+    }
+  }
+
+  function renderState(state: LiveOutputState) {
+    clearTimeout(outTimer);
+    if (state.revision < lastRevision && state.revision !== 0) return;
+    lastRevision = state.revision;
+    const gen = ++renderGeneration;
+
+    if (state.action === "cut" || state.action === "idle" || !state.card) {
+      teardownHtml();
+      stage.replaceChildren();
+      document.body.dataset.hasOutput = "false";
+      return;
+    }
+
+    if (state.action === "out") {
+      if (activeHtmlClient) {
+        const currentClient = activeHtmlClient;
+        void Promise.race([
+          currentClient.command("out").catch(() => {}),
+          new Promise((r) => setTimeout(r, 1200)),
+        ]).then(() => {
+          if (gen !== renderGeneration) return;
+          teardownHtml();
+          stage.replaceChildren();
+          document.body.dataset.hasOutput = "false";
+        });
+        return;
+      }
+      const existing = stage.querySelector<HTMLElement>(".lso-card");
+      if (existing) {
+        existing.dataset.exiting = "true";
+        outTimer = setTimeout(() => {
+          if (gen !== renderGeneration) return;
+          stage.replaceChildren();
+          document.body.dataset.hasOutput = "false";
+        }, 240);
+      } else {
+        stage.replaceChildren();
+        document.body.dataset.hasOutput = "false";
+      }
+      return;
+    }
+
+    // action === "take": run sandboxed HTML motion graphic if attached, else fast plain card
+    if (state.card.htmlGraphic) {
+      void renderSandboxedHtml(state, gen);
+      return;
+    }
+    teardownHtml();
+    renderPlainCard(state);
   }
 
   // Transport A: Same-browser BroadcastChannel local preview (#local=1)
@@ -141,6 +252,8 @@ export function startLiveStudioOutput() {
       "pagehide",
       () => {
         clearTimeout(outTimer);
+        resizeObserver?.disconnect();
+        teardownHtml();
         bc.close();
       },
       { once: true },
@@ -198,6 +311,8 @@ export function startLiveStudioOutput() {
     () => {
       abort.abort();
       clearTimeout(outTimer);
+      resizeObserver?.disconnect();
+      teardownHtml();
     },
     { once: true },
   );

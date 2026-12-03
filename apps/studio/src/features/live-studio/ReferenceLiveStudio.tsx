@@ -3,6 +3,7 @@ import {
   buildLiveStudioOutputUrl,
   LIVE_CAMERA_PRESETS,
   type LiveCameraPreset,
+  type LiveHtmlDocument,
   type LiveQueueItem,
 } from "@webcg/contracts";
 import { useState } from "react";
@@ -81,6 +82,27 @@ export function ReferenceLiveStudio() {
           { local: true },
         );
         setObsUrl(url);
+      }}
+      onSaveHtmlToLibrary={(
+        item: LiveQueueItem,
+        document: LiveHtmlDocument,
+      ) => {
+        update((draft) => {
+          draft.htmlGraphics.unshift({
+            id: newId(),
+            title: (item.title || item.headline).slice(0, 120),
+            program: draft.programs[0]?.title ?? "공용",
+            programId: draft.programs[0]?.id,
+            owner: person.name,
+            date: "방금",
+            status: "초안",
+            detail: "라이브 퀵 스튜디오 AI HTML 모션 그래픽",
+            variant: 0,
+            version: 1,
+            document,
+            publications: [],
+          });
+        });
       }}
       onSaveAsGrid={(preset: LiveCameraPreset) => {
         const spec = LIVE_CAMERA_PRESETS[preset];

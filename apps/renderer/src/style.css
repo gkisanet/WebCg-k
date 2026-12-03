@@ -94,6 +94,18 @@ body[data-output-mode="rehearsal"][data-has-output="true"] #rehearsal-notice {
   align-items: center;
 }
 
+.lso-html-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.lso-html-scale {
+  transform-origin: top left;
+  pointer-events: none;
+}
+
 .lso-card {
   width: 100%;
   display: flex;

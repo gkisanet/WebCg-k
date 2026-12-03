@@ -1,5 +1,84 @@
 import { z } from "zod";
 import type { CueDraftResult, CueDraftTemplate } from "./ai-cuesheet";
+import { gridDocumentSchema, htmlDocumentSchema } from "./catalog-resources";
+
+export type LiveHtmlDocument = z.infer<typeof htmlDocumentSchema>;
+
+export const LIVE_HTML_MAX_HTML = 60_000;
+export const LIVE_HTML_MAX_CSS = 40_000;
+export const LIVE_HTML_MAX_JS = 40_000;
+export const LIVE_HTML_MAX_TOTAL = 120_000;
+
+export const liveHtmlMotionStyleSchema = z.enum([
+  "kinetic-wipe",
+  "glass-pulse",
+  "editorial-reveal",
+  "data-bar",
+]);
+export type LiveHtmlMotionStyle = z.infer<typeof liveHtmlMotionStyleSchema>;
+
+export const liveHtmlSourceSchema = z.enum(["synthesized", "server-ai", "mcp"]);
+export type LiveHtmlSource = z.infer<typeof liveHtmlSourceSchema>;
+
+const FORBIDDEN_HTML_TAGS_RE =
+  /<\s*(?:script|iframe|object|embed|link|meta|base|form)\b/i;
+const FORBIDDEN_EVENT_ATTR_RE = /\bon[a-z]{2,24}\s*=/i;
+const FORBIDDEN_EXTERNAL_CSS_RE = /@import\b|url\(\s*["']?(?!data:)[^\s"')]/i;
+const FORBIDDEN_EXTERNAL_IMG_RE =
+  /<\s*img\b[^>]*\bsrc\s*=\s*["']?(?!data:image\/)/i;
+
+/**
+ * Security guard for dynamic AI/MCP HTML graphics before saving or relaying to OBS.
+ * Enforces strict size caps and rejects external network fetches, embedded frames,
+ * or inline event handlers. Execution itself always runs inside an opaque-origin
+ * sandbox="allow-scripts" iframe (@webcg/scene/html-runtime).
+ */
+export function findLiveHtmlSecurityIssue(doc: {
+  html: string;
+  css: string;
+  js: string;
+}): string | null {
+  if (!doc.html.trim()) return "HTML 본문이 비어 있습니다.";
+  if (doc.html.length > LIVE_HTML_MAX_HTML)
+    return "HTML 크기가 허용 한도(60KB)를 초과했습니다.";
+  if (doc.css.length > LIVE_HTML_MAX_CSS)
+    return "CSS 크기가 허용 한도(40KB)를 초과했습니다.";
+  if (doc.js.length > LIVE_HTML_MAX_JS)
+    return "JS 크기가 허용 한도(40KB)를 초과했습니다.";
+  if (doc.html.length + doc.css.length + doc.js.length > LIVE_HTML_MAX_TOTAL)
+    return "HTML 그래픽 전체 코드 크기가 120KB를 초과했습니다.";
+  if (FORBIDDEN_HTML_TAGS_RE.test(doc.html))
+    return "보안상 HTML에 script·iframe·object·embed·link·form 태그는 포함할 수 없습니다.";
+  if (FORBIDDEN_EVENT_ATTR_RE.test(doc.html))
+    return "HTML 인라인 이벤트 속성(on*=) 대신 JS 모듈 훅을 사용하세요.";
+  if (FORBIDDEN_EXTERNAL_CSS_RE.test(doc.css))
+    return "CSS에서 외부 URL 또는 @import는 허용되지 않습니다.";
+  if (FORBIDDEN_EXTERNAL_IMG_RE.test(doc.html))
+    return "HTML 이미지는 내장 data:image/ 형식만 허용됩니다.";
+  return null;
+}
+
+export const liveHtmlDocumentSchema = htmlDocumentSchema.superRefine(
+  (doc, ctx) => {
+    const issue = findLiveHtmlSecurityIssue(doc);
+    if (issue) {
+      ctx.addIssue({ code: "custom", message: issue });
+    }
+  },
+);
+
+export const liveHtmlPatchImportSchema = z
+  .strictObject({
+    html: z.string().trim().min(1).max(LIVE_HTML_MAX_HTML),
+    css: z.string().max(LIVE_HTML_MAX_CSS).default(""),
+    js: z.string().max(LIVE_HTML_MAX_JS).default(""),
+    note: z.string().trim().max(300).optional(),
+  })
+  .superRefine((patch, ctx) => {
+    const issue = findLiveHtmlSecurityIssue(patch);
+    if (issue) ctx.addIssue({ code: "custom", message: issue });
+  });
+export type LiveHtmlPatchImport = z.infer<typeof liveHtmlPatchImportSchema>;
 
 export const LIVE_FEED_MAX_TEXT = 30_000;
 export const LIVE_PROPOSAL_MAX_HEADLINE = 200;
@@ -111,6 +190,9 @@ export const liveQueueItemSchema = z.strictObject({
   inputs: z.array(liveProposalInputSchema).max(20).optional(),
   airedCount: z.number().int().min(0).max(10_000).default(0),
   lastAiredAt: z.string().max(64).optional(),
+  htmlGraphic: liveHtmlDocumentSchema.optional(),
+  htmlStyle: liveHtmlMotionStyleSchema.optional(),
+  htmlSource: liveHtmlSourceSchema.optional(),
 });
 export type LiveQueueItem = z.infer<typeof liveQueueItemSchema>;
 
@@ -785,7 +867,7 @@ export const liveOutputReadKeySchema = z
   .string()
   .regex(/^[a-f0-9]{32,128}$/, "invalid_read_key");
 
-/** Minimal, XSS-safe plain-text card payload rendered on transparent OBS output. */
+/** Minimal, XSS-safe card payload rendered on transparent OBS output (plain text or sandboxed HTML graphic). */
 export const liveOutputCardSchema = z.strictObject({
   id: safeId,
   kind: liveProposalKindSchema,
@@ -794,6 +876,8 @@ export const liveOutputCardSchema = z.strictObject({
   subtext: z.string().trim().max(LIVE_PROPOSAL_MAX_SUBTEXT).default(""),
   author: z.string().trim().max(LIVE_PROPOSAL_MAX_AUTHOR).optional(),
   badge: z.string().trim().max(40).optional(),
+  htmlGraphic: liveHtmlDocumentSchema.optional(),
+  htmlStyle: liveHtmlMotionStyleSchema.optional(),
 });
 export type LiveOutputCard = z.infer<typeof liveOutputCardSchema>;
 
@@ -998,4 +1082,612 @@ export function youtubeMessagesToLiveProposals(
       createdAt: nowIso,
     };
   });
+}
+
+/* -------------------------------------------------------------------------- */
+/* Phase 3: AI Dynamic HTML Motion Graphic Loop (Sandboxed WebCG HTML Engine) */
+/* -------------------------------------------------------------------------- */
+
+export type LiveHtmlMotionStyleSpec = {
+  id: LiveHtmlMotionStyle;
+  name: string;
+  description: string;
+};
+
+export const LIVE_HTML_MOTION_STYLES: Record<
+  LiveHtmlMotionStyle,
+  LiveHtmlMotionStyleSpec
+> = {
+  "kinetic-wipe": {
+    id: "kinetic-wipe",
+    name: "키네틱 와이프",
+    description:
+      "강렬한 방송 악센트 바와 수평 와이프·텍스트 시차 등장 모션입니다.",
+  },
+  "glass-pulse": {
+    id: "glass-pulse",
+    name: "글래스 펄스",
+    description:
+      "반투명 스튜디오 글래스 플레이트와 미세 광택 스캔 라인 모션입니다.",
+  },
+  "editorial-reveal": {
+    id: "editorial-reveal",
+    name: "에디토리얼 리빌",
+    description:
+      "뉴스·다큐멘터리 톤의 언더라인 드로잉과 세로 마스크 타이포 등장입니다.",
+  },
+  "data-bar": {
+    id: "data-bar",
+    name: "데이터 인포 바",
+    description:
+      "수치·Q&A·핵심 포인트에 특화된 상단 게이지 스윕과 강조 카드 모션입니다.",
+  },
+};
+
+export function defaultMotionStyleForKind(
+  kind: LiveProposalKind,
+): LiveHtmlMotionStyle {
+  if (kind === "data-card" || kind === "qa-card") return "data-bar";
+  if (kind === "quote") return "editorial-reveal";
+  if (kind === "chapter") return "glass-pulse";
+  return "kinetic-wipe";
+}
+
+type ThemePalette = {
+  surface: string;
+  surfaceAlt: string;
+  border: string;
+  accent: string;
+  accentSoft: string;
+  text: string;
+  muted: string;
+  badgeBg: string;
+  badgeText: string;
+};
+
+const THEME_PALETTES: Record<LiveStyleTheme, ThemePalette> = {
+  "studio-dark": {
+    surface: "rgba(11, 18, 30, 0.92)",
+    surfaceAlt: "rgba(19, 30, 48, 0.94)",
+    border: "rgba(148, 163, 184, 0.34)",
+    accent: "#38bdf8",
+    accentSoft: "rgba(56, 189, 248, 0.24)",
+    text: "#f8fafc",
+    muted: "rgba(226, 232, 240, 0.84)",
+    badgeBg: "rgba(56, 189, 248, 0.24)",
+    badgeText: "#bae6fd",
+  },
+  "broadcast-clean": {
+    surface: "rgba(255, 255, 255, 0.96)",
+    surfaceAlt: "rgba(241, 245, 249, 0.96)",
+    border: "rgba(15, 23, 42, 0.14)",
+    accent: "#2563eb",
+    accentSoft: "rgba(37, 99, 235, 0.16)",
+    text: "#0f172a",
+    muted: "rgba(51, 65, 85, 0.88)",
+    badgeBg: "#dbeafe",
+    badgeText: "#1d4ed8",
+  },
+  "vivid-accent": {
+    surface:
+      "linear-gradient(135deg, rgba(28, 22, 74, 0.95), rgba(86, 26, 128, 0.93))",
+    surfaceAlt: "rgba(49, 24, 96, 0.94)",
+    border: "rgba(216, 180, 254, 0.38)",
+    accent: "#f472b6",
+    accentSoft: "rgba(244, 114, 182, 0.24)",
+    text: "#fdf4ff",
+    muted: "rgba(245, 208, 254, 0.88)",
+    badgeBg: "rgba(244, 114, 182, 0.26)",
+    badgeText: "#fce7f3",
+  },
+};
+
+export type SynthesizeLiveHtmlParams = {
+  cameraPreset: LiveCameraPreset;
+  zone: LiveOverlayZone;
+  kind: LiveProposalKind;
+  styleTheme: LiveStyleTheme;
+  motionStyle?: LiveHtmlMotionStyle;
+  headline: string;
+  subtext?: string;
+  author?: string;
+  badge?: string;
+  revision?: string;
+};
+
+/**
+ * 1단계~3단계: 카메라 안전 영역 좌표를 WebCG 공식 HtmlDocument로 합성합니다.
+ * - 모든 텍스트는 data-field 바인딩으로 주입되어 HTML 인젝션이 원천 차단됩니다.
+ * - WAAPI show/out/settle 훅을 포함해 독립 렌더러(OBS)와 스튜디오 모니터에서 동일하게 동작합니다.
+ */
+export function synthesizeLiveHtmlDocument(
+  params: SynthesizeLiveHtmlParams,
+): LiveHtmlDocument {
+  const preset = LIVE_CAMERA_PRESETS[params.cameraPreset];
+  const zoneSpec =
+    preset.zones.find((z) => z.zone === params.zone) ?? preset.zones[0];
+  if (!zoneSpec) throw Error("카메라 안전 영역을 찾을 수 없습니다.");
+
+  const motionStyle =
+    params.motionStyle ?? defaultMotionStyleForKind(params.kind);
+  const palette = THEME_PALETTES[params.styleTheme];
+  const alignItems =
+    params.zone === "top"
+      ? "flex-start"
+      : params.zone === "side"
+        ? "center"
+        : "flex-end";
+
+  // 1단계: 카메라 구도의 1920x1080 정규화 안전 영역을 HtmlDocument 레이아웃 그리드로 고정
+  const grid = gridDocumentSchema.parse({
+    width: 1920,
+    height: 1080,
+    safe: 5,
+    showSafe: true,
+    guide: 0,
+    reference: null,
+    root: {
+      kind: "layout",
+      cells: preset.zones.map((z) => ({
+        id: z.id,
+        name: z.label,
+        kind: "area" as const,
+        x: z.x,
+        y: z.y,
+        width: z.width,
+        height: z.height,
+      })),
+    },
+  });
+
+  // 2단계: 순수 데이터 바인딩 마크업 (사용자 문자열은 values 객체로만 전달)
+  const html = `<section class="cg-stage cg-zone-${params.zone} cg-style-${motionStyle}" data-step="main">
+  <article class="cg-plate" aria-label="방송 자막 그래픽">
+    <div class="cg-beam" aria-hidden="true"></div>
+    <div class="cg-gauge" aria-hidden="true"><span class="cg-gauge-fill"></span></div>
+    <div class="cg-body">
+      <header class="cg-meta">
+        <span class="cg-badge" data-field="badge"></span>
+        <span class="cg-author" data-field="author"></span>
+      </header>
+      <div class="cg-headline-wrap">
+        <h1 class="cg-headline" data-field="headline"></h1>
+      </div>
+      <div class="cg-rule" aria-hidden="true"></div>
+      <p class="cg-subtext" data-field="subtext"></p>
+    </div>
+  </article>
+</section>`;
+
+  // 3단계: 영역 크기(1920x1080 픽셀 타깃)에 맞춘 무클리핑 타이포그래피 & 테마 스타일
+  const headlineSize =
+    params.zone === "top"
+      ? "clamp(20px, 28cqh, 34px)"
+      : params.zone === "side"
+        ? "clamp(24px, 6.2cqw, 38px)"
+        : "clamp(26px, 25cqh, 44px)";
+  const subtextSize =
+    params.zone === "top"
+      ? "clamp(14px, 17cqh, 20px)"
+      : params.zone === "side"
+        ? "clamp(16px, 3.8cqw, 24px)"
+        : "clamp(16px, 14cqh, 24px)";
+
+  const css = `:host {
+  --surface: ${palette.surface};
+  --surface-alt: ${palette.surfaceAlt};
+  --border: ${palette.border};
+  --accent: ${palette.accent};
+  --accent-soft: ${palette.accentSoft};
+  --text: ${palette.text};
+  --muted: ${palette.muted};
+  --badge-bg: ${palette.badgeBg};
+  --badge-text: ${palette.badgeText};
+  font-family: 'WebCG Preview', sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; height: 100%; background: transparent; }
+.cg-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: ${alignItems};
+  justify-content: flex-start;
+  padding: 6px 12px 12px 6px;
+}
+.cg-plate {
+  position: relative;
+  width: 100%;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  overflow: hidden;
+  box-shadow: 0 6px 14px rgba(2, 6, 23, 0.22);
+}
+.cg-zone-top .cg-plate {
+  border-radius: 10px;
+}
+.cg-beam {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  background: var(--accent);
+  transform-origin: center bottom;
+}
+.cg-gauge {
+  display: none;
+  width: 100%;
+  height: 5px;
+  background: var(--accent-soft);
+  overflow: hidden;
+}
+.cg-gauge-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left center;
+}
+.cg-style-data-bar .cg-gauge {
+  display: block;
+}
+.cg-style-data-bar .cg-beam {
+  width: 4px;
+}
+.cg-style-glass-pulse .cg-plate {
+  backdrop-filter: blur(14px);
+  border-width: 1.5px;
+}
+.cg-style-glass-pulse .cg-gauge {
+  display: block;
+  height: 3px;
+}
+.cg-style-editorial-reveal .cg-beam {
+  display: none;
+}
+.cg-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 22px 14px 26px;
+}
+.cg-zone-top .cg-body {
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 18px 12px 22px;
+}
+.cg-style-editorial-reveal .cg-body {
+  padding-left: 22px;
+}
+.cg-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 0;
+}
+.cg-meta[hidden] { display: none !important; }
+.cg-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: var(--badge-bg);
+  color: var(--badge-text);
+  font-size: clamp(12px, 12cqh, 16px);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.cg-badge:empty { display: none; }
+.cg-author {
+  font-size: clamp(13px, 13cqh, 18px);
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cg-author:empty { display: none; }
+.cg-headline-wrap {
+  overflow: hidden;
+  min-width: 0;
+}
+.cg-headline {
+  margin: 0;
+  font-size: ${headlineSize};
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  word-break: keep-all;
+}
+.cg-rule {
+  display: none;
+  height: 3px;
+  width: 72%;
+  border-radius: 999px;
+  background: var(--accent);
+  transform-origin: left center;
+}
+.cg-style-editorial-reveal .cg-rule {
+  display: block;
+}
+.cg-zone-top .cg-rule {
+  display: none;
+}
+.cg-subtext {
+  margin: 0;
+  font-size: ${subtextSize};
+  font-weight: 500;
+  line-height: 1.32;
+  color: var(--muted);
+  word-break: keep-all;
+}
+.cg-subtext:empty { display: none; }`;
+
+  // 4단계: WAAPI 모션 훅 (show IN / out OUT / settle 즉시 / update 메타 정리 / dispose 정리)
+  const js = `export default (graphic) => {
+  const style = ${JSON.stringify(motionStyle)};
+  let ambientLoops = [];
+
+  const stopLoops = () => {
+    for (const anim of ambientLoops) {
+      try { anim.cancel(); } catch {}
+    }
+    ambientLoops = [];
+  };
+
+  const syncMeta = ({ data }) => {
+    for (const { root } of graphic.targets) {
+      const meta = root.querySelector('.cg-meta');
+      if (meta) {
+        const hasBadge = typeof data.badge === 'string' && data.badge.trim().length > 0;
+        const hasAuthor = typeof data.author === 'string' && data.author.trim().length > 0;
+        meta.hidden = !hasBadge && !hasAuthor;
+      }
+    }
+  };
+
+  const waitAnim = (anim, signal) => new Promise((resolve) => {
+    if (!anim) return resolve();
+    if (signal?.aborted) { try { anim.cancel(); } catch {} return resolve(); }
+    const onAbort = () => { try { anim.cancel(); } catch {} resolve(); };
+    signal?.addEventListener('abort', onAbort, { once: true });
+    anim.finished.then(() => {
+      signal?.removeEventListener('abort', onAbort);
+      resolve();
+    }).catch(() => {
+      signal?.removeEventListener('abort', onAbort);
+      resolve();
+    });
+  });
+
+  const settle = (ctx) => {
+    stopLoops();
+    syncMeta(ctx);
+    for (const { root } of graphic.targets) {
+      for (const el of root.querySelectorAll('.cg-plate,.cg-beam,.cg-gauge-fill,.cg-headline,.cg-subtext,.cg-rule')) {
+        for (const a of el.getAnimations()) a.cancel();
+        el.style.opacity = '';
+        el.style.transform = '';
+        el.style.clipPath = '';
+      }
+    }
+  };
+
+  const show = async (ctx) => {
+    settle(ctx);
+    const { signal } = ctx;
+    const jobs = [];
+    for (const { root } of graphic.targets) {
+      const plate = root.querySelector('.cg-plate');
+      const beam = root.querySelector('.cg-beam');
+      const gauge = root.querySelector('.cg-gauge-fill');
+      const headline = root.querySelector('.cg-headline');
+      const subtext = root.querySelector('.cg-subtext');
+      const rule = root.querySelector('.cg-rule');
+
+      if (style === 'editorial-reveal') {
+        if (plate) jobs.push(waitAnim(plate.animate([
+          { opacity: 0, transform: 'translateY(16px)' },
+          { opacity: 1, transform: 'translateY(0)' }
+        ], { duration: 360, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'both' }), signal));
+        if (headline) jobs.push(waitAnim(headline.animate([
+          { clipPath: 'inset(0 0 100% 0)', transform: 'translateY(10px)' },
+          { clipPath: 'inset(0 0 0% 0)', transform: 'translateY(0)' }
+        ], { duration: 420, delay: 90, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'both' }), signal));
+        if (rule) jobs.push(waitAnim(rule.animate([
+          { transform: 'scaleX(0)' },
+          { transform: 'scaleX(1)' }
+        ], { duration: 440, delay: 140, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' }), signal));
+      } else if (style === 'data-bar') {
+        if (plate) jobs.push(waitAnim(plate.animate([
+          { opacity: 0, transform: 'translateX(-20px)' },
+          { opacity: 1, transform: 'translateX(0)' }
+        ], { duration: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' }), signal));
+        if (gauge) jobs.push(waitAnim(gauge.animate([
+          { transform: 'scaleX(0)' },
+          { transform: 'scaleX(1)' }
+        ], { duration: 520, delay: 80, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'both' }), signal));
+      } else if (style === 'glass-pulse') {
+        if (plate) jobs.push(waitAnim(plate.animate([
+          { opacity: 0, transform: 'scale(0.96) translateY(12px)' },
+          { opacity: 1, transform: 'scale(1) translateY(0)' }
+        ], { duration: 380, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' }), signal));
+        if (gauge) {
+          const loop = gauge.animate([
+            { opacity: 0.65, transform: 'scaleX(0.35)' },
+            { opacity: 1, transform: 'scaleX(1)' },
+            { opacity: 0.65, transform: 'scaleX(0.35)' }
+          ], { duration: 3200, iterations: Infinity, easing: 'ease-in-out' });
+          ambientLoops.push(loop);
+        }
+      } else {
+        if (plate) jobs.push(waitAnim(plate.animate([
+          { opacity: 0, clipPath: 'inset(0 100% 0 0)' },
+          { opacity: 1, clipPath: 'inset(0 0% 0 0)' }
+        ], { duration: 380, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'both' }), signal));
+        if (beam) jobs.push(waitAnim(beam.animate([
+          { transform: 'scaleY(0)' },
+          { transform: 'scaleY(1)' }
+        ], { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' }), signal));
+        if (headline) jobs.push(waitAnim(headline.animate([
+          { opacity: 0, transform: 'translateX(-14px)' },
+          { opacity: 1, transform: 'translateX(0)' }
+        ], { duration: 340, delay: 110, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'both' }), signal));
+      }
+      if (subtext) jobs.push(waitAnim(subtext.animate([
+        { opacity: 0, transform: 'translateY(8px)' },
+        { opacity: 1, transform: 'translateY(0)' }
+      ], { duration: 320, delay: 150, easing: 'ease-out', fill: 'both' }), signal));
+    }
+    await Promise.all(jobs);
+  };
+
+  const out = async ({ signal }) => {
+    stopLoops();
+    const jobs = [];
+    for (const { root } of graphic.targets) {
+      const plate = root.querySelector('.cg-plate');
+      if (plate) {
+        const frames = style === 'kinetic-wipe'
+          ? [{ opacity: 1, clipPath: 'inset(0 0% 0 0)' }, { opacity: 0, clipPath: 'inset(0 0 0 100%)' }]
+          : [{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(14px)' }];
+        jobs.push(waitAnim(plate.animate(frames, {
+          duration: 240,
+          easing: 'cubic-bezier(0.4, 0, 1, 1)',
+          fill: 'forwards',
+        }), signal));
+      }
+    }
+    await Promise.all(jobs);
+  };
+
+  return {
+    prepare: syncMeta,
+    settle,
+    show,
+    update: syncMeta,
+    out,
+    dispose: stopLoops,
+  };
+};`;
+
+  const values = {
+    badge: clampText(params.badge ?? "", 40),
+    author: clampText(params.author ?? "", LIVE_PROPOSAL_MAX_AUTHOR),
+    headline: clampText(params.headline, LIVE_PROPOSAL_MAX_HEADLINE),
+    subtext: clampText(params.subtext ?? "", LIVE_PROPOSAL_MAX_SUBTEXT),
+  };
+
+  return liveHtmlDocumentSchema.parse({
+    revision: params.revision ?? `live-html-${Date.now()}`,
+    layout: {
+      sourceId: `live-preset:${params.cameraPreset}`,
+      sourceTitle: `${preset.name} 안전영역`,
+      sourceSignature: `${params.cameraPreset}:${zoneSpec.id}:1920x1080`,
+      sourceDraft: false,
+      grid,
+      selectedIds: [zoneSpec.id],
+      mode: "separate",
+    },
+    html,
+    css,
+    js,
+    playoutMotion: { in: true, out: true },
+    fields: [
+      { id: "badge", key: "badge", label: "배지", type: "text" },
+      { id: "author", key: "author", label: "작성자·출처", type: "text" },
+      { id: "headline", key: "headline", label: "핵심 문구", type: "text" },
+      { id: "subtext", key: "subtext", label: "보조 설명", type: "multiline" },
+    ],
+    values,
+    steps: [{ id: "main", label: "기본 송출" }],
+  });
+}
+
+/**
+ * Apply an external AI/MCP `{ html, css, js }` patch cleanly on top of a
+ * camera-aware LiveHtmlDocument, enforcing strict schema & security checks.
+ */
+export function applyLiveHtmlPatch(
+  baseDoc: LiveHtmlDocument,
+  rawPatch: unknown,
+  nextRevision?: string,
+): LiveHtmlDocument {
+  const patch = liveHtmlPatchImportSchema.parse(rawPatch);
+  return liveHtmlDocumentSchema.parse({
+    ...baseDoc,
+    revision: nextRevision ?? `live-mcp-${Date.now()}`,
+    html: patch.html,
+    css: patch.css,
+    js: patch.js,
+  });
+}
+
+/**
+ * Build a camera-aware prompt for external AI (Claude / Antigravity / WebCG MCP)
+ * to author a custom sandboxed HTML motion graphic matching exact 1920x1080 safe pixels.
+ */
+export function buildLiveHtmlMcpPrompt(options: {
+  cameraPreset: LiveCameraPreset;
+  zone: LiveOverlayZone;
+  styleTheme: LiveStyleTheme;
+  styleBrief: string;
+  instruction: string;
+  headline: string;
+  subtext?: string;
+  author?: string;
+  badge?: string;
+}): string {
+  const preset = LIVE_CAMERA_PRESETS[options.cameraPreset];
+  const zoneSpec =
+    preset.zones.find((z) => z.zone === options.zone) ?? preset.zones[0];
+  const pxW = Math.round((zoneSpec?.width ?? 0.88) * 1920);
+  const pxH = Math.round((zoneSpec?.height ?? 0.16) * 1080);
+
+  return [
+    "당신은 WebCg-k 방송용 HTML 모션 그래픽 디자이너입니다.",
+    "아래 카메라 안전 영역 안에서만 렌더링되는 투명 배경(Alpha) 방송 HTML 모션 그래픽을 JSON으로 작성해 주세요.",
+    "",
+    `[카메라 구도] ${preset.name} (${preset.description})`,
+    `[지정 타깃 영역] ${zoneSpec?.label ?? options.zone} — 로컬 크기 ${pxW}×${pxH}px (0,0 기준, 바깥으로 넘치면 잘림)`,
+    `[테마] ${options.styleTheme}`,
+    options.styleBrief ? `[채널 스타일 브리프] ${options.styleBrief}` : "",
+    options.instruction ? `[이번 그래픽 연출 지시] ${options.instruction}` : "",
+    "",
+    "[바인딩할 데이터 필드 (HTML에 data-field 속성으로 연결)]",
+    `- badge: ${options.badge ?? ""}`,
+    `- author: ${options.author ?? ""}`,
+    `- headline: ${options.headline}`,
+    `- subtext: ${options.subtext ?? ""}`,
+    "",
+    "[필수 런타임·보안 규칙]",
+    '1. HTML은 body 내부 프래그먼트만 작성하고 data-field="headline" 등 속성을 사용하세요.',
+    "2. 보안상 <script>, <iframe>, <link>, 인라인 on*= 이벤트, 외부 URL/CDN/@import는 절대 금지합니다.",
+    "3. 폰트는 로컬 내장 'WebCG Preview', sans-serif 를 사용하고 배경은 transparent 로 유지하세요.",
+    "4. JS는 ES 모듈 export default (graphic) => ({ prepare, settle, show, update, out, dispose }) 형태로 WAAPI IN/OUT 모션을 구현하세요.",
+    "",
+    "[응답 JSON 규격 (코드블록 없이 JSON만 출력)]",
+    JSON.stringify(
+      {
+        html: '<section class="cg"><h1 data-field="headline"></h1><p data-field="subtext"></p></section>',
+        css: ":host{font-family:'WebCG Preview',sans-serif;} html,body{margin:0;width:100%;height:100%;background:transparent;} ...",
+        js: "export default (graphic) => ({ show: async ({ signal }) => {}, out: async ({ signal }) => {}, settle: () => {} });",
+        note: "모션 요약 (선택)",
+      },
+      null,
+      2,
+    ),
+  ]
+    .filter(Boolean)
+    .join("\n");
 }

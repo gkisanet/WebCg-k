@@ -1113,6 +1113,147 @@
   gap: 8px;
 }
 
+/* Phase 3: Sandboxed AI HTML Motion Layer & Studio Modal */
+.ls-html-sandbox {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ls-html-sandbox-scale {
+  transform-origin: top left;
+  pointer-events: none;
+}
+
+.ls-auto-html-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--subtle);
+  color: var(--foreground);
+  font-size: calc(11px * var(--ui-font-scale));
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ls-html-tag {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--primary);
+  font-size: calc(10px * var(--ui-font-scale));
+  font-weight: 700;
+}
+
+.ls-dialog-html {
+  width: min(1020px, calc(100vw - 32px));
+}
+
+.ls-html-workbench {
+  display: grid;
+  grid-template-columns: minmax(420px, 1.25fr) minmax(340px, 1fr);
+  gap: 16px;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 2px;
+}
+
+.ls-html-preview-pane,
+.ls-html-controls-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ls-html-stage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ls-html-stage-head strong {
+  font-size: calc(13px * var(--ui-font-scale));
+  color: var(--foreground);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ls-html-meta-pill {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--secondary);
+  color: var(--muted-foreground);
+  font-size: calc(10px * var(--ui-font-scale));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ls-html-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #0d131d;
+  overflow: hidden;
+}
+
+.ls-html-preview-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ls-html-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--subtle);
+}
+
+.ls-html-panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ls-motion-style-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ls-html-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ls-html-footer-left,
+.ls-html-footer-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 @media (max-width: 1179px) {
   .ls-desk {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

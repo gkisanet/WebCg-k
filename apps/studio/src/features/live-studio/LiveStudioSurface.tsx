@@ -1,11 +1,15 @@
 import {
   buildLiveStudioMcpPrompt,
+  defaultMotionStyleForKind,
   defaultZoneForKind,
   generateLocalLiveProposals,
   LIVE_CAMERA_PRESETS,
   type LiveCameraPreset,
   type LiveFeedCategory,
   type LiveFeedEvent,
+  type LiveHtmlDocument,
+  type LiveHtmlMotionStyle,
+  type LiveHtmlSource,
   type LiveOutputAction,
   type LiveOutputCard,
   type LiveOutputPublish,
@@ -17,6 +21,7 @@ import {
   type LiveQueueItem,
   type LiveStyleTheme,
   liveFeedEventSchema,
+  synthesizeLiveHtmlDocument,
 } from "@webcg/contracts";
 import {
   ArrowDown,
@@ -39,6 +44,7 @@ import {
   Square,
   Trash2,
   Tv,
+  Wand2,
   X,
   Zap,
 } from "lucide-react";
@@ -48,6 +54,10 @@ import { Input } from "../../components/ui/input";
 import { tr, useLocale } from "../../i18n";
 import { type WorkDestination, WorkHeader } from "../../shell/WorkHeader";
 import { LiveConnectorsDialog } from "./LiveConnectorsDialog";
+import {
+  type LiveHtmlGenerateParams,
+  LiveHtmlStudioDialog,
+} from "./LiveHtmlStudioDialog";
 import {
   CameraSetupDialog,
   McpPromptDialog,
@@ -84,6 +94,8 @@ function toOutputCard(item: LiveQueueItem | null): LiveOutputCard | null {
         subtext: item.subtext,
         author: item.author,
         badge: item.badge,
+        ...(item.htmlGraphic ? { htmlGraphic: item.htmlGraphic } : {}),
+        ...(item.htmlStyle ? { htmlStyle: item.htmlStyle } : {}),
       }
     : null;
 }
@@ -97,6 +109,14 @@ export type LiveStudioSurfaceProps = {
     styleBrief: string,
   ) => Promise<LiveProposal[] | null>;
   serverAiAvailable?: boolean;
+  serverHtmlAiAvailable?: boolean;
+  onServerGenerateHtml?: (
+    params: LiveHtmlGenerateParams,
+  ) => Promise<{ document: LiveHtmlDocument; reply?: string } | null>;
+  onSaveHtmlToLibrary?: (
+    item: LiveQueueItem,
+    document: LiveHtmlDocument,
+  ) => Promise<void> | void;
   availableTemplates?: Array<{ id: string; title: string; kind: string }>;
   projects?: ObsProjectOption[];
   selectedProjectId?: string;
@@ -123,6 +143,9 @@ export function LiveStudioSurface({
   isReference = false,
   onServerSuggest,
   serverAiAvailable = false,
+  serverHtmlAiAvailable = false,
+  onServerGenerateHtml,
+  onSaveHtmlToLibrary,
   availableTemplates = [],
   projects = [],
   selectedProjectId = "",
@@ -186,6 +209,8 @@ export function LiveStudioSurface({
   const [obsDialogOpen, setObsDialogOpen] = useState(false);
   const [mcpDialogOpen, setMcpDialogOpen] = useState(false);
   const [connectorsDialogOpen, setConnectorsDialogOpen] = useState(false);
+  const [autoHtmlOnConfirm, setAutoHtmlOnConfirm] = useState(false);
+  const [htmlStudioItemId, setHtmlStudioItemId] = useState<string | null>(null);
 
   const exitTimer = useRef<number | null>(null);
   const broadcastRef = useRef<BroadcastChannel | null>(null);
@@ -438,6 +463,23 @@ export function LiveStudioSurface({
   }, [handleTake]);
 
   const confirmProposal = (proposal: LiveProposal, takeImmediately = false) => {
+    const autoStyle = autoHtmlOnConfirm
+      ? defaultMotionStyleForKind(proposal.kind)
+      : undefined;
+    const autoDoc =
+      autoHtmlOnConfirm && autoStyle
+        ? synthesizeLiveHtmlDocument({
+            cameraPreset,
+            zone: proposal.zone,
+            kind: proposal.kind,
+            styleTheme,
+            motionStyle: autoStyle,
+            headline: proposal.headline,
+            subtext: proposal.subtext,
+            author: proposal.author,
+            badge: proposal.badge,
+          })
+        : undefined;
     const nextItem: LiveQueueItem = {
       id: crypto.randomUUID(),
       proposalId: proposal.id,
@@ -453,6 +495,13 @@ export function LiveStudioSurface({
       inputs: proposal.inputs,
       airedCount: takeImmediately ? 1 : 0,
       lastAiredAt: takeImmediately ? new Date().toISOString() : undefined,
+      ...(autoDoc
+        ? {
+            htmlGraphic: autoDoc,
+            htmlStyle: autoStyle,
+            htmlSource: "synthesized" as const,
+          }
+        : {}),
     };
     setProposals((prev) =>
       prev.map((item) =>
@@ -473,30 +522,61 @@ export function LiveStudioSurface({
       );
     } else {
       setNotice(
-        tr("‘{{value0}}’ 자막을 승인해 송출 대기 큐에 추가했습니다.", {
-          value0: nextItem.headline,
-        }),
+        autoDoc
+          ? tr(
+              "‘{{value0}}’ 자막을 승인하고 AI HTML 모션을 자동 합성했습니다.",
+              { value0: nextItem.headline },
+            )
+          : tr("‘{{value0}}’ 자막을 승인해 송출 대기 큐에 추가했습니다.", {
+              value0: nextItem.headline,
+            }),
       );
     }
   };
 
   const confirmAllPending = () => {
     if (!pendingProposals.length) return;
-    const added: LiveQueueItem[] = pendingProposals.map((proposal) => ({
-      id: crypto.randomUUID(),
-      proposalId: proposal.id,
-      kind: proposal.kind,
-      zone: proposal.zone,
-      title: proposal.title,
-      headline: proposal.headline,
-      subtext: proposal.subtext,
-      author: proposal.author,
-      badge: proposal.badge,
-      templateId: proposal.templateId,
-      templateKind: proposal.templateKind,
-      inputs: proposal.inputs,
-      airedCount: 0,
-    }));
+    const added: LiveQueueItem[] = pendingProposals.map((proposal) => {
+      const autoStyle = autoHtmlOnConfirm
+        ? defaultMotionStyleForKind(proposal.kind)
+        : undefined;
+      const autoDoc =
+        autoHtmlOnConfirm && autoStyle
+          ? synthesizeLiveHtmlDocument({
+              cameraPreset,
+              zone: proposal.zone,
+              kind: proposal.kind,
+              styleTheme,
+              motionStyle: autoStyle,
+              headline: proposal.headline,
+              subtext: proposal.subtext,
+              author: proposal.author,
+              badge: proposal.badge,
+            })
+          : undefined;
+      return {
+        id: crypto.randomUUID(),
+        proposalId: proposal.id,
+        kind: proposal.kind,
+        zone: proposal.zone,
+        title: proposal.title,
+        headline: proposal.headline,
+        subtext: proposal.subtext,
+        author: proposal.author,
+        badge: proposal.badge,
+        templateId: proposal.templateId,
+        templateKind: proposal.templateKind,
+        inputs: proposal.inputs,
+        airedCount: 0,
+        ...(autoDoc
+          ? {
+              htmlGraphic: autoDoc,
+              htmlStyle: autoStyle,
+              htmlSource: "synthesized" as const,
+            }
+          : {}),
+      };
+    });
     const confirmedIds = new Set(pendingProposals.map((p) => p.id));
     setProposals((prev) =>
       prev.map((p) =>
@@ -631,18 +711,102 @@ export function LiveStudioSurface({
     if (previewId === id) setPreviewId(null);
   };
 
+  const handleApplyHtmlGraphic = (
+    itemId: string,
+    document: LiveHtmlDocument,
+    style: LiveHtmlMotionStyle,
+    source: LiveHtmlSource,
+  ) => {
+    let updatedItem: LiveQueueItem | null = null;
+    setQueue((prev) =>
+      prev.map((item) => {
+        if (item.id !== itemId) return item;
+        updatedItem = {
+          ...item,
+          htmlGraphic: document,
+          htmlStyle: style,
+          htmlSource: source,
+        };
+        return updatedItem;
+      }),
+    );
+    setPreviewId(itemId);
+    if (updatedItem) {
+      const committed: LiveQueueItem = updatedItem;
+      if (onAirId === itemId && !exiting) {
+        publishLiveOutput("take", committed);
+      }
+      setNotice(
+        tr("‘{{value0}}’ 항목에 HTML 모션 그래픽을 적용했습니다.", {
+          value0: committed.headline,
+        }),
+      );
+    }
+  };
+
+  const handleClearHtmlGraphic = (itemId: string) => {
+    let updatedItem: LiveQueueItem | null = null;
+    setQueue((prev) =>
+      prev.map((item) => {
+        if (item.id !== itemId) return item;
+        const {
+          htmlGraphic: _doc,
+          htmlStyle: _style,
+          htmlSource: _src,
+          ...rest
+        } = item;
+        updatedItem = rest;
+        return rest;
+      }),
+    );
+    if (updatedItem && onAirId === itemId && !exiting) {
+      publishLiveOutput("take", updatedItem);
+    }
+    setNotice(tr("HTML 모션을 해제하고 기본 방송 카드로 전환했습니다."));
+  };
+
+  const syncSynthesizedHtmlItems = (
+    nextPreset: LiveCameraPreset,
+    nextTheme: LiveStyleTheme,
+  ) => {
+    let updatedOnAir: LiveQueueItem | null = null;
+    setQueue((prev) =>
+      prev.map((item) => {
+        if (!item.htmlGraphic || item.htmlSource !== "synthesized") return item;
+        const nextDoc = synthesizeLiveHtmlDocument({
+          cameraPreset: nextPreset,
+          zone: item.zone,
+          kind: item.kind,
+          styleTheme: nextTheme,
+          motionStyle: item.htmlStyle ?? defaultMotionStyleForKind(item.kind),
+          headline: item.headline,
+          subtext: item.subtext,
+          author: item.author,
+          badge: item.badge,
+        });
+        const nextItem: LiveQueueItem = { ...item, htmlGraphic: nextDoc };
+        if (item.id === onAirId) updatedOnAir = nextItem;
+        return nextItem;
+      }),
+    );
+    if (onAirItem && !exiting) {
+      publishLiveOutput(
+        "take",
+        updatedOnAir ?? onAirItem,
+        nextPreset,
+        nextTheme,
+      );
+    }
+  };
+
   const handleCameraPresetChange = (nextPreset: LiveCameraPreset) => {
     setCameraPreset(nextPreset);
-    if (onAirItem && !exiting) {
-      publishLiveOutput("take", onAirItem, nextPreset, styleTheme);
-    }
+    syncSynthesizedHtmlItems(nextPreset, styleTheme);
   };
 
   const handleStyleThemeChange = (nextTheme: LiveStyleTheme) => {
     setStyleTheme(nextTheme);
-    if (onAirItem && !exiting) {
-      publishLiveOutput("take", onAirItem, cameraPreset, nextTheme);
-    }
+    syncSynthesizedHtmlItems(cameraPreset, nextTheme);
   };
 
   const loadSampleFeed = () => {
@@ -1323,6 +1487,16 @@ export function LiveStudioSurface({
           </header>
 
           <div className="ls-col-scroll">
+            <label className="ls-auto-html-bar">
+              <input
+                type="checkbox"
+                checked={autoHtmlOnConfirm}
+                onChange={(e) => setAutoHtmlOnConfirm(e.target.checked)}
+              />
+              <Wand2 size={12} aria-hidden="true" />
+              <span>{tr("승인 시 HTML 모션 자동 생성")}</span>
+            </label>
+
             {queue.length > 0 ? (
               <ul className="ls-queue-list">
                 {queue.map((item, index) => {
@@ -1349,6 +1523,9 @@ export function LiveStudioSurface({
                         <div className="ls-queue-top">
                           <span className="ls-queue-index">
                             #{index + 1} · {tr(proposalKindLabels[item.kind])}
+                            {item.htmlGraphic && (
+                              <span className="ls-html-tag">HTML</span>
+                            )}
                           </span>
                           <span className="ls-state-pill" data-state={state}>
                             {state === "on-air"
@@ -1379,6 +1556,18 @@ export function LiveStudioSurface({
                         >
                           <Play size={11} aria-hidden="true" />
                           {state === "on-air" ? tr("재송출") : tr("TAKE")}
+                        </Button>
+                        <Button
+                          type="button"
+                          size="xs"
+                          variant={item.htmlGraphic ? "secondary" : "outline"}
+                          aria-label={tr("HTML 모션 설정: {{value0}}", {
+                            value0: item.headline,
+                          })}
+                          onClick={() => setHtmlStudioItemId(item.id)}
+                        >
+                          <Wand2 size={11} aria-hidden="true" />
+                          {item.htmlGraphic ? tr("HTML 편집") : tr("HTML 모션")}
                         </Button>
                         <Button
                           type="button"
@@ -1485,6 +1674,22 @@ export function LiveStudioSurface({
         onOpenChange={setMcpDialogOpen}
         promptText={mcpPromptText}
         onImportProposals={handleImportExternalProposals}
+      />
+
+      <LiveHtmlStudioDialog
+        open={Boolean(htmlStudioItemId)}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) setHtmlStudioItemId(null);
+        }}
+        item={queue.find((entry) => entry.id === htmlStudioItemId) ?? null}
+        cameraPreset={cameraPreset}
+        styleTheme={styleTheme}
+        styleBrief={styleBrief}
+        serverHtmlAiAvailable={serverHtmlAiAvailable}
+        onServerGenerateHtml={onServerGenerateHtml}
+        onSaveToLibrary={onSaveHtmlToLibrary}
+        onApply={handleApplyHtmlGraphic}
+        onClearHtml={handleClearHtmlGraphic}
       />
     </div>
   );

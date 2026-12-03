@@ -7,10 +7,20 @@ import {
 } from "@webcg/contracts";
 import { Radio } from "lucide-react";
 import { tr, useLocale } from "../../i18n";
+import { LiveHtmlSandboxLayer } from "./LiveHtmlSandboxLayer";
 
 export type LiveOverlayCard = Pick<
   LiveQueueItem,
-  "id" | "kind" | "zone" | "title" | "headline" | "subtext" | "author" | "badge"
+  | "id"
+  | "kind"
+  | "zone"
+  | "title"
+  | "headline"
+  | "subtext"
+  | "author"
+  | "badge"
+  | "htmlGraphic"
+  | "htmlStyle"
 >;
 
 function CameraBackdropSvg({ preset }: { preset: LiveCameraPreset }) {
@@ -188,7 +198,10 @@ export function LiveStudioMonitor({
               : tr("PGM · 대기")
             : tr("PVW · 미리보기")}
         </span>
-        <span className="ls-monitor-spec">1920×1080 · {tr(spec.name)}</span>
+        <span className="ls-monitor-spec">
+          1920×1080 · {tr(spec.name)}
+          {card?.htmlGraphic ? ` · ${tr("HTML 모션")}` : ""}
+        </span>
       </div>
       <div className="ls-screen">
         {cameraImageUrl ? (
@@ -235,31 +248,40 @@ export function LiveStudioMonitor({
           </div>
         )}
 
-        {card && (
-          <div
-            className="ls-overlay-slot"
-            data-zone={card.zone}
-            style={zoneBoxStyle(cameraPreset, card.zone)}
-          >
+        {card &&
+          (card.htmlGraphic ? (
+            <LiveHtmlSandboxLayer
+              key={`${card.id}:${card.htmlGraphic.revision}:${mode}`}
+              document={card.htmlGraphic}
+              action={exiting ? "out" : mode === "pgm" ? "show" : "settle"}
+            />
+          ) : (
             <div
-              className="ls-cg-card"
-              data-theme={styleTheme}
-              data-kind={card.kind}
-              data-exiting={exiting ? "true" : "false"}
+              className="ls-overlay-slot"
+              data-zone={card.zone}
+              style={zoneBoxStyle(cameraPreset, card.zone)}
             >
-              <div className="ls-cg-top">
-                {card.badge && (
-                  <span className="ls-cg-badge">{card.badge}</span>
-                )}
-                {card.author && (
-                  <span className="ls-cg-author">{card.author}</span>
+              <div
+                className="ls-cg-card"
+                data-theme={styleTheme}
+                data-kind={card.kind}
+                data-exiting={exiting ? "true" : "false"}
+              >
+                <div className="ls-cg-top">
+                  {card.badge && (
+                    <span className="ls-cg-badge">{card.badge}</span>
+                  )}
+                  {card.author && (
+                    <span className="ls-cg-author">{card.author}</span>
+                  )}
+                </div>
+                <strong className="ls-cg-headline">{card.headline}</strong>
+                {card.subtext && (
+                  <p className="ls-cg-subtext">{card.subtext}</p>
                 )}
               </div>
-              <strong className="ls-cg-headline">{card.headline}</strong>
-              {card.subtext && <p className="ls-cg-subtext">{card.subtext}</p>}
             </div>
-          </div>
-        )}
+          ))}
 
         {!card && (
           <div className="ls-screen-empty">
