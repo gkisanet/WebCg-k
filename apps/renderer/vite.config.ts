@@ -43,6 +43,7 @@ export default defineConfig(() => {
         ? {
             "/api/v2/playout-renderer": { target, changeOrigin: false },
             "/api/v2/program-output": { target, changeOrigin: false },
+            "/api/v2/live-studio-output": { target, changeOrigin: false },
           }
         : undefined,
     },

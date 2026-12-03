@@ -99,10 +99,11 @@
 }
 .ga-layer-row[data-selection="direct"],
 .ga-group-header[data-selected="true"] {
-  background: color-mix(in oklch, var(--primary) 13%, var(--card));
+  background: var(--accent);
+  border-radius: 5px;
 }
 .ga-layer-row[data-selection="direct"] {
-  box-shadow: inset 2px 0 var(--primary);
+  font-weight: 600;
 }
 .ga-layer-toggle-space {
   width: 16px;

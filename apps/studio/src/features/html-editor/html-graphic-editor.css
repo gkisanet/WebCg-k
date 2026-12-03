@@ -1356,10 +1356,11 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 8px 10px;
-  border-radius: 6px;
-  background: var(--muted);
-  border-left: 3px solid var(--warning-text);
+  padding: 10px 12px;
+  border-radius: 7px;
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  border: 1px solid color-mix(in srgb, var(--warning-text) 28%, transparent);
 }
 .hg-import-warning-item {
   display: flex;

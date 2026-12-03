@@ -36,6 +36,11 @@ const HtmlGraphicEditor = lazy(() =>
 const AiCueDraft = lazy(() =>
   import("./features/ai/AiCueDraft").then((m) => ({ default: m.AiCueDraft })),
 );
+const ReferenceLiveStudio = lazy(() =>
+  import("./features/live-studio/ReferenceLiveStudio").then((m) => ({
+    default: m.ReferenceLiveStudio,
+  })),
+);
 
 const ProgramDetail = lazy(() =>
   import("./features/program/ProgramDetail").then((module) => ({
@@ -55,6 +60,11 @@ const CueWorkspace = lazy(() =>
 const WorkspacePreview = lazy(() =>
   import("./features/playout/workspace/WorkspacePreview").then((module) => ({
     default: module.WorkspacePreview,
+  })),
+);
+const LiveStudioOutputPage = lazy(() =>
+  import("./features/live-studio/LiveStudioOutputPage").then((module) => ({
+    default: module.LiveStudioOutputPage,
   })),
 );
 const rootRoute = createRootRoute({
@@ -137,7 +147,7 @@ const editorRoute = createRoute({
   ),
 });
 const routes = pages
-  .filter((page) => page.id !== "ai-cuesheets")
+  .filter((page) => page.id !== "ai-cuesheets" && page.id !== "live-studio")
   .map((page) =>
     createRoute({
       getParentRoute: () => managementRoute,
@@ -147,6 +157,22 @@ const routes = pages
         page.id === "dashboard" ? <Dashboard /> : <Destination page={page} />,
     }),
   );
+const liveStudioRoute = createRoute({
+  getParentRoute: () => workRoute,
+  path: "/live-studio/",
+  validateSearch: readSearch,
+  component: () => (
+    <Suspense
+      fallback={
+        <p className="page" role="status">
+          {tr("라이브 퀵 스튜디오를 여는 중입니다.")}
+        </p>
+      }
+    >
+      <ReferenceLiveStudio />
+    </Suspense>
+  ),
+});
 const aiCueRoute = createRoute({
   getParentRoute: () => workRoute,
   path: "/tools/ai-cuesheets/",
@@ -232,16 +258,27 @@ const workspacePreviewRoute = createRoute({
     </Suspense>
   ),
 });
+const liveOutputRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/live-output/",
+  component: () => (
+    <Suspense fallback={null}>
+      <LiveStudioOutputPage />
+    </Suspense>
+  ),
+});
 const router = createRouter({
   trailingSlash: "always",
   routeTree: rootRoute.addChildren([
     indexRoute,
+    liveOutputRoute,
     managementRoute.addChildren([...routes, programRoute]),
     workRoute.addChildren([
       editorRoute,
       gridEditorRoute,
       cueRoute,
       aiCueRoute,
+      liveStudioRoute,
       htmlEditorRoute,
       workspacePreviewRoute,
     ]),

@@ -92,6 +92,7 @@ import {
 import { withHttpAbort } from "./http-abort";
 import { MAX_UPLOAD_BYTES } from "./image-upload";
 import { registerLifecycleContract } from "./lifecycle-contract";
+import { registerLiveStudioRelay } from "./live-studio-relay";
 import {
   readMemberManagementOperation,
   registerMemberManagement,
@@ -1057,5 +1058,6 @@ export function createApi(options: {
   registerGlobalSharing(app, options.pool, options.assetFiles);
   const bundles = registerBundleRoutes(app, options.pool);
   const cuesheetDesigns = registerCuesheetDesignRoutes(app, options.pool);
+  registerLiveStudioRelay(app, options.pool);
   return app;
 }

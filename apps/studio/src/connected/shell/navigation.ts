@@ -100,6 +100,7 @@ export const connectedPageIds = new Set([
   "dashboard",
   "communication",
   "cuesheets",
+  "live-studio",
   "playout",
   "preferences",
   "workspaces",

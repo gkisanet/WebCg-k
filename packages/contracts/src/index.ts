@@ -49,6 +49,7 @@ export * from "./html-cuesheet";
 export * from "./html-validation";
 export * from "./image-asset-metadata";
 export * from "./layout";
+export * from "./live-studio";
 export * from "./motion-keyframes";
 export * from "./motion-playback";
 export * from "./native-motion";

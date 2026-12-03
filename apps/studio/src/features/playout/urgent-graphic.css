@@ -245,10 +245,10 @@
   height: 100%;
 }
 .urgent-graphic-proposal {
-  padding: 10px;
-  border-left: 2px solid var(--primary);
-  background: var(--muted);
-  border-radius: 4px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--primary) 26%, transparent);
+  background: var(--accent);
+  border-radius: 6px;
 }
 .urgent-graphic-hint {
   color: var(--muted-foreground);

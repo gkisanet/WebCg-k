@@ -58,12 +58,17 @@ export function WorkspacePage() {
     <section className="page">
       <div className="page-heading">
         <div>
-          <div className="eyebrow">{tr("워크스페이스")}</div>
-          <h1>{tr("작업공간")}</h1>
-          <p>{tr("함께 작업할 공간을 선택합니다.")}</p>
+          <h1>{tr("작업공간 및 직종 설정")}</h1>
+          <p>
+            {tr(
+              "작업공간을 전환하거나 내 직종, 팀 초대, 계정 상태를 관리합니다.",
+            )}
+          </p>
         </div>
       </div>
       <Onboarding
+        variant="settings"
+        activeWorkspaceId={api.workspace}
         session={api.session}
         owner={api.owner}
         access={state.access}

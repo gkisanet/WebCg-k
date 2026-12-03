@@ -23,6 +23,7 @@ import { Route as GridsRouteImport } from "./routes/grids";
 import { Route as HandoffRouteImport } from "./routes/handoff";
 import { Route as HtmlGraphicsRouteImport } from "./routes/html-graphics";
 import { Route as InstallationsRouteImport } from "./routes/installations";
+import { Route as LiveStudioRouteImport } from "./routes/live-studio";
 import { Route as LoginRouteImport } from "./routes/login";
 import { Route as MarketplaceRouteImport } from "./routes/marketplace";
 import { Route as MobileRemoteRouteImport } from "./routes/mobile-remote";
@@ -120,6 +121,11 @@ const HtmlGraphicsRoute = HtmlGraphicsRouteImport.update({
 const InstallationsRoute = InstallationsRouteImport.update({
   id: "/installations",
   path: "/installations",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const LiveStudioRoute = LiveStudioRouteImport.update({
+  id: "/live-studio",
+  path: "/live-studio",
   getParentRoute: () => rootRouteImport,
 } as any);
 const LoginRoute = LoginRouteImport.update({
@@ -278,6 +284,7 @@ export interface FileRoutesByFullPath {
   "/handoff": typeof HandoffRoute;
   "/html-graphics": typeof HtmlGraphicsRoute;
   "/installations": typeof InstallationsRoute;
+  "/live-studio": typeof LiveStudioRoute;
   "/login": typeof LoginRoute;
   "/marketplace": typeof MarketplaceRoute;
   "/mobile-remote": typeof MobileRemoteRoute;
@@ -322,6 +329,7 @@ export interface FileRoutesByTo {
   "/handoff": typeof HandoffRoute;
   "/html-graphics": typeof HtmlGraphicsRoute;
   "/installations": typeof InstallationsRoute;
+  "/live-studio": typeof LiveStudioRoute;
   "/login": typeof LoginRoute;
   "/marketplace": typeof MarketplaceRoute;
   "/mobile-remote": typeof MobileRemoteRoute;
@@ -367,6 +375,7 @@ export interface FileRoutesById {
   "/handoff": typeof HandoffRoute;
   "/html-graphics": typeof HtmlGraphicsRoute;
   "/installations": typeof InstallationsRoute;
+  "/live-studio": typeof LiveStudioRoute;
   "/login": typeof LoginRoute;
   "/marketplace": typeof MarketplaceRoute;
   "/mobile-remote": typeof MobileRemoteRoute;
@@ -413,6 +422,7 @@ export interface FileRouteTypes {
     | "/handoff"
     | "/html-graphics"
     | "/installations"
+    | "/live-studio"
     | "/login"
     | "/marketplace"
     | "/mobile-remote"
@@ -457,6 +467,7 @@ export interface FileRouteTypes {
     | "/handoff"
     | "/html-graphics"
     | "/installations"
+    | "/live-studio"
     | "/login"
     | "/marketplace"
     | "/mobile-remote"
@@ -501,6 +512,7 @@ export interface FileRouteTypes {
     | "/handoff"
     | "/html-graphics"
     | "/installations"
+    | "/live-studio"
     | "/login"
     | "/marketplace"
     | "/mobile-remote"
@@ -546,6 +558,7 @@ export interface RootRouteChildren {
   HandoffRoute: typeof HandoffRoute;
   HtmlGraphicsRoute: typeof HtmlGraphicsRoute;
   InstallationsRoute: typeof InstallationsRoute;
+  LiveStudioRoute: typeof LiveStudioRoute;
   LoginRoute: typeof LoginRoute;
   MarketplaceRoute: typeof MarketplaceRoute;
   MobileRemoteRoute: typeof MobileRemoteRoute;
@@ -674,6 +687,13 @@ declare module "@tanstack/react-router" {
       path: "/installations";
       fullPath: "/installations";
       preLoaderRoute: typeof InstallationsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/live-studio": {
+      id: "/live-studio";
+      path: "/live-studio";
+      fullPath: "/live-studio";
+      preLoaderRoute: typeof LiveStudioRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     "/login": {
@@ -890,6 +910,7 @@ const rootRouteChildren: RootRouteChildren = {
   HandoffRoute: HandoffRoute,
   HtmlGraphicsRoute: HtmlGraphicsRoute,
   InstallationsRoute: InstallationsRoute,
+  LiveStudioRoute: LiveStudioRoute,
   LoginRoute: LoginRoute,
   MarketplaceRoute: MarketplaceRoute,
   MobileRemoteRoute: MobileRemoteRoute,

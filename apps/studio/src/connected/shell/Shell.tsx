@@ -88,6 +88,7 @@ export function ConnectedShell() {
   const path = useLocation({ select: (l) => l.pathname });
   const playoutWorking = /^\/playout\/[^/]+\/?$/.test(path);
   const working =
+    /^\/live-studio\/?$/.test(path) ||
     /^\/tools\/ai-cuesheets\/?$/.test(path) ||
     /^\/(?:playout|cuesheets)\/[^/]+\/?$/.test(path) ||
     /^\/(?:graphics|grids|html-graphics)\/[^/]+\/edit\/?$/.test(path);

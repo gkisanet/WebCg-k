@@ -6,7 +6,8 @@
   padding: 12px var(--work-page-gutter, 16px) 16px;
   min-width: 0;
 }
-.app-shell[data-layout="work"] .main-content > .graphic-editor-page {
+.app-shell[data-layout="work"] .main-content > .graphic-editor-page,
+.app-shell[data-layout="work"] .main-content > .live-studio-page {
   padding: 0;
 }
 .app-shell .sidebar-edge-toggle {
@@ -188,7 +189,7 @@
   }
   .app-shell[data-layout="work"]
     .main-content
-    > :is(.graphic-editor-page, .cue-workspace, .hg-page),
+    > :is(.graphic-editor-page, .cue-workspace, .hg-page, .live-studio-page),
   .app-shell[data-layout="work"] .ga-workbench {
     display: flex;
     flex-direction: column;

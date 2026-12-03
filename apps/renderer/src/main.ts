@@ -8,6 +8,12 @@ import {
 } from "./renderer-bootstrap";
 
 if (
+  new URLSearchParams(location.search).get("output") === "live-studio" &&
+  new URLSearchParams(location.search).has("channel")
+) {
+  const { startLiveStudioOutput } = await import("./LiveStudioOutput");
+  startLiveStudioOutput();
+} else if (
   new URLSearchParams(location.search).get("output") === "program" &&
   new URLSearchParams(location.search).has("projectId")
 ) {

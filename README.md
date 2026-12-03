@@ -8,9 +8,9 @@
 
 | 경로 | 역할 |
 | --- | --- |
-| `apps/studio` | 그래픽 편집, 라이브러리, 큐시트, 송출 오퍼레이터 화면 |
-| `apps/api` | 인증·권한 검사, 데이터와 자산 관리, 송출 명령 및 결과 기록 |
-| `apps/renderer` | 독립 HTML/Scene 출력 화면 |
+| `apps/studio` | 그래픽 편집, 라이브러리, 큐시트, 송출 오퍼레이터 화면, AI 라이브 퀵 스튜디오(`/live-studio/`) |
+| `apps/api` | 인증·권한 검사, 데이터와 자산 관리, 송출 명령 및 결과 기록, 실시간 OBS 투명 출력 릴레이 |
+| `apps/renderer` | 독립 HTML/Scene 출력 화면 및 라이브 퀵 스튜디오 투명 오버레이(`?output=live-studio`) |
 | `apps/output-client` | 출력 PC의 자산 동기화·캐시·로컬 재생 연결 |
 | `apps/mcp` | 허용된 계정·작업공간으로 접속하는 MCP 서버 |
 | `packages/contracts`, `packages/scene` | 데이터 규격, 검증, 공통 그래픽 실행 코드 |
@@ -61,7 +61,7 @@ corepack pnpm test:db:stop
 독립 렌더러와 API 프록시를 확인할 수 있습니다. 결과와 캡처는 Git에서 제외된
 `.local/public-smoke/`에 저장됩니다. 테스트와 MCP 설정 도구에는 Python 3.10 이상도 필요합니다.
 
-[기여 안내](CONTRIBUTING.md) · [보안 보고](SECURITY.md) · [API 계약](apps/api/README.md) · [MCP 연결](apps/mcp/README.md) · [이번 공개본의 검증 범위](docs/VALIDATION.md) · [에디터·워크플로우 ADR](docs/EDITOR-WORKFLOW-ADR.md)
+[기여 안내](CONTRIBUTING.md) · [보안 보고](SECURITY.md) · [API 계약](apps/api/README.md) · [MCP 연결](apps/mcp/README.md) · [이번 공개본의 검증 범위](docs/VALIDATION.md) · [에디터·워크플로우 ADR](docs/EDITOR-WORKFLOW-ADR.md) · [라이브 퀵 스튜디오 ADR](docs/CREATOR-LIVE-ADR.md)
 
 이 공개본은 검증된 로컬 송출 개발본의 소스를 독립적으로 정리한 것입니다. 기존 Git 이력·원격 저장소 설정·운영 시드·발표 자료·개인 설정은 가져오지 않았습니다. 기준 소스와 제외 범위는 [SOURCE.json](docs/SOURCE.json)에 기록했습니다.
 

@@ -112,6 +112,14 @@ body {
   line-height: 1.5;
   background: var(--background);
   color: var(--foreground);
+  caret-color: var(--primary);
+  scrollbar-color: var(--line-strong) transparent;
+  scrollbar-width: thin;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--primary) 22%, transparent);
+  color: var(--foreground);
 }
 
 button,
@@ -618,8 +626,8 @@ select {
 
 .page-heading h1 {
   font-size: calc(23px * var(--ui-font-scale));
-  line-height: 1.45;
-  letter-spacing: -0.7px;
+  line-height: 1.4;
+  letter-spacing: -0.025em;
   display: flex;
   gap: 10px;
   align-items: center;
@@ -655,6 +663,7 @@ select {
   color: var(--muted-foreground);
   font-size: calc(17px * var(--ui-font-scale));
   font-weight: 400;
+  font-variant-numeric: tabular-nums;
 }
 
 .panel {
@@ -1192,10 +1201,11 @@ select {
 .preview-grid {
   position: absolute;
   inset: 0;
-  background-image:
-    linear-gradient(#8bb9c50c 1px, transparent 1px),
-    linear-gradient(90deg, #8bb9c50c 1px, transparent 1px);
-  background-size: 24px 24px;
+  background: radial-gradient(
+    circle at 75% 22%,
+    rgba(139, 185, 197, 0.14),
+    transparent 62%
+  );
 }
 
 .preview-brand {

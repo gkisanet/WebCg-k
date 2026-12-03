@@ -353,6 +353,21 @@ export const pages: PageDef[] = [
     p: "P11",
   },
   {
+    id: "live-studio",
+    get title() {
+      return tr("라이브 퀵 스튜디오");
+    },
+    path: "/live-studio/",
+    group: "제작 도구",
+    icon: Radio,
+    roles: ["production", "editorial", "design", "playout", "admin"],
+    primary: [],
+    get description() {
+      return tr("카메라 구도·AI 자막 제안·승인 큐·OBS 원클릭 송출 허브");
+    },
+    p: "P11B",
+  },
+  {
     id: "tagging",
     get title() {
       return tr("그래픽 태깅");

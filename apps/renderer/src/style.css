@@ -64,3 +64,137 @@ body[data-output-mode="rehearsal"] #output-composite {
 body[data-output-mode="rehearsal"][data-has-output="true"] #rehearsal-notice {
   display: block;
 }
+
+/* Live Quick Studio Transparent 1920x1080 Broadcast Output */
+.lso-stage {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(100vw, calc(100vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: inline-size;
+  font-family: "SUIT Status", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.lso-slot {
+  position: absolute;
+  display: flex;
+  align-items: flex-end;
+  overflow: visible;
+}
+
+.lso-slot[data-zone="top"] {
+  align-items: flex-start;
+}
+
+.lso-slot[data-zone="side"] {
+  align-items: center;
+}
+
+.lso-card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45cqw;
+  padding: 1.4cqw 2.1cqw;
+  border-radius: 1.2cqw;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 1cqw 3cqw rgba(0, 0, 0, 0.34);
+  animation: lso-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    opacity 220ms ease,
+    transform 220ms ease;
+}
+
+.lso-card[data-exiting="true"] {
+  opacity: 0;
+  transform: translateY(1cqw);
+}
+
+.lso-card[data-theme="studio-dark"] {
+  background: rgba(13, 19, 31, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  border-left: 0.65cqw solid #38bdf8;
+  color: #f8fafc;
+}
+
+.lso-card[data-theme="broadcast-clean"] {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  border-left: 0.65cqw solid #176a56;
+  color: #0f172a;
+}
+
+.lso-card[data-theme="vivid-accent"] {
+  background: linear-gradient(
+    135deg,
+    rgba(30, 27, 75, 0.95),
+    rgba(88, 28, 135, 0.92)
+  );
+  border: 1px solid rgba(216, 180, 254, 0.38);
+  border-left: 0.65cqw solid #f472b6;
+  color: #fdf4ff;
+}
+
+.lso-top {
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+}
+
+.lso-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25cqw 0.85cqw;
+  border-radius: 0.5cqw;
+  background: rgba(56, 189, 248, 0.24);
+  font-size: 1.35cqw;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.lso-card[data-theme="broadcast-clean"] .lso-badge {
+  background: #e8f1e9;
+  color: #176a56;
+}
+
+.lso-author {
+  font-size: 1.55cqw;
+  font-weight: 600;
+  opacity: 0.88;
+}
+
+.lso-headline {
+  font-size: 2.55cqw;
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+}
+
+.lso-subtext {
+  margin: 0;
+  font-size: 1.6cqw;
+  line-height: 1.32;
+  opacity: 0.88;
+}
+
+@keyframes lso-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.2cqw);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lso-card {
+    animation: none;
+    transition: none;
+  }
+}
