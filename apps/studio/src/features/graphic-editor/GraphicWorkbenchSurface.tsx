@@ -1,38 +1,22 @@
 import type { SvgImageSource } from "@webcg/contracts";
 import {
   AlertTriangle,
-  AlignCenterHorizontal,
-  AlignCenterVertical,
-  AlignEndHorizontal,
-  AlignEndVertical,
-  AlignStartHorizontal,
-  AlignStartVertical,
   ArrowDown,
   ArrowUp,
   Check,
-  ClipboardPaste,
-  Combine,
-  Copy,
   Folder,
-  Group,
   ImagePlus,
   Layers,
   MousePointer2,
-  Paintbrush,
   PanelLeft,
   PanelRight,
-  RectangleEllipsis,
   Redo2,
-  Rows3,
   Save,
   Settings2,
   Sparkles,
-  Split,
   Square,
-  Trash2,
   Type,
   Undo2,
-  Ungroup,
   X,
 } from "lucide-react";
 import {
@@ -75,6 +59,7 @@ import { GraphicLayers } from "./GraphicLayers";
 import { GraphicTemplateDialog } from "./GraphicLayoutDialogs";
 import { GraphicMotionPanel } from "./GraphicMotionPanel";
 import { GraphicProperties } from "./GraphicProperties";
+import { GraphicSelectionShelf } from "./GraphicSelectionShelf";
 import { GraphicSlotChips, type GraphicSlotContext } from "./GraphicSlotChips";
 import { GraphicSvgDialog } from "./GraphicSvgDialog";
 import { GraphicTrialCases } from "./GraphicTrialCases";
@@ -124,7 +109,6 @@ import { nextGraphicName } from "./graphic-names";
 import {
   copyGraphicStyle,
   createGraphicFlow,
-  flowSelectionError,
   type GraphicStyle,
   pasteGraphicStyle,
 } from "./graphic-production";
@@ -910,6 +894,7 @@ function GraphicWorkbenchSession({
           {onSaveAs && (
             <ResourceSaveAs
               title={edit.present.title}
+              triggerVariant="quiet"
               disabled={!editable}
               recovery={saveAsRecovery}
               onSave={(title) =>
@@ -918,7 +903,10 @@ function GraphicWorkbenchSession({
             />
           )}
           <Button
-            variant="outline"
+            variant={
+              writeRecovery?.action === "save" || dirty ? "default" : "quiet"
+            }
+            size="sm"
             disabled={
               writeRecovery?.action === "save"
                 ? pending || writeRecovery.busy || !canDesign
@@ -928,10 +916,17 @@ function GraphicWorkbenchSession({
               writeRecovery?.action === "save" ? () => void recover() : save
             }
           >
-            <Save size={16} />
+            <Save size={15} />
             {writeRecovery?.action === "save" ? recoveryLabel : tr(labels.save)}
           </Button>
           <Button
+            variant={
+              writeRecovery?.action === "publish" ||
+              (!dirty && publishable && changed)
+                ? "default"
+                : "quiet"
+            }
+            size="sm"
             disabled={
               writeRecovery?.action === "publish"
                 ? !canPublish
@@ -960,7 +955,7 @@ function GraphicWorkbenchSession({
       <section className="ga-toolbar" aria-label={tr("그래픽 제작 도구")}>
         <div className="ga-panel-toggles">
           <Button
-            variant="ghost"
+            variant="quiet"
             size="icon-sm"
             aria-label={tr("레이어 패널 표시")}
             title={tr("레이어 패널 접기/펼치기")}
@@ -970,7 +965,7 @@ function GraphicWorkbenchSession({
             <PanelLeft size={16} />
           </Button>
           <Button
-            variant="ghost"
+            variant="quiet"
             size="icon-sm"
             aria-label={tr("속성 패널 표시")}
             title={tr("속성 패널 접기/펼치기")}
@@ -982,52 +977,57 @@ function GraphicWorkbenchSession({
         </div>
         <div>
           <Button
-            variant="ghost"
-            size="icon"
+            variant="quiet"
+            size="icon-sm"
             aria-label={tr("되돌리기")}
             disabled={!editable || !edit.past.length}
             onClick={() => travel()}
           >
-            <Undo2 size={17} />
+            <Undo2 size={16} />
           </Button>
           <Button
-            variant="ghost"
-            size="icon"
+            variant="quiet"
+            size="icon-sm"
             aria-label={tr("다시 실행")}
             disabled={!editable || !edit.future.length}
             onClick={() => travel(true)}
           >
-            <Redo2 size={17} />
+            <Redo2 size={16} />
           </Button>
         </div>
         <div>
           <Button
-            variant="ghost"
+            variant="quiet"
+            size="sm"
+            aria-pressed={ids.length === 0}
             onClick={() => {
               setSelected([]);
             }}
           >
-            <MousePointer2 size={16} />
+            <MousePointer2 size={15} />
             {tr("선택")}
           </Button>
           <Button
-            variant="ghost"
+            variant="quiet"
+            size="sm"
             disabled={!editable}
             onClick={() => add("text")}
           >
-            <Type size={17} />
+            <Type size={16} />
             {tr("텍스트")}
           </Button>
           <Button
-            variant="ghost"
+            variant="quiet"
+            size="sm"
             disabled={!editable}
             onClick={() => add("rect")}
           >
-            <Square size={16} />
+            <Square size={15} />
             {tr("사각형")}
           </Button>
           <Button
-            variant="ghost"
+            variant="quiet"
+            size="sm"
             disabled={!editable}
             onClick={() => {
               setImageTarget("");
@@ -1035,11 +1035,12 @@ function GraphicWorkbenchSession({
               openModal(setImageOpen);
             }}
           >
-            <ImagePlus size={17} />
+            <ImagePlus size={16} />
             {tr("이미지")}
           </Button>
           <Button
-            variant="ghost"
+            variant="quiet"
+            size="sm"
             disabled={!editable || !svgAi}
             onClick={() => {
               motion.design();
@@ -1047,179 +1048,18 @@ function GraphicWorkbenchSession({
               openModal(setSvgOpen);
             }}
           >
-            <Sparkles size={17} aria-hidden="true" />
+            <Sparkles size={16} aria-hidden="true" />
             AI SVG
           </Button>
         </div>
-        <div>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={tr("선택 요소 복제")}
-            title={tr("복제 (Ctrl+D)")}
-            disabled={!movable}
-            onClick={duplicate}
-          >
-            <Copy size={16} />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={
-              nodes.length === 1
-                ? tr("자동 배경 만들기")
-                : tr("자동 상자로 묶기")
-            }
-            title={
-              autoBoxSelectionError(doc, ids) ??
-              tr("텍스트 길이에 맞춰 배경 크기 조절")
-            }
-            disabled={!movable || !!autoBoxSelectionError(doc, ids)}
-            onClick={autoBox}
-          >
-            <RectangleEllipsis size={18} />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={tr("그룹 만들기")}
-            title={tr("그룹 만들기 (Ctrl+G)")}
-            disabled={!movable || ids.length < 2 || !!selectedGroup}
-            onClick={group}
-          >
-            <Group size={18} />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={tr("그룹 해제")}
-            title={tr("그룹 해제 (Ctrl+Shift+G)")}
-            disabled={!movable || !nodes.some((node) => node.groupId)}
-            onClick={ungroup}
-          >
-            <Ungroup size={18} />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={
-              single?.compound ? tr("도형 결합 편집") : tr("도형 결합")
-            }
-            title={tr("도형 결합 · 합치기/빼기/교차/겹침 제외")}
-            disabled={!editable || !ids.length}
-            onClick={openBoolean}
-          >
-            <Combine size={17} />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={tr("도형 결합 해제")}
-            title={tr("원본 도형으로 결합 해제")}
-            disabled={!movable || !single?.compound}
-            onClick={releaseBoolean}
-          >
-            <Split size={17} />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={tr("선택 요소 삭제")}
-            disabled={!movable}
-            onClick={remove}
-          >
-            <Trash2 size={16} />
-          </Button>
-        </div>
-        <div className="ga-align-tools">
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={tr("스타일 복사")}
-            title={tr("스타일 복사 (Ctrl+Alt+C)")}
-            disabled={nodes.length !== 1 || nodes[0]?.type === "image"}
-            onClick={copyStyle}
-          >
-            <Paintbrush size={16} />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={tr("스타일 붙여넣기")}
-            title={tr("스타일 붙여넣기 (Ctrl+Alt+V)")}
-            disabled={
-              !movable ||
-              !styleAvailable ||
-              nodes.every((n) => n.type !== styleClipboards.get(identity)?.kind)
-            }
-            onClick={pasteStyle}
-          >
-            <ClipboardPaste size={16} />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={tr("가로 자동 배치 만들기")}
-            title={
-              flowSelectionError(doc, ids) ??
-              tr("문구 길이에 맞춰 간격을 유지하는 가로 배치")
-            }
-            disabled={!movable || !!flowSelectionError(doc, ids)}
-            onClick={() => {
-              const next = createGraphicFlow(doc, ids);
-              commit(next.document);
-              setSelected([next.id]);
-            }}
-          >
-            <Rows3 size={16} />
-          </Button>
-          {(
-            [
-              { mode: "left", name: "왼쪽 정렬", Icon: AlignStartVertical },
-              {
-                mode: "center",
-                name: "가로 가운데 정렬",
-                Icon: AlignCenterVertical,
-              },
-              { mode: "right", name: "오른쪽 정렬", Icon: AlignEndVertical },
-              { mode: "top", name: "위쪽 정렬", Icon: AlignStartHorizontal },
-              {
-                mode: "middle",
-                name: "세로 가운데 정렬",
-                Icon: AlignCenterHorizontal,
-              },
-              { mode: "bottom", name: "아래쪽 정렬", Icon: AlignEndHorizontal },
-            ] as const
-          ).map(({ mode, name, Icon }) => (
-            <Button
-              key={mode}
-              variant="ghost"
-              size="icon"
-              aria-label={tr(name)}
-              title={tr(name)}
-              disabled={!movable}
-              onClick={() =>
-                commit(
-                  alignGraphicElements(
-                    doc,
-                    ids,
-                    mode,
-                    resolveGraphicAutoBoxes(doc, measuredLayout),
-                  ),
-                )
-              }
-            >
-              <Icon size={16} />
-            </Button>
-          ))}
-        </div>
         <Button
           className="ga-template-trigger"
-          variant="outline"
+          variant="quiet"
+          size="sm"
           disabled={!editable}
           onClick={() => openModal(setTemplateOpen)}
         >
-          <Settings2 size={16} />
+          <Settings2 size={15} />
           {tr("시작 구성")}
         </Button>
       </section>
@@ -1316,7 +1156,9 @@ function GraphicWorkbenchSession({
                 </button>
               ))}
               <Button
-                variant="outline"
+                variant="quiet"
+                size="sm"
+                className="ga-inspector-action"
                 disabled={!editable}
                 onClick={() => {
                   setImageTarget("");
@@ -1514,6 +1356,40 @@ function GraphicWorkbenchSession({
           </nav>
           {rightTab === "properties" ? (
             <>
+              <GraphicSelectionShelf
+                doc={doc}
+                ids={ids}
+                nodes={nodes}
+                single={single}
+                selectedGroup={selectedGroup}
+                editable={editable}
+                movable={movable}
+                styleAvailable={styleAvailable}
+                styleKind={styleClipboards.get(identity)?.kind}
+                onAlign={(mode) =>
+                  commit(
+                    alignGraphicElements(
+                      doc,
+                      ids,
+                      mode,
+                      resolveGraphicAutoBoxes(doc, measuredLayout),
+                    ),
+                  )
+                }
+                onDuplicate={duplicate}
+                onCopyStyle={copyStyle}
+                onPasteStyle={pasteStyle}
+                onGroup={group}
+                onUngroup={ungroup}
+                onFlow={() => {
+                  const next = createGraphicFlow(doc, ids);
+                  commit(next.document);
+                  setSelected([next.id]);
+                }}
+                onBoolean={openBoolean}
+                onReleaseBoolean={releaseBoolean}
+                onDelete={remove}
+              />
               {selectedGroup ? (
                 <GraphicGroupProperties
                   doc={doc}

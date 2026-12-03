@@ -142,8 +142,9 @@ export function GraphicMotionKeyframes({
           onChange={(value) => setTime(value / 100)}
         />
         <Button
-          variant="outline"
+          variant="quiet"
           size="sm"
+          className="ga-inspector-action"
           disabled={
             track.durationMs === 0 ||
             frames.length >= 32 ||

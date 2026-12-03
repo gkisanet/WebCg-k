@@ -64,9 +64,7 @@
   min-width: 160px;
   max-width: 420px;
   padding: 2px 10px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--card);
+  background: transparent;
   font-size: calc(10px * var(--ui-font-scale));
 }
 
@@ -93,65 +91,22 @@
 
 .gm-toolbar-right {
   margin-left: auto;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.gm-quick-add {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
   gap: 6px;
-  padding: 2px 6px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--card);
 }
 
-.gm-quick-target {
-  font-size: calc(10px * var(--ui-font-scale));
-  font-weight: 600;
-  color: var(--muted-foreground);
-  max-width: 120px;
-  padding-inline: 4px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.gm-quick-mode,
-.gm-inline-kinds {
-  display: inline-flex;
-  margin: 0;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--subtle);
-  overflow: hidden;
-}
-
-.gm-quick-mode > button,
-.gm-inline-kinds > button {
-  padding: 2px 8px;
-  min-height: 24px;
-  font-size: calc(10px * var(--ui-font-scale));
-  color: var(--muted-foreground);
+/* Tier 4 Row Hover-Reveal actions on Step Headings */
+.gm-step-hover-action {
+  opacity: 0.28;
   transition:
+    opacity 140ms ease,
     background-color 140ms ease,
     color 140ms ease;
 }
 
-.gm-quick-mode > button[aria-pressed="true"],
-.gm-inline-kinds > button[aria-pressed="true"] {
-  background: var(--accent);
-  color: var(--primary);
-  font-weight: 700;
-}
-
-.gm-quick-effects {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+.gm-step-heading:hover .gm-step-hover-action,
+.gm-step-heading:focus-within .gm-step-hover-action,
+.gm-step-heading[data-selected="true"] .gm-step-hover-action {
+  opacity: 1;
 }
 
 /* 2-Pane Split: Left Timeline Tracks + Right Property Dock */
@@ -389,7 +344,7 @@
   border-left: 1px solid rgba(255, 255, 255, 0.35);
 }
 
-/* Dedicated Right Track Property Dock */
+/* Dedicated Right Track Property Dock + Contextual Quick-Add */
 .gm-inspector-dock {
   display: flex;
   flex-direction: column;
@@ -398,6 +353,63 @@
   min-width: 0;
   min-height: 0;
   overflow: auto;
+}
+
+.gm-dock-quick {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+  flex-shrink: 0;
+}
+
+.gm-dock-quick-head {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+}
+
+.gm-dock-quick-head .gm-quick-mode {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.gm-quick-target {
+  min-width: 0;
+  font-size: calc(10.5px * var(--ui-font-scale));
+  font-weight: 600;
+  color: var(--foreground);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gm-dock-quick-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  padding: 2px;
+  border-radius: 6px;
+  background: var(--subtle);
+}
+
+.gm-track-inspector {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.gm-inspector-hint {
+  margin: 0;
+  padding: 14px 12px;
+  font-size: calc(10.5px * var(--ui-font-scale));
+  color: var(--muted-foreground);
+  text-align: center;
+  line-height: 1.45;
 }
 
 .gm-inspector-empty {
@@ -776,7 +788,7 @@
   .gm-inspector-dock {
     border-left: 0;
     border-top: 1px solid var(--border);
-    max-height: 150px;
+    max-height: 220px;
   }
   .gm-inspector-empty {
     display: none;

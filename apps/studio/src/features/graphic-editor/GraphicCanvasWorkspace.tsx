@@ -217,7 +217,7 @@ export function GraphicCanvasWorkspace({
           </h2>
           <div>
             <Button
-              variant="ghost"
+              variant="quiet"
               size="icon-sm"
               aria-label={tr("캔버스와 애니메이션 배치 초기화")}
               title={tr("기본 배치")}
@@ -226,7 +226,7 @@ export function GraphicCanvasWorkspace({
               <RotateCcw size={14} />
             </Button>
             <Button
-              variant="ghost"
+              variant="quiet"
               size="icon-sm"
               aria-label={
                 layout.collapsed

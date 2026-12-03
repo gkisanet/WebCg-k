@@ -73,15 +73,16 @@ export function GraphicTrialCases({
       </label>
       <div className="ga-production-actions">
         <Button
-          variant="outline"
+          variant="quiet"
           size="sm"
+          className="ga-inspector-action"
           disabled={!editable || !name.trim() || cases.length >= 12}
           onClick={save}
         >
           {tr("현재 시험 입력 저장")}
         </Button>
         <Button
-          variant="outline"
+          variant="quiet"
           size="sm"
           disabled={!cases.length}
           onClick={() => setOpen(true)}
@@ -95,7 +96,7 @@ export function GraphicTrialCases({
       {cases.map((c) => (
         <div className="ga-production-actions" key={c.id}>
           <Button
-            variant="ghost"
+            variant="quiet"
             size="sm"
             aria-label={tr("시험 사례 적용: {{value0}}", { value0: c.name })}
             onClick={() => onApply(retained(c.values))}

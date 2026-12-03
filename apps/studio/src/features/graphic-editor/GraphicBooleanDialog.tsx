@@ -86,7 +86,8 @@ export function GraphicBooleanDialog({
           <div className="ga-boolean-preview">
             <GraphicArtwork document={preview} title={tr("도형 결합 결과")} />
             <Button
-              variant="outline"
+              variant="quiet"
+              size="sm"
               aria-pressed={compare}
               onClick={() => setCompare(!compare)}
             >

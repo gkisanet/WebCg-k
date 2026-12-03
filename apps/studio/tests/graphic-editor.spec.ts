@@ -617,7 +617,7 @@ test("PC·태블릿 화면 폭에서 넘침 없이 캔버스 비율·도크 토�
     if (!bounds) throw new Error("Missing board");
     expect(bounds.width / bounds.height).toBeCloseTo(16 / 9, 2);
     if (width === 1024) {
-      await expect(page.locator(".ga-align-tools")).toBeVisible();
+      await expect(page.locator(".ga-toolbar")).toBeVisible();
     }
     if (width === 1440 || width === 820) {
       await page.screenshot({
@@ -628,6 +628,7 @@ test("PC·태블릿 화면 폭에서 넘침 없이 캔버스 비율·도크 토�
   }
   await page.setViewportSize({ width: 1280, height: 1000 });
   await layer(page, "이름").click();
+  await expect(page.locator(".ga-selection-align")).toBeVisible();
   await expect(
     page.getByRole("textbox", { name: "문구", exact: true }),
   ).toHaveValue("김민서");

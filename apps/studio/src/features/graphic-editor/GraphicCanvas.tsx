@@ -307,13 +307,14 @@ export function GraphicCanvas({
     setEditing("");
     setSnapGuides({ vertical: [], horizontal: [] });
   }, [source]);
+  const bottomReserve = 64;
   const scale =
     zoom === null
       ? Math.max(
           0.02,
           Math.min(
             (viewportSize.width - 48) / doc.width,
-            (viewportSize.height - 48) / doc.height,
+            (viewportSize.height - 20 - bottomReserve) / doc.height,
           ),
         )
       : zoom / 100;
@@ -584,41 +585,11 @@ export function GraphicCanvas({
         }
       }}
     >
-      <div className="ga-stage-toolbar">
-        <span>
-          {doc.width} × {doc.height}
-        </span>
-        <div>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={tr("축소")}
-            onClick={() => setZoom(Math.max(5, Math.round(scale * 100) - 10))}
-          >
-            <ZoomOut size={16} />
-          </Button>
-          <output aria-label={tr("확대 비율")}>
-            {Math.round(scale * 100)}%
-          </output>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={tr("확대")}
-            onClick={() => setZoom(Math.min(200, Math.round(scale * 100) + 10))}
-          >
-            <ZoomIn size={16} />
-          </Button>
-          <Button variant="ghost" size="sm" onClick={() => setZoom(null)}>
-            <Maximize2 size={14} />
-            {tr("화면 맞춤")}
-          </Button>
-        </div>
-      </div>
       <div className="ga-viewport" ref={viewport}>
         {motion?.active && (
           <div className="gm-preview-status">
             <span role="status">{motion.label}</span>
-            <Button variant="ghost" size="sm" onClick={motion.design}>
+            <Button variant="quiet" size="sm" onClick={motion.design}>
               {tr("디자인으로 돌아가기")}
             </Button>
           </div>
@@ -628,7 +599,7 @@ export function GraphicCanvas({
             <span role="status">
               {tr("도착 위치 편집 중 · 캔버스에서 도형을 드래그하세요")}
             </span>
-            <Button variant="ghost" size="sm" onClick={onMotionEditClose}>
+            <Button variant="quiet" size="sm" onClick={onMotionEditClose}>
               {tr("완료")}
             </Button>
           </div>
@@ -638,7 +609,8 @@ export function GraphicCanvas({
           className="ga-board-surround"
           style={{
             width: `max(100%, ${doc.width * scale + 48}px)`,
-            height: `max(100%, ${doc.height * scale + 48}px)`,
+            height: `max(100%, ${doc.height * scale + 20 + bottomReserve}px)`,
+            paddingBottom: bottomReserve,
           }}
         >
           <div
@@ -1144,6 +1116,68 @@ export function GraphicCanvas({
         </div>
       </div>
       <div className="ga-stage-footer">
+        <GraphicTextWarnings document={doc} onSelect={(id) => onSelect([id])} />
+        {glyphNodes.length > 0 && (
+          <fieldset
+            className="ga-production-actions"
+            aria-label={tr("글자 경계 정렬 도구")}
+          >
+            <label>
+              <input
+                type="checkbox"
+                checked={showBaselines}
+                onChange={(e) => setShowBaselines(e.target.checked)}
+              />
+              {tr("글자 기준선")}
+            </label>
+            <select
+              aria-label={tr("글자 경계 정렬")}
+              value={glyphAlignment}
+              onChange={(e) => setGlyphAlignment(e.target.value)}
+            >
+              <option value="top">{tr("글자 윗선")}</option>
+              <option value="middle">{tr("글자 중앙")}</option>
+              <option value="bottom">{tr("글자 아랫선")}</option>
+              <option value="baseline">{tr("글자 기준선")}</option>
+            </select>
+            <Button
+              variant="quiet"
+              size="xs"
+              disabled={!glyphAlignAllowed}
+              onClick={alignGlyphs}
+            >
+              {tr("글자 정렬 적용")}
+            </Button>
+          </fieldset>
+        )}
+        <div className="ga-hud-zoom">
+          <span className="ga-hud-dim" title={tr("방향키 1px · Shift 10px")}>
+            {doc.width} × {doc.height}
+          </span>
+          <Button
+            variant="quiet"
+            size="icon-xs"
+            aria-label={tr("축소")}
+            onClick={() => setZoom(Math.max(5, Math.round(scale * 100) - 10))}
+          >
+            <ZoomOut size={14} />
+          </Button>
+          <output aria-label={tr("확대 비율")}>
+            {Math.round(scale * 100)}%
+          </output>
+          <Button
+            variant="quiet"
+            size="icon-xs"
+            aria-label={tr("확대")}
+            onClick={() => setZoom(Math.min(200, Math.round(scale * 100) + 10))}
+          >
+            <ZoomIn size={14} />
+          </Button>
+          <Button variant="quiet" size="xs" onClick={() => setZoom(null)}>
+            <Maximize2 size={13} />
+            {tr("화면 맞춤")}
+          </Button>
+        </div>
         {onReference && onReferenceChange && (
           <GraphicReferenceTools
             reference={doc.authoring?.reference}
@@ -1156,49 +1190,16 @@ export function GraphicCanvas({
             onEditEnd={onReferenceEditEnd}
           />
         )}
-        <fieldset
-          className="ga-production-actions"
-          aria-label={tr("글자 경계 정렬 도구")}
-          disabled={glyphNodes.length === 0}
-        >
-          <label>
-            <input
-              type="checkbox"
-              checked={showBaselines}
-              onChange={(e) => setShowBaselines(e.target.checked)}
-            />
-            {tr("글자 기준선")}
-          </label>
-          <select
-            aria-label={tr("글자 경계 정렬")}
-            value={glyphAlignment}
-            onChange={(e) => setGlyphAlignment(e.target.value)}
-          >
-            <option value="top">{tr("글자 윗선")}</option>
-            <option value="middle">{tr("글자 중앙")}</option>
-            <option value="bottom">{tr("글자 아랫선")}</option>
-            <option value="baseline">{tr("글자 기준선")}</option>
-          </select>
+        <div className="ga-hud-guides">
           <Button
-            variant="outline"
-            size="sm"
-            disabled={!glyphAlignAllowed}
-            onClick={alignGlyphs}
-          >
-            {tr("글자 정렬 적용")}
-          </Button>
-        </fieldset>
-        <GraphicTextWarnings document={doc} onSelect={(id) => onSelect([id])} />
-        <div>
-          <Button
-            variant="ghost"
-            size="sm"
+            variant="quiet"
+            size="xs"
             onClick={(event) => {
               gridOpener.current = event.currentTarget;
               setGridOpen(true);
             }}
           >
-            <Grid2X2 size={14} />
+            <Grid2X2 size={13} />
             {guide ? tr("그리드 변경") : tr("그리드 선택")}
           </Button>
           {guide && (
@@ -1230,7 +1231,6 @@ export function GraphicCanvas({
             {tr("안전 영역")}
           </label>
         </div>
-        <span>{tr("방향키 1px · Shift 10px")}</span>
       </div>
       <GraphicGridDialog
         open={gridOpen}

@@ -228,7 +228,7 @@ export function GraphicFieldSettings({
               <DropdownMenuTrigger asChild>
                 <Button
                   ref={trigger}
-                  variant="outline"
+                  variant="quiet"
                   size="xs"
                   aria-label={tr("큐시트 입력 관리")}
                   title={tr("입력 추가·수정·삭제")}

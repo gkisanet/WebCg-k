@@ -84,16 +84,20 @@ export function GraphicReferenceTools({
     if (!canSample) setSampling(false);
   }, [canSample]);
   return (
-    <fieldset className="ga-reference-tools" aria-label={tr("참고 화면 비교")}>
-      <Button variant="ghost" size="sm" disabled={!editable} onClick={onChoose}>
-        <ImagePlus size={14} />
+    <fieldset
+      className="ga-reference-tools"
+      data-active={Boolean(reference)}
+      aria-label={tr("참고 화면 비교")}
+    >
+      <Button variant="quiet" size="xs" disabled={!editable} onClick={onChoose}>
+        <ImagePlus size={13} />
         {reference ? tr("참고 이미지 변경") : tr("참고 이미지")}
       </Button>
       {reference && (
         <>
           <Button
-            variant="ghost"
-            size="sm"
+            variant="quiet"
+            size="xs"
             aria-label={tr("참고 화면 표시")}
             aria-pressed={reference.visible}
             disabled={!editable}
@@ -101,7 +105,7 @@ export function GraphicReferenceTools({
               onChange({ ...reference, visible: !reference.visible })
             }
           >
-            <Eye size={14} />
+            <Eye size={13} />
             {tr("겹쳐 보기")}
           </Button>
           <input
@@ -121,8 +125,8 @@ export function GraphicReferenceTools({
             onBlur={onEditEnd}
           />
           <Button
-            variant="outline"
-            size="sm"
+            variant="quiet"
+            size="xs"
             aria-label={tr("원본만 보기")}
             aria-pressed={compare}
             onClick={() => setCompare((v) => !v)}
@@ -132,8 +136,8 @@ export function GraphicReferenceTools({
           </Button>
           <Button
             ref={sampleButton}
-            variant="ghost"
-            size="sm"
+            variant="quiet"
+            size="xs"
             aria-label={tr("참고 이미지 색상 추출")}
             aria-pressed={sampling}
             disabled={!canSample}
@@ -142,7 +146,7 @@ export function GraphicReferenceTools({
               setError("");
             }}
           >
-            <Pipette size={14} />
+            <Pipette size={13} />
             {tr("색상 추출")}
           </Button>
           <select
@@ -155,8 +159,8 @@ export function GraphicReferenceTools({
             <option value={5}>{tr("5×5 평균")}</option>
           </select>
           <Button
-            variant="ghost"
-            size="icon-sm"
+            variant="quiet"
+            size="icon-xs"
             aria-label={tr("참고 이미지 제거")}
             disabled={!editable}
             onClick={() => {
@@ -165,7 +169,7 @@ export function GraphicReferenceTools({
               onChange(undefined);
             }}
           >
-            <X size={14} />
+            <X size={13} />
           </Button>
           {mounted &&
             board.current &&

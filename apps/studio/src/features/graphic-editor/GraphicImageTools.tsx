@@ -49,8 +49,9 @@ export function GraphicImageTools({
     <>
       <div className="ga-property-pair gi-tools">
         <Button
-          variant="outline"
+          variant="quiet"
           size="sm"
+          className="ga-inspector-action"
           disabled={disabled || !node.source || !allowed("imageCrop")}
           onClick={(event) => {
             opener.current = event.currentTarget;
@@ -69,8 +70,9 @@ export function GraphicImageTools({
           )}
         </Button>
         <Button
-          variant="outline"
+          variant="quiet"
           size="sm"
+          className="ga-inspector-action"
           disabled={disabled || !node.source || !allowed("imageAdjust")}
           onClick={(event) => {
             opener.current = event.currentTarget;
@@ -228,7 +230,12 @@ function ImageEditor({
                   )}
             </p>
             {image.status === "error" && (
-              <Button variant="outline" size="sm" onClick={image.retry}>
+              <Button
+                variant="quiet"
+                size="sm"
+                className="ga-inspector-action"
+                onClick={image.retry}
+              >
                 {tr("이미지 다시 불러오기")}
               </Button>
             )}
@@ -261,8 +268,9 @@ function ImageEditor({
                     />
                   </div>
                   <Button
-                    variant="outline"
+                    variant="quiet"
                     size="sm"
+                    className="ga-inspector-action"
                     aria-pressed={compare}
                     onClick={() => setCompare(!compare)}
                   >
@@ -453,8 +461,9 @@ function ImageEditor({
                 )
               )}
               <Button
-                variant="outline"
+                variant="quiet"
                 size="sm"
+                className="ga-inspector-action"
                 disabled={disabled}
                 onClick={() => {
                   if (mode === "crop") {

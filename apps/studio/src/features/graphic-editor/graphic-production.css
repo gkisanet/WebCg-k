@@ -27,26 +27,39 @@ fieldset.ga-production-actions {
   border: 0;
   min-width: 0;
   margin: 0;
-  padding: 4px 0;
+  padding: 0;
 }
 .ga-reference-tools {
-  width: 100%;
-  padding: 4px 0;
+  order: 2;
+  width: auto;
+}
+.ga-reference-tools[data-active="true"] {
+  order: -1;
+  flex: 1 0 100%;
+  justify-content: center;
+  padding: 2px 0 6px;
   border-bottom: 1px solid var(--border);
 }
-.ga-reference-tools input[type="range"] {
-  width: 76px;
+fieldset.ga-production-actions {
+  order: -2;
+  flex: 1 0 100%;
+  justify-content: center;
+  padding: 2px 0 6px;
+  border-bottom: 1px solid var(--border);
 }
-.ga-reference-tools select {
+.ga-reference-tools select,
+fieldset.ga-production-actions select {
+  height: 24px;
+  min-height: 24px;
   max-width: 112px;
-  font-size: 12px;
+  font-size: calc(10.5px * var(--ui-font-scale));
   background: var(--background);
   border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 4px;
+  border-radius: 5px;
+  padding: 0 22px 0 6px;
 }
-.ga-stage-footer:has(.ga-reference-tools) {
-  flex-wrap: wrap;
+.ga-reference-tools input[type="range"] {
+  width: 72px;
 }
 .ga-trial-cases {
   padding: 12px;

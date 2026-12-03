@@ -5,10 +5,10 @@
 .ga-save-actions,
 .ga-toolbar,
 .ga-toolbar > div,
-.ga-stage-toolbar,
-.ga-stage-toolbar > div,
 .ga-stage-footer,
 .ga-stage-footer > div:not(.ga-text-warning),
+.ga-hud-zoom,
+.ga-hud-guides,
 .ga-layer-footer,
 .ga-document-footer,
 .ga-panel-tabs {
@@ -52,26 +52,37 @@
 .ga-version-select {
   height: 30px;
   padding: 2px 8px;
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: 6px;
-  background: var(--subtle);
-  color: var(--foreground);
+  background: transparent;
+  color: var(--muted-foreground);
   font-size: calc(11px * var(--ui-font-scale));
   font-variant-numeric: tabular-nums;
   max-width: 180px;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+.ga-version-select:hover {
+  background: var(--accent);
+  color: var(--foreground);
 }
 .ga-toolbar {
-  padding: 5px 10px;
+  padding: 4px 10px;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
-  background: var(--card);
+  background: var(--subtle);
 }
 .ga-toolbar > div {
   gap: 2px;
-  padding-right: 8px;
+  padding-right: 6px;
   border-right: 1px solid var(--border);
+}
+.ga-toolbar > div:last-of-type {
+  border-right: 0;
+  padding-right: 0;
 }
 .ga-toolbar [data-slot="button"] {
   font-size: calc(11px * var(--ui-font-scale));
@@ -79,6 +90,33 @@
 }
 .ga-toolbar .ga-template-trigger {
   margin-left: auto;
+}
+.ga-selection-shelf {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--subtle);
+}
+.ga-selection-align {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 2px;
+}
+.ga-selection-ops {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding-top: 2px;
+}
+.ga-selection-delete {
+  margin-left: auto;
+}
+.ga-selection-delete:hover:not(:disabled) {
+  background: var(--live-bg);
+  color: var(--live-text);
 }
 .graphic-editor-page .ga-workbench .ga-layout {
   grid-template-columns: 236px minmax(0, 1fr) 296px;
@@ -179,6 +217,8 @@
   flex: 1;
 }
 .ga-stage {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   background: var(--secondary);
@@ -206,9 +246,9 @@
 .ga-stage-footer > .ga-text-warning {
   position: absolute;
   z-index: 5;
-  bottom: calc(100% + 12px);
-  left: 12px;
-  right: 12px;
+  bottom: calc(100% + 8px);
+  left: 0;
+  right: 0;
   max-height: 100px;
   overflow: auto;
   box-shadow: 0 3px 12px #0002;
@@ -229,21 +269,6 @@
 .ga-text-fit-result.is-overflow {
   color: var(--warning-text);
 }
-.ga-stage-toolbar {
-  justify-content: space-between;
-  flex-wrap: wrap;
-  min-height: 38px;
-  padding: 4px 12px;
-  border-bottom: 1px solid var(--border);
-  background: var(--subtle);
-  font-size: calc(10px * var(--ui-font-scale));
-  color: var(--muted-foreground);
-}
-.ga-stage-toolbar output {
-  min-width: 34px;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
 .ga-viewport {
   height: max(540px, calc(100dvh - 300px));
   overflow: auto;
@@ -253,7 +278,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
+  padding: 20px 24px 64px;
 }
 .ga-board {
   position: relative;
@@ -482,25 +507,66 @@
   font-family: SUIT, sans-serif;
   line-height: 1.25;
 }
+/* Tonal borderless action inside right inspector/asset panels (replaces outline cages) */
+.ga-inspector-action {
+  justify-content: flex-start;
+  background: color-mix(in srgb, var(--muted) 58%, transparent);
+  color: var(--foreground);
+  font-weight: 600;
+}
+.ga-inspector-action:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--primary);
+}
+
+/* Unified Bottom Floating Canvas HUD (replaces separate top stage-toolbar + bottom footer) */
 .ga-stage-footer {
-  position: relative;
-  justify-content: space-between;
+  position: absolute;
+  z-index: 15;
+  bottom: 12px;
+  left: 12px;
+  right: 12px;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin-inline: auto;
+  justify-content: center;
   flex-wrap: wrap;
-  /* 9px keeps the canvas fit zoom (and snap tests) at their tuned values. */
-  padding: 9px 12px;
-  margin-top: auto;
-  font-size: calc(9px * var(--ui-font-scale));
+  gap: 4px 10px;
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg, 8px);
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--foreground) 8%, transparent);
+  font-size: calc(10.5px * var(--ui-font-scale));
   color: var(--muted-foreground);
-  background: var(--subtle);
-  border-top: 1px solid var(--border);
 }
 .ga-stage-footer > div:not(.ga-text-warning) {
   flex-wrap: wrap;
+  gap: 4px;
+}
+.ga-hud-zoom {
+  order: 0;
+}
+.ga-hud-zoom output {
+  min-width: 34px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+}
+.ga-hud-dim {
+  padding-inline: 4px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ga-hud-guides {
+  order: 3;
 }
 .ga-stage-footer label {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  white-space: nowrap;
 }
 .ga-stage-footer input[type="range"] {
   width: 60px;

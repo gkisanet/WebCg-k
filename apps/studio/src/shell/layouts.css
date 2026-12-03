@@ -145,11 +145,16 @@
     height: auto;
     grid-template-rows: minmax(0, 1fr);
   }
-  .app-shell[data-layout="work"] :is(.ga-layers, .ga-properties, .ga-stage) {
+  .app-shell[data-layout="work"] :is(.ga-layers, .ga-properties) {
     min-height: 0;
     max-height: none;
     overflow: auto;
     overscroll-behavior: contain;
+  }
+  .app-shell[data-layout="work"] .ga-stage {
+    min-height: 0;
+    max-height: none;
+    overflow: hidden;
   }
   .app-shell[data-layout="work"] .ga-canvas-column {
     min-height: 0;
@@ -209,17 +214,16 @@
     height: auto;
   }
   .app-shell[data-layout="work"]
-    :is(
-      .ga-layers,
-      .ga-properties,
-      .ga-stage,
-      .hg-conversation,
-      .hg-preview-panel
-    ) {
+    :is(.ga-layers, .ga-properties, .hg-conversation, .hg-preview-panel) {
     min-height: 0;
     max-height: none;
     overflow: auto;
     overscroll-behavior: contain;
+  }
+  .app-shell[data-layout="work"] .ga-stage {
+    min-height: 0;
+    max-height: none;
+    overflow: hidden;
   }
   .app-shell[data-layout="work"] .ga-workbench .ga-layout {
     grid-template-rows: minmax(0, 1fr);

@@ -78,9 +78,9 @@ function EffectRow({
         <Popover.Trigger asChild>
           <Button
             ref={trigger}
-            variant="outline"
+            variant="quiet"
             size="sm"
-            className="ga-effect-trigger"
+            className="ga-effect-trigger ga-inspector-action"
             disabled={locked}
             aria-label={`${label} ${exists ? "편집" : "추가"}`}
           >
@@ -112,7 +112,7 @@ function EffectRow({
         </Popover.Trigger>
         {exists && (
           <Button
-            variant="ghost"
+            variant="quiet"
             size="icon-sm"
             disabled={locked}
             aria-label={tr("{{value0}} 삭제", { value0: label })}

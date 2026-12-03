@@ -4105,3 +4105,50 @@ th[aria-sort] .table-sort-button svg {
     transition: none;
   }
 }
+
+/* Tier 2 Mode Rail: shared borderless segmented control primitive */
+.ui-segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 2px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--muted);
+}
+
+.ui-segmented > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: calc(10.5px * var(--ui-font-scale));
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.ui-segmented > button:hover:not(:disabled) {
+  color: var(--foreground);
+}
+
+.ui-segmented > button[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--foreground);
+  font-weight: 600;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+
+.ui-segmented > button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

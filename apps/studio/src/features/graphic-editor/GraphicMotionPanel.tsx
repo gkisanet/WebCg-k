@@ -275,10 +275,6 @@ export function GraphicMotionPanel({
         motion={motion}
         editable={editable}
         controller={controller}
-        quickTargets={quickTargets}
-        appendMode={appendMode}
-        onAppendModeChange={setAppendMode}
-        onQuickAdd={quickAdd}
         onAddStep={() => openDialog({ kind: "step" })}
         onPreview={preview}
       />
@@ -294,7 +290,7 @@ export function GraphicMotionPanel({
               <strong>{tr("등록된 단계 없음")}</strong>
               <p>
                 {tr(
-                  "캔버스에서 도형을 고르고 상단의 등장·이동·퇴장을 누르거나 ‘단계 추가’로 시작하세요.",
+                  "캔버스에서 도형을 선택해 우측 패널에서 모션을 추가하거나 ‘단계 추가’로 시작하세요.",
                 )}
               </p>
             </div>
@@ -381,10 +377,16 @@ export function GraphicMotionPanel({
         </section>
 
         <MotionTrackInspector
+          quickTargets={quickTargets}
+          hasSteps={motion.steps.length > 0}
+          appendMode={appendMode}
+          onAppendModeChange={setAppendMode}
+          onQuickAdd={quickAdd}
           step={focusedLocked ? null : focusedStep}
           track={focusedLocked ? null : focusedTrack}
           node={focusedLocked ? null : focusedNode}
-          editable={editable && !focusedLocked}
+          editable={editable}
+          trackEditable={editable && !focusedLocked}
           editingPose={editingPose}
           onChangeTrack={changeTrack}
           onTogglePoseEdit={() => {

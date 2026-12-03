@@ -187,7 +187,7 @@ export function GraphicPaintEditor({
         <Popover.Trigger asChild>
           <Button
             ref={trigger}
-            variant="outline"
+            variant="quiet"
             size="icon-sm"
             disabled={disabled || !fillAllowed}
             aria-label={tr("채우기 편집")}

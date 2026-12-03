@@ -105,7 +105,9 @@ export function GraphicInputFormView({
                       />
                     )}
                     <Button
-                      variant="outline"
+                      variant="quiet"
+                      size="sm"
+                      className="ga-inspector-action"
                       disabled={disabled}
                       onClick={(event) => {
                         imageOpener.current = event.currentTarget;
@@ -115,7 +117,8 @@ export function GraphicInputFormView({
                       {tr("{{value0}} 선택", { value0: field.label })}
                     </Button>
                     <Button
-                      variant="ghost"
+                      variant="quiet"
+                      size="sm"
                       disabled={disabled}
                       onClick={() => onChange(field, { name: "", source: "" })}
                     >

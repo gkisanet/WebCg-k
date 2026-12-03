@@ -440,7 +440,7 @@ export function GraphicAutoBoxProperties({
             {tr("핸들로 배경 크기 조절 · 맞춤으로 복원")}
           </p>
           <Button
-            variant="outline"
+            variant="quiet"
             size="xs"
             title={tr(
               "현재 모양을 유지하고 일반 그룹으로 바꿉니다. 이후 문구가 바뀌어도 배경 크기는 자동으로 조절되지 않습니다.",

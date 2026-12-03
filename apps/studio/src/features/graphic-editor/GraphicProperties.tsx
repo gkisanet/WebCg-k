@@ -346,8 +346,9 @@ export function GraphicProperties({
                   />
                   <Button
                     ref={formatOpener}
-                    variant="outline"
+                    variant="quiet"
                     size="sm"
+                    className="ga-inspector-action"
                     disabled={
                       disabled ||
                       (itemMode && !allowedProperty("textFormatting"))
@@ -369,8 +370,9 @@ export function GraphicProperties({
                   {colorControl}
                   {!itemMode && !automatic && onAutoBox && (
                     <Button
-                      variant="outline"
+                      variant="quiet"
                       size="sm"
+                      className="ga-inspector-action"
                       disabled={disabled || !!autoBoxError}
                       title={
                         autoBoxError ??
@@ -516,8 +518,9 @@ export function GraphicProperties({
                   {!itemMode && !node.compound && (
                     <section aria-label={tr("오른쪽 투명 페이드")}>
                       <Button
-                        variant="outline"
+                        variant="quiet"
                         size="sm"
+                        className="ga-inspector-action"
                         disabled={disabled || !allowedProperty("fill")}
                         onClick={() => onPatch({ fill: rightFade(node.color) })}
                       >
@@ -555,7 +558,9 @@ export function GraphicProperties({
                   <h3>{tr("SVG 벡터")}</h3>
                   {!itemMode && (
                     <Button
-                      variant="outline"
+                      variant="quiet"
+                      size="sm"
+                      className="ga-inspector-action"
                       disabled={disabled || !onImage}
                       onClick={onImage}
                     >
@@ -564,7 +569,9 @@ export function GraphicProperties({
                   )}
                   {!itemMode && (
                     <Button
-                      variant="outline"
+                      variant="quiet"
+                      size="sm"
+                      className="ga-inspector-action"
                       disabled={disabled || !onSvg}
                       onClick={onSvg}
                     >
@@ -573,7 +580,9 @@ export function GraphicProperties({
                     </Button>
                   )}
                   <Button
-                    variant="outline"
+                    variant="quiet"
+                    size="sm"
+                    className="ga-inspector-action"
                     onClick={() => {
                       const url = URL.createObjectURL(
                         new Blob([node.vector?.svg ?? ""], {
@@ -597,7 +606,9 @@ export function GraphicProperties({
                   <h3>{tr("이미지")}</h3>
                   {!itemMode && (
                     <Button
-                      variant="outline"
+                      variant="quiet"
+                      size="sm"
+                      className="ga-inspector-action"
                       disabled={disabled}
                       onClick={onImage}
                     >

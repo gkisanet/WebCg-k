@@ -118,8 +118,9 @@ export function MotionStepRow({
         </button>
 
         <Button
-          variant="ghost"
+          variant="quiet"
           size="icon-sm"
+          className="gm-step-hover-action"
           aria-label={tr("{{value0}} 동작 추가", { value0: step.name })}
           title={tr("동작 추가")}
           disabled={!editable}
@@ -131,8 +132,9 @@ export function MotionStepRow({
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
-              variant="ghost"
+              variant="quiet"
               size="icon-sm"
+              className="gm-step-hover-action"
               aria-label={tr("{{value0}} 단계 메뉴", { value0: step.name })}
               onFocus={(e) => onCaptureOpener(e.currentTarget)}
               onPointerDown={(e) => onCaptureOpener(e.currentTarget)}

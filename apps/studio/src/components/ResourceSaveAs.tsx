@@ -27,6 +27,7 @@ export function ResourceSaveAs({
   onSave,
   recovery,
   triggerLabel = tr("다른 이름으로 저장"),
+  triggerVariant = "outline",
   description,
 }: {
   title: string;
@@ -34,6 +35,7 @@ export function ResourceSaveAs({
   onSave: (title: string) => void | Promise<void>;
   recovery?: SaveAsRecovery;
   triggerLabel?: string;
+  triggerVariant?: React.ComponentProps<typeof Button>["variant"];
   description?: string;
 }) {
   useLocale();
@@ -51,7 +53,8 @@ export function ResourceSaveAs({
     >
       <DialogTrigger asChild>
         <Button
-          variant="outline"
+          variant={triggerVariant}
+          size={triggerVariant === "quiet" ? "sm" : "default"}
           disabled={disabled && !recovery}
           onClick={() => {
             setName(`${title.trim() || "이름 없는 원본"} 복사본`.slice(0, 160));

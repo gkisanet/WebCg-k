@@ -153,8 +153,11 @@ Tonal layering and `1px` borders carry hierarchy on normal work surfaces. Ambien
 
 ## Components
 
-- **Buttons:** Clear primary (`default`) vs. secondary (`outline` / `secondary`) vs. low-weight tertiary (`ghost`) hierarchy; destructive actions separated visually from primary broadcast triggers.
-- **Segmented Controls:** Connected pill/track (`fieldset` + `aria-pressed`) for mutually exclusive modes (PGM/PVW, step add mode, feed category).
+- **4-Tier Button Intent System:**
+  - **Tier 1 · Commit (`default` / `destructive`):** Solid fill strictly limited to 1–2 primary/on-air decisions per view (`TAKE`, `CUT`, `저장`/`게시`, `적용`).
+  - **Tier 2 · Mode Rail (`.ui-segmented`):** Borderless `--muted` track with elevated `--card` active tab for mutually exclusive modes (`PGM|PVW`, `새 단계로|현재 단계에 함께`, `등장|변경|퇴장`). Never nest boxes inside boxes.
+  - **Tier 3 · Quiet Tool (`variant="quiet"`):** Borderless, transparent surface (`--muted-foreground` resting, `--accent` surface wash on hover, `--primary` tint when `aria-pressed="true"`). Default for 80% of studio toolbar, header, inspector, and transport actions.
+  - **Tier 4 · Contextual / Hover-Reveal:** Selection-dependent actions (alignment, boolean, group, duplicate, quick motion add) render strictly inside the right inspector only when valid targets are selected; row secondary utilities reveal on hover/selection.
 - **Dialogs:** Sticky `[data-slot="dialog-header"]` and footer (`flex-shrink: 0`) with independently scrolling body.
 - **Timelines & Tracks:** Unified single-line transport bar, clear left track headers (`minmax(180px, 240px)`), right time-scaled rail with unambiguous ruler ticks, and non-stacking inspector strip.
 
@@ -163,6 +166,8 @@ Tonal layering and `1px` borders carry hierarchy on normal work surfaces. Ambien
 - **Do** use semantic CSS variables (`--background`, `--card`, `--subtle`, `--accent`, `--primary`, `--live-bg`, `--live-text`, `--border`) across every component so light/dark and playout modes stay cohesive.
 - **Do** declare explicit CSS transitions (`transition: background-color 140ms ease, border-color 140ms ease`) and respect `prefers-reduced-motion`.
 - **Do** localize every user-facing string with `tr(...)` and synchronize `src/i18n/en.json`.
+- **Don't** use `variant="outline"` inside toolbars, panel headers, inspectors, or list cards (reserve `outline` strictly for modal footer secondary actions such as Cancel).
+- **Don't** place bordered control boxes inside other bordered boxes (box-in-box clutter) or keep permanent rows of disabled selection buttons visible when nothing is selected.
 - **Don't** place one-sided accent stripes (`border-left` / `inset 2px 0` box-shadow) on cards, rows, or banners.
 - **Don't** add decorative two-axis CSS grid backgrounds outside actual graphic/grid design canvases.
 - **Don't** nest bordered cards inside bordered cards or place eyebrow kickers above headings.

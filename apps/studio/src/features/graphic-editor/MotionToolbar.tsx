@@ -1,42 +1,27 @@
 import {
-  Move,
   Pause,
   Play,
   Plus,
   RotateCcw,
   SkipForward,
-  Sparkles,
   Square,
   Undo2,
 } from "lucide-react";
 import { Button } from "../../components/ui/button";
 import { tr, useLocale } from "../../i18n";
-import type { GraphicElement } from "./graphic-document";
-import {
-  type GraphicMotion,
-  type MotionTrack,
-  motionDuration,
-} from "./graphic-motion";
+import { type GraphicMotion, motionDuration } from "./graphic-motion";
 import type { GraphicMotionController } from "./useGraphicMotion";
 
 export function MotionToolbar({
   motion,
   editable,
   controller,
-  quickTargets,
-  appendMode,
-  onAppendModeChange,
-  onQuickAdd,
   onAddStep,
   onPreview,
 }: {
   motion: GraphicMotion;
   editable: boolean;
   controller: GraphicMotionController;
-  quickTargets: GraphicElement[];
-  appendMode: "new-step" | "current-step";
-  onAppendModeChange: (mode: "new-step" | "current-step") => void;
-  onQuickAdd: (kind: MotionTrack["kind"]) => void;
   onAddStep: () => void;
   onPreview: (action: () => void) => void;
 }) {
@@ -46,10 +31,10 @@ export function MotionToolbar({
 
   return (
     <div className="gm-toolbar">
-      {/* 1. 재생·송출 제어 (좌측) */}
+      {/* 1. 순수 재생 · 송출 미리보기 제어 (좌측) */}
       <div className="gm-transport-group">
         <Button
-          variant="ghost"
+          variant="quiet"
           size="icon-sm"
           aria-label={tr("첫 단계부터 재생")}
           title={tr("처음부터")}
@@ -61,8 +46,9 @@ export function MotionToolbar({
           <RotateCcw size={14} />
         </Button>
         <Button
-          variant={controller.playing ? "default" : "secondary"}
+          variant="quiet"
           size="sm"
+          aria-pressed={controller.playing}
           aria-label={
             controller.playing
               ? tr("애니메이션 일시정지")
@@ -75,7 +61,7 @@ export function MotionToolbar({
           <span>{controller.playing ? tr("일시정지") : tr("재생")}</span>
         </Button>
         <Button
-          variant="ghost"
+          variant="quiet"
           size="sm"
           disabled={
             !hasSteps ||
@@ -90,7 +76,7 @@ export function MotionToolbar({
         </Button>
         <span className="gm-divider" aria-hidden="true" />
         <Button
-          variant="ghost"
+          variant="quiet"
           size="sm"
           disabled={!hasSteps}
           onClick={() => onPreview(controller.out)}
@@ -98,7 +84,7 @@ export function MotionToolbar({
           {tr("퇴장")}
         </Button>
         <Button
-          variant="ghost"
+          variant="quiet"
           size="sm"
           className="gm-cut-btn"
           disabled={!hasSteps}
@@ -108,7 +94,7 @@ export function MotionToolbar({
           CUT
         </Button>
         <Button
-          variant="ghost"
+          variant="quiet"
           size="icon-sm"
           aria-label={tr("원본 디자인 보기")}
           title={tr("원본 디자인 보기")}
@@ -119,7 +105,7 @@ export function MotionToolbar({
         </Button>
       </div>
 
-      {/* 2. 통합 스크러버 · 타임코드 (중앙) */}
+      {/* 2. 보더 없는 통합 스크러버 · 타임코드 (중앙) */}
       {hasSteps && (
         <div className="gm-scrubber">
           <span className="gm-scrubber-step">
@@ -147,75 +133,11 @@ export function MotionToolbar({
         </div>
       )}
 
-      {/* 3. 선택 도형 빠른 애니메이션 + 단계 추가 (우측) */}
+      {/* 3. 단계 추가 단일 트리거 (우측) */}
       <div className="gm-toolbar-right">
-        <section
-          className="gm-quick-add"
-          aria-label={tr("빠른 애니메이션 추가")}
-        >
-          <span className="gm-quick-target">
-            {quickTargets.length
-              ? quickTargets.length === 1 && quickTargets[0]
-                ? quickTargets[0].name
-                : tr("{{value0}}개 선택", { value0: quickTargets.length })
-              : tr("도형 선택 후 클릭")}
-          </span>
-          <fieldset className="gm-quick-mode" aria-label={tr("단계 추가 방식")}>
-            <button
-              type="button"
-              aria-pressed={appendMode === "new-step"}
-              disabled={!editable}
-              onClick={() => onAppendModeChange("new-step")}
-            >
-              {tr("새 단계로")}
-            </button>
-            <button
-              type="button"
-              aria-pressed={appendMode === "current-step"}
-              disabled={!editable || !hasSteps}
-              onClick={() => onAppendModeChange("current-step")}
-            >
-              {tr("현재 단계에 함께")}
-            </button>
-          </fieldset>
-          <div className="gm-quick-effects">
-            <Button
-              type="button"
-              variant="outline"
-              size="xs"
-              disabled={!editable || !quickTargets.length}
-              onClick={() => onQuickAdd("enter")}
-            >
-              <Sparkles size={12} aria-hidden="true" />
-              {tr("등장")}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="xs"
-              disabled={!editable || !quickTargets.length}
-              onClick={() => onQuickAdd("change")}
-            >
-              <Move size={12} aria-hidden="true" />
-              {tr("이동·변경")}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="xs"
-              aria-label={tr("빠른 퇴장 추가")}
-              disabled={!editable || !quickTargets.length}
-              onClick={() => onQuickAdd("exit")}
-            >
-              <Square size={11} aria-hidden="true" />
-              {tr("퇴장")}
-            </Button>
-          </div>
-        </section>
-
         <Button
           className="gm-add-step"
-          variant="outline"
+          variant="quiet"
           size="sm"
           disabled={!editable || motion.steps.length >= 20}
           onClick={onAddStep}

@@ -280,7 +280,9 @@ export function GraphicMappingSurface({
             ))}
           </select>
           <Button
-            variant="outline"
+            variant="quiet"
+            size="sm"
+            className="ga-inspector-action"
             disabled={
               recovery && !recoveryInRow
                 ? recovery.busy
