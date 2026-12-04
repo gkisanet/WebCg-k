@@ -160,7 +160,11 @@ export function CueItemEditor({
       }}
     >
       <DialogTrigger asChild>
-        <Button variant="outline" data-cue-item-trigger={entry.id}>
+        <Button
+          variant="quiet"
+          className="ui-tonal-action"
+          data-cue-item-trigger={entry.id}
+        >
           {delivery
             ? tr("결과 편집·제출")
             : !cue.archivedAt &&
@@ -593,7 +597,8 @@ function EditorBody({
                   })}
                 </p>
                 <Button
-                  variant="outline"
+                  variant="quiet"
+                  className="ui-tonal-action"
                   disabled={
                     !editable ||
                     same(
@@ -617,7 +622,7 @@ function EditorBody({
           {(error || conflict) && <p role="alert">{error || conflict}</p>}
           {(conflict || (editable && changed.length > 0)) && (
             <Button
-              variant="outline"
+              variant="quiet"
               onClick={() => {
                 onEdit({
                   session:

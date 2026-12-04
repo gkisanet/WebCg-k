@@ -465,7 +465,7 @@ export function OutputClients() {
         </div>
         <div className="playout-tools">
           <Button
-            variant="outline"
+            variant="quiet"
             size="icon"
             aria-label={tr("출력 클라이언트 새로 확인")}
             onClick={() => retry((n) => n + 1)}
@@ -474,7 +474,8 @@ export function OutputClients() {
             <RefreshCw />
           </Button>
           <Button
-            variant="outline"
+            variant="quiet"
+            className="ui-tonal-action"
             size="icon"
             aria-label={tr("출력 클라이언트 등록")}
             disabled={!canRegister || busy || uncertain}
@@ -643,7 +644,7 @@ export function OutputClients() {
                         onFocus={(e) => e.target.select()}
                       />
                       <Button
-                        variant="outline"
+                        variant="quiet"
                         aria-label={tr("접속 키 복사")}
                         onClick={() =>
                           void navigator.clipboard
@@ -733,7 +734,8 @@ export function OutputClients() {
                       {tr("선택 프로젝트 연결")}
                     </Button>
                     <Button
-                      variant="outline"
+                      variant="quiet"
+                      className="ui-tonal-action"
                       disabled={!current.binding}
                       onClick={() => void launch()}
                     >
@@ -751,7 +753,7 @@ export function OutputClients() {
                         {tr("송출 작업 화면")}
                       </Link>
                       <Button
-                        variant="outline"
+                        variant="quiet"
                         aria-label={tr("출력 클라이언트 연결 해제")}
                         onClick={() =>
                           void write({
@@ -774,7 +776,8 @@ export function OutputClients() {
                 {canChange && (
                   <div className="playout-tools">
                     <Button
-                      variant="outline"
+                      variant="quiet"
+                      className="ui-tonal-action"
                       disabled={busy || uncertain || !!current.binding}
                       onClick={() =>
                         void write({
@@ -788,7 +791,7 @@ export function OutputClients() {
                       {tr("접속 키 다시 발급")}
                     </Button>
                     <Button
-                      variant="outline"
+                      variant="quiet"
                       disabled={busy || uncertain}
                       onClick={() =>
                         void write({

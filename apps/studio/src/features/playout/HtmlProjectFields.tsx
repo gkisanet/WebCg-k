@@ -300,7 +300,8 @@ export function HtmlProjectFields({
             </label>
           ))}
           <Button
-            variant="outline"
+            variant="quiet"
+            className="ui-tonal-action"
             disabled={locked || !selected.length}
             onClick={() => {
               const next = structuredClone(item);
@@ -331,10 +332,10 @@ export function HtmlProjectFields({
           >
             {busy ? tr("입력 확인 중…") : tr("프로젝트에 입력 적용")}
           </Button>
-          <Button variant="outline" disabled={locked} onClick={discard}>
+          <Button variant="quiet" disabled={locked} onClick={discard}>
             {tr("초안 버리기")}
           </Button>
-          <Button variant="outline" disabled={locked} onClick={refresh}>
+          <Button variant="quiet" disabled={locked} onClick={refresh}>
             {tr("최신 프로젝트 확인")}
           </Button>
         </div>

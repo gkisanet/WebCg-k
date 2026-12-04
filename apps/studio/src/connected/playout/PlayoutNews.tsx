@@ -346,7 +346,7 @@ export function PlayoutNews({
         )}
       </p>
       <Button
-        variant="outline"
+        variant="quiet"
         disabled={loading}
         onClick={() => retry((n) => n + 1)}
       >
@@ -483,14 +483,14 @@ export function PlayoutNews({
       )}
       <div className="handoff-toolbar">
         <Button
-          variant="outline"
+          variant="quiet"
           disabled={!before || loading}
           onClick={() => setBefore(null)}
         >
           {tr("최근 소식")}
         </Button>
         <Button
-          variant="outline"
+          variant="quiet"
           disabled={!next || loading}
           onClick={() => setBefore(next)}
         >
@@ -580,7 +580,8 @@ export function PlayoutNews({
               </p>
               <div className="handoff-toolbar">
                 <Button
-                  variant="outline"
+                  variant="quiet"
+                  className="ui-tonal-action"
                   disabled={marking || detail.read}
                   onClick={() => void mark(detail)}
                 >

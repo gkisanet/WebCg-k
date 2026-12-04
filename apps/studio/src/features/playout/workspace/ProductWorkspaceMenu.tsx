@@ -63,7 +63,7 @@ export function ProductWorkspaceMenu({
     <Popover.Root onOpenChange={() => setFeedback("")}>
       <Popover.Trigger asChild>
         <Button
-          variant="outline"
+          variant="quiet"
           size="sm"
           aria-label={tr("화면 구성")}
           title={tr("화면 구성 · {{value0}}", { value0: currentLabel })}
@@ -92,7 +92,7 @@ export function ProductWorkspaceMenu({
             </span>
             <Popover.Close asChild>
               <Button
-                variant="ghost"
+                variant="quiet"
                 size="icon-xs"
                 aria-label={tr("화면 구성 닫기")}
               >
@@ -279,7 +279,7 @@ export function ProductWorkspaceMenu({
           </fieldset>
           <footer className="playout-workspace-footer">
             <Button
-              variant="ghost"
+              variant="quiet"
               size="sm"
               onClick={() => {
                 change(productPreset());

@@ -73,7 +73,7 @@ export function ProgramDetail() {
     : undefined;
   const themes = data.themes.filter((t) => t.programId === program.id);
   const linked = (id: string, label: string) => (
-    <Button variant="outline" asChild>
+    <Button variant="quiet" asChild>
       <Link to={pageById(id).path} search={{ program: program.id }}>
         {label}
         <ArrowUpRight size={14} />
@@ -118,7 +118,8 @@ export function ProgramDetail() {
             {canEditBasicInfo("programs", person) && (
               <Button
                 ref={editOpener}
-                variant="outline"
+                variant="quiet"
+                className="ui-tonal-action"
                 onClick={() => setEditing(true)}
               >
                 <Pencil size={14} aria-hidden="true" />

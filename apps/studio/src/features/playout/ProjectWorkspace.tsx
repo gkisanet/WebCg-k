@@ -1014,7 +1014,8 @@ function ProjectWorkspaceSession({ api, id }: { api: GraphicApi; id: string }) {
               : tr("프로젝트를 불러오고 있습니다."))}
         </p>
         <Button
-          variant="outline"
+          variant="quiet"
+          className="ui-tonal-action"
           type="button"
           onClick={() => retry((n) => n + 1)}
         >
@@ -1135,7 +1136,7 @@ function ProjectWorkspaceSession({ api, id }: { api: GraphicApi; id: string }) {
         </p>
         {ordered.map((b) => (
           <Button
-            variant="outline"
+            variant="quiet"
             key={b.id}
             type="button"
             aria-pressed={selected === b.id}
@@ -1181,7 +1182,7 @@ function ProjectWorkspaceSession({ api, id }: { api: GraphicApi; id: string }) {
             </summary>
             {sequence.waiting.map((entry) => (
               <Button
-                variant="outline"
+                variant="quiet"
                 type="button"
                 key={entry.id}
                 aria-pressed={selected === entry.id}
@@ -1278,7 +1279,7 @@ function ProjectWorkspaceSession({ api, id }: { api: GraphicApi; id: string }) {
                     {([-1, 1] as const).map((delta) => (
                       <HintButton
                         key={delta}
-                        variant="outline"
+                        variant="quiet"
                         size="icon-xs"
                         aria-label={tr("{{value0}}번 분할선 {{value1}} 한 칸", {
                           value0: index + 1,
@@ -1450,7 +1451,8 @@ function ProjectWorkspaceSession({ api, id }: { api: GraphicApi; id: string }) {
                   </p>
                   <div className="playout-tools">
                     <Button
-                      variant="outline"
+                      variant="quiet"
+                      className="ui-tonal-action"
                       type="button"
                       disabled={disabled}
                       onClick={() =>
@@ -1479,7 +1481,7 @@ function ProjectWorkspaceSession({ api, id }: { api: GraphicApi; id: string }) {
                         : tr("프로젝트에 문구 적용")}
                     </Button>
                     <Button
-                      variant="outline"
+                      variant="quiet"
                       type="button"
                       disabled={disabled}
                       onClick={() =>
@@ -1536,7 +1538,8 @@ function ProjectWorkspaceSession({ api, id }: { api: GraphicApi; id: string }) {
               {draft && (
                 <div className="playout-tools">
                   <Button
-                    variant="outline"
+                    variant="quiet"
+                    className="ui-tonal-action"
                     type="button"
                     disabled={disabled || photoChanged}
                     onClick={() =>
@@ -1564,7 +1567,7 @@ function ProjectWorkspaceSession({ api, id }: { api: GraphicApi; id: string }) {
                       : tr("프로젝트에 사진 적용")}
                   </Button>
                   <Button
-                    variant="outline"
+                    variant="quiet"
                     type="button"
                     disabled={disabled}
                     onClick={() =>
@@ -1616,7 +1619,7 @@ function ProjectWorkspaceSession({ api, id }: { api: GraphicApi; id: string }) {
                     playoutLayoutSection(selectedBlock);
                 return (
                   <Button
-                    variant="outline"
+                    variant="quiet"
                     key={direction}
                     type="button"
                     disabled={!compatible}
@@ -1720,7 +1723,8 @@ function ProjectWorkspaceSession({ api, id }: { api: GraphicApi; id: string }) {
                     : tr("선택 블록만 변경합니다.")}
                 </p>
                 <Button
-                  variant="outline"
+                  variant="quiet"
+                  className="ui-tonal-action"
                   type="button"
                   onClick={() =>
                     apply({
@@ -1737,7 +1741,7 @@ function ProjectWorkspaceSession({ api, id }: { api: GraphicApi; id: string }) {
                   {tr(" 배치 적용")}
                 </Button>
                 <Button
-                  variant="outline"
+                  variant="quiet"
                   type="button"
                   onClick={() =>
                     setPlacements((s) => {
@@ -1792,7 +1796,7 @@ function ProjectWorkspaceSession({ api, id }: { api: GraphicApi; id: string }) {
             />
             {waitingPlacements[selectedWaiting.id] && (
               <Button
-                variant="outline"
+                variant="quiet"
                 type="button"
                 disabled={disabled}
                 onClick={() =>
@@ -2409,7 +2413,7 @@ function ProjectWorkspaceSession({ api, id }: { api: GraphicApi; id: string }) {
                       }
                     />
                     <Button
-                      variant="outline"
+                      variant="quiet"
                       size="icon-sm"
                       aria-label={tr("마커 관리")}
                       title={tr("마커 관리 패널")}
@@ -2423,7 +2427,7 @@ function ProjectWorkspaceSession({ api, id }: { api: GraphicApi; id: string }) {
                 airedBlockIds={completedBlockIds}
                 additionSlot={
                   <Button
-                    variant="outline"
+                    variant="quiet"
                     size="icon-sm"
                     type="button"
                     aria-label={tr("그래픽 긴급 추가")}
@@ -2520,7 +2524,8 @@ function ProjectWorkspaceSession({ api, id }: { api: GraphicApi; id: string }) {
                 <div className="playout-auto-running" role="status">
                   <span>{execution.autoStatus}</span>
                   <Button
-                    variant="outline"
+                    variant="quiet"
+                    className="ui-tonal-action"
                     size="sm"
                     onClick={() => execution.stopAuto()}
                   >
@@ -2718,7 +2723,6 @@ function ProjectWorkspaceSession({ api, id }: { api: GraphicApi; id: string }) {
           </label>
           <div className="playout-tools">
             <Button
-              variant="outline"
               type="button"
               disabled={
                 disabled ||
@@ -2740,7 +2744,6 @@ function ProjectWorkspaceSession({ api, id }: { api: GraphicApi; id: string }) {
               {tr(" 복제 만들기")}
             </Button>
             <Button
-              variant="outline"
               type="button"
               disabled={!!command.pending}
               onClick={() => setCopyOpen(false)}

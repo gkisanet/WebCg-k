@@ -250,7 +250,7 @@ function Work({ cue }: { cue: Cue }) {
             />
             {tr("상세 패널 표시")}
           </label>
-          <Button variant="outline" size="sm" onClick={reset}>
+          <Button variant="quiet" size="sm" onClick={reset}>
             {tr("패널 배치 초기화")}
           </Button>
         </fieldset>
@@ -259,7 +259,12 @@ function Work({ cue }: { cue: Cue }) {
       <div className="cue-work-toolbar">
         <div className="cue-work-history">
           {permission.content && (
-            <Button variant="outline" size="sm" asChild>
+            <Button
+              variant="quiet"
+              className="ui-tonal-action"
+              size="sm"
+              asChild
+            >
               <Link
                 to="/tools/ai-cuesheets/"
                 search={{ program: cue.programId }}
@@ -298,7 +303,7 @@ function Work({ cue }: { cue: Cue }) {
             />
           )}
           <Button
-            variant="outline"
+            variant="quiet"
             size="sm"
             disabled={!canUndo}
             onClick={() => historyAction("undo")}
@@ -308,7 +313,7 @@ function Work({ cue }: { cue: Cue }) {
             {tr("되돌리기")}
           </Button>
           <Button
-            variant="outline"
+            variant="quiet"
             size="sm"
             disabled={!canRedo}
             onClick={() => historyAction("redo")}
@@ -404,7 +409,7 @@ function Work({ cue }: { cue: Cue }) {
           {entry && permission.graphics && (
             <div className="cue-tree-group-tools">
               <Button
-                variant="outline"
+                variant="quiet"
                 size="sm"
                 disabled={!indentCueBranch(cue, entry.id)}
                 title={tr("들여쓰기 · Tab (트리에서)")}
@@ -419,7 +424,7 @@ function Work({ cue }: { cue: Cue }) {
                 {tr("이전 항목 아래 묶기")}
               </Button>
               <Button
-                variant="outline"
+                variant="quiet"
                 size="sm"
                 disabled={!entry.parentId}
                 title={tr("내어쓰기 · Shift+Tab (트리에서)")}
@@ -856,7 +861,7 @@ function SectionFields({
         <span>{dirty ? tr("저장하지 않은 입력") : tr("저장됨")}</span>
         <Button
           type="button"
-          variant="outline"
+          variant="quiet"
           disabled={!dirty}
           onClick={() => {
             setDraft(current);
@@ -1093,7 +1098,7 @@ function EntryFields({
             <span>{dirty ? tr("저장하지 않은 입력") : tr("저장됨")}</span>
             <Button
               type="button"
-              variant="outline"
+              variant="quiet"
               disabled={!dirty}
               onClick={() => {
                 setDraft(current);

@@ -252,7 +252,7 @@ export function HtmlCardWorkspace(props: Props) {
       <div className="html-cards-toolbar">
         <Button
           size="sm"
-          variant="outline"
+          variant="quiet"
           aria-expanded={preferences.library}
           aria-controls={libraryId}
           onClick={() =>
@@ -310,7 +310,8 @@ export function HtmlCardWorkspace(props: Props) {
             <p>{tr("라이브러리에서 HTML 그래픽 불러오기")}</p>
             {!preferences.library && (
               <Button
-                variant="outline"
+                variant="quiet"
+                className="ui-tonal-action"
                 onClick={() =>
                   setPreferences((old) => ({ ...old, library: true }))
                 }
@@ -777,7 +778,7 @@ function HtmlCard({
           <div className="html-graphic-card-transport-main">
             <Button
               size="sm"
-              variant="outline"
+              variant="quiet"
               disabled={busy}
               aria-pressed={inPreview}
               title={
@@ -824,7 +825,8 @@ function HtmlCard({
             {layer && (
               <Button
                 size="sm"
-                variant="outline"
+                variant="quiet"
+                className="ui-tonal-action"
                 disabled={
                   !canOperate ||
                   busy ||
@@ -872,7 +874,7 @@ function HtmlCard({
           <div className="html-graphic-card-transport-hide">
             <Button
               size="sm"
-              variant="outline"
+              variant="quiet"
               className="html-card-hide-pgm"
               disabled={!canOperate || busy || !layer}
               title={tr(

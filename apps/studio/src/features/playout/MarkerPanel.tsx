@@ -65,7 +65,7 @@ export function MarkerPanel({
           {tr(" 마커")}
         </h3>
         <Button
-          variant="outline"
+          variant="quiet"
           size="icon-sm"
           aria-label={tr("마커 추가")}
           title={tr("마커 추가")}
@@ -98,7 +98,9 @@ export function MarkerPanel({
             "편집 중 저장본이 변경됐습니다. 목록의 최신 값을 확인한 뒤 다시 저장하세요.",
           )}{" "}
           <Button
-            variant="outline"
+            variant="quiet"
+            size="xs"
+            className="ui-tonal-action"
             disabled={disabled}
             onClick={() => draft && change({ ...draft, revision })}
           >
@@ -112,7 +114,7 @@ export function MarkerPanel({
           .map((m) => (
             <div key={m.id}>
               <Button
-                variant="outline"
+                variant="quiet"
                 disabled={disabled || !!draft}
                 onClick={() =>
                   change({
@@ -128,7 +130,7 @@ export function MarkerPanel({
                 <small>{m.gu}</small>
               </Button>
               <Button
-                variant="outline"
+                variant="quiet"
                 size="icon-sm"
                 aria-label={tr("{{value0}} {{value1}}로 이동", {
                   value0: m.label,
@@ -221,7 +223,7 @@ export function MarkerPanel({
             </Button>
             {sequence.markers?.some((m) => m.id === marker.marker.id) && (
               <Button
-                variant="outline"
+                variant="quiet"
                 aria-label={tr("선택 마커 삭제")}
                 disabled={stale}
                 onClick={() =>
@@ -240,7 +242,7 @@ export function MarkerPanel({
               </Button>
             )}
             <Button
-              variant="outline"
+              variant="quiet"
               aria-label={tr("마커 초안 버리기")}
               onClick={() => change(null)}
             >

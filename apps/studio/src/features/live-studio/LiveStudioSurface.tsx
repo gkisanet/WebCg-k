@@ -871,7 +871,7 @@ export function LiveStudioSurface({
           {onToggleSimpleMenu && (
             <Button
               type="button"
-              variant={simpleMenuActive ? "secondary" : "ghost"}
+              variant="quiet"
               size="sm"
               aria-pressed={simpleMenuActive}
               onClick={onToggleSimpleMenu}
@@ -882,7 +882,7 @@ export function LiveStudioSurface({
           )}
           <Button
             type="button"
-            variant="outline"
+            variant="quiet"
             size="sm"
             onClick={() => setCameraDialogOpen(true)}
           >
@@ -891,12 +891,9 @@ export function LiveStudioSurface({
           </Button>
           <Button
             type="button"
-            variant={
-              youtube.status === "connected" || speech.listening
-                ? "secondary"
-                : "outline"
-            }
+            variant="quiet"
             size="sm"
+            aria-pressed={youtube.status === "connected" || speech.listening}
             onClick={() => setConnectorsDialogOpen(true)}
           >
             <Radio size={14} aria-hidden="true" />
@@ -904,7 +901,7 @@ export function LiveStudioSurface({
           </Button>
           <Button
             type="button"
-            variant="outline"
+            variant="quiet"
             size="sm"
             onClick={() => setMcpDialogOpen(true)}
           >
@@ -913,7 +910,7 @@ export function LiveStudioSurface({
           </Button>
           <Button
             type="button"
-            variant={obsUrl ? "secondary" : "default"}
+            variant={obsUrl ? "quiet" : "default"}
             size="sm"
             onClick={() => setObsDialogOpen(true)}
           >
@@ -936,7 +933,7 @@ export function LiveStudioSurface({
             </h2>
             <Button
               type="button"
-              variant="ghost"
+              variant="quiet"
               size="xs"
               onClick={loadSampleFeed}
             >
@@ -1246,7 +1243,7 @@ export function LiveStudioSurface({
                             </Button>
                             <Button
                               type="button"
-                              variant="ghost"
+                              variant="quiet"
                               size="xs"
                               onClick={() => setEditingProposalId(null)}
                             >
@@ -1272,6 +1269,7 @@ export function LiveStudioSurface({
                           <div className="ls-proposal-actions">
                             <Button
                               type="button"
+                              variant="quiet"
                               size="xs"
                               className="ls-confirm-btn"
                               onClick={() => confirmProposal(proposal, false)}
@@ -1281,7 +1279,7 @@ export function LiveStudioSurface({
                             </Button>
                             <Button
                               type="button"
-                              variant="outline"
+                              variant="quiet"
                               size="xs"
                               aria-label={tr("제안 수정: {{value0}}", {
                                 value0: proposal.headline,
@@ -1300,8 +1298,9 @@ export function LiveStudioSurface({
                             </Button>
                             <Button
                               type="button"
-                              variant="ghost"
-                              size="xs"
+                              variant="quiet"
+                              size="icon-xs"
+                              className="ls-row-hover-action"
                               aria-label={tr("제안 거절: {{value0}}", {
                                 value0: proposal.headline,
                               })}
@@ -1338,7 +1337,7 @@ export function LiveStudioSurface({
             </h2>
             <div className="ls-monitor-tabs">
               <fieldset
-                className="ls-monitor-switch"
+                className="ui-segmented ls-monitor-switch"
                 aria-label={tr("모니터 보기 전환")}
               >
                 <button
@@ -1386,7 +1385,8 @@ export function LiveStudioSurface({
               </Button>
               <Button
                 type="button"
-                variant="secondary"
+                variant="quiet"
+                className="ui-tonal-action"
                 disabled={queue.length === 0}
                 onClick={handleNextTake}
               >
@@ -1395,7 +1395,8 @@ export function LiveStudioSurface({
               </Button>
               <Button
                 type="button"
-                variant="outline"
+                variant="quiet"
+                className="ui-tonal-action"
                 disabled={!onAirItem}
                 onClick={handleOut}
               >
@@ -1434,7 +1435,8 @@ export function LiveStudioSurface({
               <div className="ls-obs-bar-actions">
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="quiet"
+                  className="ui-tonal-action"
                   size="sm"
                   onClick={() => setObsDialogOpen(true)}
                 >
@@ -1443,7 +1445,7 @@ export function LiveStudioSurface({
                 {onOpenPlayoutWorkspace && (
                   <Button
                     type="button"
-                    variant="ghost"
+                    variant="quiet"
                     size="sm"
                     onClick={onOpenPlayoutWorkspace}
                   >
@@ -1476,7 +1478,7 @@ export function LiveStudioSurface({
             {onExportCuesheet && queue.length > 0 && (
               <Button
                 type="button"
-                variant="outline"
+                variant="quiet"
                 size="xs"
                 disabled={exportingCuesheet}
                 onClick={() => void onExportCuesheet(queue)}
@@ -1551,7 +1553,10 @@ export function LiveStudioSurface({
                         <Button
                           type="button"
                           size="xs"
-                          variant={state === "on-air" ? "secondary" : "default"}
+                          variant={state === "preview" ? "default" : "quiet"}
+                          className={
+                            state === "preview" ? undefined : "ui-tonal-action"
+                          }
                           onClick={() => takeItem(item.id)}
                         >
                           <Play size={11} aria-hidden="true" />
@@ -1560,7 +1565,8 @@ export function LiveStudioSurface({
                         <Button
                           type="button"
                           size="xs"
-                          variant={item.htmlGraphic ? "secondary" : "outline"}
+                          variant="quiet"
+                          aria-pressed={Boolean(item.htmlGraphic)}
                           aria-label={tr("HTML 모션 설정: {{value0}}", {
                             value0: item.headline,
                           })}
@@ -1571,8 +1577,9 @@ export function LiveStudioSurface({
                         </Button>
                         <Button
                           type="button"
-                          variant="ghost"
+                          variant="quiet"
                           size="icon-xs"
+                          className="ls-row-hover-action"
                           disabled={index === 0}
                           aria-label={tr("큐 위로 이동")}
                           onClick={() => moveQueueItem(index, -1)}
@@ -1581,8 +1588,9 @@ export function LiveStudioSurface({
                         </Button>
                         <Button
                           type="button"
-                          variant="ghost"
+                          variant="quiet"
                           size="icon-xs"
+                          className="ls-row-hover-action"
                           disabled={index === queue.length - 1}
                           aria-label={tr("큐 아래로 이동")}
                           onClick={() => moveQueueItem(index, 1)}
@@ -1591,8 +1599,9 @@ export function LiveStudioSurface({
                         </Button>
                         <Button
                           type="button"
-                          variant="ghost"
+                          variant="quiet"
                           size="icon-xs"
+                          className="ls-row-hover-action"
                           aria-label={tr("큐 항목 삭제")}
                           onClick={() => removeQueueItem(item.id)}
                         >

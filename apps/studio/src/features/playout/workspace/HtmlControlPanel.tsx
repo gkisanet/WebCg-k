@@ -270,7 +270,8 @@ export function HtmlControlPanel({
                       <Button
                         key={step.id}
                         size="sm"
-                        variant="outline"
+                        variant="quiet"
+                        className="ui-tonal-action"
                         aria-pressed={input.step === step.id}
                         onClick={() => enqueue({ kind: "step", step: step.id })}
                       >
@@ -358,14 +359,15 @@ export function HtmlControlPanel({
             {execution.error && <p role="alert">{execution.error}</p>}
             {execution.uncertain && (
               <Button
-                variant="outline"
+                variant="quiet"
+                className="ui-tonal-action"
                 onClick={() => void execution.resolve()}
               >
                 {tr("같은 요청 결과 확인")}
               </Button>
             )}
             {queue.length > 0 && (
-              <Button variant="outline" onClick={() => setQueue([])}>
+              <Button variant="quiet" onClick={() => setQueue([])}>
                 {tr("대기 조작 취소")}
               </Button>
             )}

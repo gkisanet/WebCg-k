@@ -802,7 +802,7 @@ export function Timeline({
             <div className="playout-panel-heading">
               <h2>{tr("타임라인")}</h2>
               <HintButton
-                variant="ghost"
+                variant="quiet"
                 size="icon-sm"
                 aria-label={tr("타임라인 편집 도움말")}
                 hint={tr(
@@ -814,7 +814,7 @@ export function Timeline({
               {additionSlot}
               {markerSlot}
               <HintButton
-                variant="ghost"
+                variant="quiet"
                 size="icon-sm"
                 aria-label={tr("선택 블록 복제")}
                 disabled={
@@ -833,7 +833,7 @@ export function Timeline({
                 <Copy aria-hidden="true" />
               </HintButton>
               <HintButton
-                variant="ghost"
+                variant="quiet"
                 size="icon-sm"
                 aria-label={tr("선택 블록 삭제")}
                 disabled={
@@ -852,7 +852,7 @@ export function Timeline({
                 <Trash2 aria-hidden="true" />
               </HintButton>
               <HintButton
-                variant="ghost"
+                variant="quiet"
                 size="icon-sm"
                 aria-label={tr("리플 삭제")}
                 disabled={structureDisabled || !!rippleReview.reason}
@@ -869,7 +869,7 @@ export function Timeline({
                 <FoldHorizontal aria-hidden="true" />
               </HintButton>
               <HintButton
-                variant="ghost"
+                variant="quiet"
                 size="icon-sm"
                 aria-label={tr("현재 위치 한 칸 띄우기")}
                 disabled={structureDisabled || !!gap.reason}
@@ -889,7 +889,7 @@ export function Timeline({
                 <UnfoldHorizontal aria-hidden="true" />
               </HintButton>
               <HintButton
-                variant="ghost"
+                variant="quiet"
                 size="icon-sm"
                 aria-label={tr("타임라인 전체 맞춤")}
                 hint={tr("전체 배치 범위를 작업 폭에 맞춥니다.")}
@@ -898,7 +898,7 @@ export function Timeline({
                 <Expand aria-hidden="true" />
               </HintButton>
               <HintButton
-                variant="ghost"
+                variant="quiet"
                 size="icon-sm"
                 aria-label={tr("타임라인 선택 맞춤")}
                 disabled={!chosen.length}
@@ -908,7 +908,7 @@ export function Timeline({
                 <LocateFixed aria-hidden="true" />
               </HintButton>
               <HintButton
-                variant="ghost"
+                variant="quiet"
                 size="icon-sm"
                 aria-label={tr("배치 실행 취소")}
                 hint={tr("배치·복제·삭제 되돌리기 · Ctrl/Cmd+Z")}
@@ -925,7 +925,7 @@ export function Timeline({
                 <Undo2 aria-hidden="true" />
               </HintButton>
               <HintButton
-                variant="ghost"
+                variant="quiet"
                 size="icon-sm"
                 aria-label={tr("배치 다시 실행")}
                 disabled={disabled || !history.canRedo}
@@ -937,7 +937,7 @@ export function Timeline({
                 <Redo2 aria-hidden="true" />
               </HintButton>
               <HintButton
-                variant="ghost"
+                variant="quiet"
                 size="icon-sm"
                 aria-label={tr("선택 블록 편집")}
                 disabled={disabled || !chosen.length}
@@ -973,7 +973,7 @@ export function Timeline({
             >
               <span className="playout-position-label">{tr("PVW 위치")}</span>
               <Button
-                variant="outline"
+                variant="quiet"
                 size="icon-sm"
                 aria-label={tr("미리보기 처음으로")}
                 title={tr("처음으로")}
@@ -983,7 +983,7 @@ export function Timeline({
                 <SkipBack aria-hidden="true" />
               </Button>
               <Button
-                variant="outline"
+                variant="quiet"
                 size="icon-sm"
                 aria-label={tr("미리보기 이전 위치")}
                 title={tr("이전 그래픽·단계")}
@@ -1012,7 +1012,7 @@ export function Timeline({
                 />
               </label>
               <Button
-                variant="outline"
+                variant="quiet"
                 size="icon-sm"
                 aria-label={tr("미리보기 다음 위치")}
                 title={tr("다음 그래픽·단계")}
@@ -1022,7 +1022,7 @@ export function Timeline({
                 <StepForward aria-hidden="true" />
               </Button>
               <Button
-                variant="outline"
+                variant="quiet"
                 size="icon-sm"
                 aria-label={tr("미리보기 마지막 위치")}
                 title={tr("마지막 그래픽·단계")}
@@ -1032,7 +1032,7 @@ export function Timeline({
                 <SkipForward aria-hidden="true" />
               </Button>
               <Button
-                variant="ghost"
+                variant="quiet"
                 size="sm"
                 aria-label={tr("playhead 위치 보기")}
                 title={tr("현재 위치로 타임라인 스크롤")}
@@ -1382,7 +1382,7 @@ export function Timeline({
                     <span title={track.title}>{track.title}</span>
                     <div className="playout-track-actions">
                       <HintButton
-                        variant="ghost"
+                        variant="quiet"
                         size="icon-xs"
                         aria-label={tr("{{value0}} 잠금", {
                           value0: track.title,
@@ -1415,7 +1415,7 @@ export function Timeline({
                         )}
                       </HintButton>
                       <HintButton
-                        variant="ghost"
+                        variant="quiet"
                         size="icon-xs"
                         aria-label={tr("{{value0}} 숨김", {
                           value0: track.title,
@@ -2139,7 +2139,7 @@ export function Timeline({
                 onPointerDown={(event) => event.stopPropagation()}
               >
                 <HintButton
-                  variant="ghost"
+                  variant="quiet"
                   size="sm"
                   aria-label={tr("트랙 추가")}
                   disabled={trackDisabled || sequence.tracks.length >= 16}
@@ -2181,7 +2181,8 @@ export function Timeline({
               </DialogHeader>
               <div className="playout-tools">
                 <Button
-                  variant="outline"
+                  variant="quiet"
+                  className="ui-tonal-action"
                   disabled={disabled}
                   onClick={() => {
                     setMultiple(sequence.blocks.map((block) => block.id));
@@ -2191,7 +2192,8 @@ export function Timeline({
                   {tr("전체 선택")}
                 </Button>
                 <Button
-                  variant="outline"
+                  variant="quiet"
+                  className="ui-tonal-action"
                   disabled={disabled}
                   onClick={() => {
                     setMultiple(selectedBranches(sequence, chosen));
@@ -2216,7 +2218,8 @@ export function Timeline({
               </label>
               <div className="playout-tools">
                 <Button
-                  variant="outline"
+                  variant="quiet"
+                  className="ui-tonal-action"
                   disabled={
                     disabled ||
                     !deltaGu.trim() ||
@@ -2245,7 +2248,8 @@ export function Timeline({
                   {tr("이동 검토")}
                 </Button>
                 <Button
-                  variant="outline"
+                  variant="quiet"
+                  className="ui-tonal-action"
                   disabled={disabled || chosen.length < 2}
                   onClick={() => {
                     try {

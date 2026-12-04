@@ -14,6 +14,12 @@
 .ga-panel-tabs {
   display: flex;
   align-items: center;
+}
+.ga-save-actions,
+.ga-hud-zoom,
+.ga-hud-guides,
+.ga-layer-footer,
+.ga-document-footer {
   gap: 8px;
 }
 .ga-heading {
@@ -826,10 +832,6 @@
     grid-template-columns: 196px minmax(0, 1fr);
   }
   .ga-toolbar {
-    gap: 4px;
     padding: 4px 8px;
-  }
-  .ga-toolbar > div {
-    padding-right: 6px;
   }
 }

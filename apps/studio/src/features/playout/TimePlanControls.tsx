@@ -232,7 +232,8 @@ export function TimePlanControls({
             ))}
           </div>
           <Button
-            variant="outline"
+            variant="quiet"
+            className="ui-tonal-action"
             disabled={
               disabled ||
               execution.autoRunning ||
@@ -273,7 +274,7 @@ export function TimePlanControls({
               {tr("시간 계획 저장")}
             </Button>
             <Button
-              variant="outline"
+              variant="quiet"
               disabled={!draft || execution.autoRunning}
               onClick={() => change(null)}
             >
@@ -294,7 +295,8 @@ export function TimePlanControls({
               {tr(" 자동 시작")}
             </HintButton>
             <Button
-              variant="outline"
+              variant="quiet"
+              className="ui-tonal-action"
               disabled={!execution.autoRunning}
               onClick={() => execution.stopAuto()}
             >

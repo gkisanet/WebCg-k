@@ -122,7 +122,8 @@ export function NativeMotionProjectStep({
           )}
           <div className="playout-tools">
             <Button
-              variant="outline"
+              variant="quiet"
+              className="ui-tonal-action"
               disabled={disabled || !valid || (stale && !reviewed)}
               onClick={() =>
                 save(draft.value, stale ? revision : draft.revision)
@@ -132,10 +133,10 @@ export function NativeMotionProjectStep({
                 ? tr("선택한 시작 단계 적용")
                 : tr("프로젝트에 시작 단계 적용")}
             </Button>
-            <Button variant="outline" disabled={disabled} onClick={discard}>
+            <Button variant="quiet" disabled={disabled} onClick={discard}>
               {tr("시작 단계 초안 버리기")}
             </Button>
-            <Button variant="outline" disabled={disabled} onClick={refresh}>
+            <Button variant="quiet" disabled={disabled} onClick={refresh}>
               {tr("최신 프로젝트 확인")}
             </Button>
           </div>

@@ -205,7 +205,8 @@ export function ViewSettings({
               onChange={(e) => setName(e.target.value)}
             />
             <Button
-              variant="outline"
+              variant="quiet"
+              className="ui-tonal-action"
               type="button"
               disabled={
                 !name.trim() ||
@@ -224,7 +225,7 @@ export function ViewSettings({
           <div className="playout-tools">
             {saved.map((s) => (
               <Button
-                variant="outline"
+                variant="quiet"
                 key={s.name}
                 type="button"
                 onClick={() => change(structuredClone(s.layout))}
@@ -235,7 +236,7 @@ export function ViewSettings({
             ))}
           </div>
           <Button
-            variant="outline"
+            variant="quiet"
             type="button"
             onClick={() => change(defaultLayout())}
           >
@@ -243,7 +244,7 @@ export function ViewSettings({
             {tr(" 기본 배치 복원")}
           </Button>
           <Button
-            variant="ghost"
+            variant="quiet"
             type="button"
             disabled={refreshDisabled}
             onClick={refresh}

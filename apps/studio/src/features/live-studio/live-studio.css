@@ -374,6 +374,29 @@
 
 .ls-proposal-actions .ls-confirm-btn {
   margin-right: auto;
+  background: var(--accent);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.ls-proposal-actions .ls-confirm-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--primary) 16%, var(--accent));
+}
+
+.ls-row-hover-action {
+  opacity: 0.32;
+  transition:
+    opacity 140ms ease,
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.ls-proposal-card:hover .ls-row-hover-action,
+.ls-proposal-card:focus-within .ls-row-hover-action,
+.ls-queue-card:hover .ls-row-hover-action,
+.ls-queue-card:focus-within .ls-row-hover-action,
+.ls-queue-card[data-state="preview"] .ls-row-hover-action {
+  opacity: 1;
 }
 
 /* Center Stage: Monitor & Broadcast Transport */
@@ -397,28 +420,7 @@
 }
 
 .ls-monitor-switch {
-  display: inline-flex;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  padding: 2px;
-  background: var(--subtle);
   margin: 0;
-}
-
-.ls-monitor-switch button {
-  padding: 4px 10px;
-  border-radius: 5px;
-  font-size: calc(11px * var(--ui-font-scale));
-  font-weight: 600;
-  color: var(--muted-foreground);
-  transition:
-    background-color 140ms ease,
-    color 140ms ease;
-}
-
-.ls-monitor-switch button[aria-pressed="true"] {
-  background: var(--card);
-  color: var(--foreground);
 }
 
 .ls-monitor-frame {

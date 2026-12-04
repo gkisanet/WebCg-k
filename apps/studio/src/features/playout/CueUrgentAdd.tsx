@@ -284,7 +284,8 @@ export function CueUrgentAdd({
       <Button
         type="button"
         size="sm"
-        variant="outline"
+        variant="quiet"
+        className="ui-tonal-action"
         onClick={check}
         disabled={blocked || !request || !!current?.busy}
         aria-label={tr("{{value0}} 추가 위치 확인", { value0: addition.title })}

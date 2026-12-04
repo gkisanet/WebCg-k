@@ -138,7 +138,7 @@ function HeaderControls({ execution, project }: Props) {
         >
           <DropdownMenuTrigger asChild>
             <Button
-              variant="ghost"
+              variant="quiet"
               size="sm"
               disabled={!execution.eligible}
               className="playout-open-output"
@@ -318,7 +318,7 @@ function DashboardControls({ execution, project, hasDraft }: Props) {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
-                  variant="outline"
+                  variant="quiet"
                   size="sm"
                   disabled={blocked}
                   className="playout-control-owner"
@@ -412,7 +412,7 @@ function DashboardControls({ execution, project, hasDraft }: Props) {
           <Dialog open={resetOpen} onOpenChange={setResetOpen}>
             <DialogTrigger asChild>
               <Button
-                variant="ghost"
+                variant="quiet"
                 size="sm"
                 aria-label={
                   resetLabel === "타임라인 초기화"
@@ -515,13 +515,14 @@ function DashboardControls({ execution, project, hasDraft }: Props) {
           </label>
           <p>{outputState(execution)}</p>
           <Button
-            variant="outline"
+            variant="quiet"
+            className="ui-tonal-action"
             disabled={!execution.eligible}
             onClick={() => void execution.openOutput()}
           >
             {tr("출력 창 열기")}
           </Button>
-          <Button variant="ghost" onClick={() => void execution.refresh()}>
+          <Button variant="quiet" onClick={() => void execution.refresh()}>
             {tr("연결 다시 확인")}
           </Button>
           {hasDraft && !session && (
@@ -576,7 +577,8 @@ function DashboardControls({ execution, project, hasDraft }: Props) {
               {operator &&
                 !hasAutomaticPlayoutQualification(operator.jobRole) && (
                   <Button
-                    variant="outline"
+                    variant="quiet"
+                    className="ui-tonal-action"
                     onClick={() =>
                       void execution.qualify(operator, !operator.allowed)
                     }
@@ -621,7 +623,7 @@ function TransportControls(props: Props) {
         <DropdownMenuTrigger asChild>
           <Button
             ref={details}
-            variant="ghost"
+            variant="quiet"
             size="icon-sm"
             aria-label={tr("출력 세부 조작")}
             title={tr("출력 목록·내용 갱신·선택 OUT")}
@@ -752,7 +754,7 @@ function TimelineControl({ execution, project, sequenceId, hasDraft }: Props) {
         </span>
       )}
       <HintButton
-        variant="outline"
+        variant="quiet"
         size="sm"
         type="button"
         disabled={
@@ -933,7 +935,7 @@ function ActiveOutput({
       {!hideTrigger && (
         <DialogTrigger asChild>
           <Button
-            variant="ghost"
+            variant="quiet"
             size="sm"
             aria-label={tr("출력 그래픽 목록")}
             title={tr("이 프로젝트의 출력 목록과 그래픽별 퇴장 조작")}

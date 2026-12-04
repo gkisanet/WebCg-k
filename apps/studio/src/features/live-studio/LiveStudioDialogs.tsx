@@ -155,7 +155,8 @@ export function CameraSetupDialog({
               />
               <Button
                 type="button"
-                variant="outline"
+                variant="quiet"
+                className="ui-tonal-action"
                 size="sm"
                 onClick={() => fileRef.current?.click()}
               >
@@ -165,7 +166,7 @@ export function CameraSetupDialog({
               {cameraImageName && (
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="quiet"
                   size="sm"
                   onClick={onCameraImageClear}
                 >
@@ -342,7 +343,8 @@ export function ObsConnectDialog({
             />
             <Button
               type="button"
-              variant="outline"
+              variant="quiet"
+              className="ui-tonal-action"
               size="sm"
               disabled={issuingUrl}
               onClick={() => void onIssueObsUrl()}
@@ -486,7 +488,7 @@ export function McpPromptDialog({
               <strong>{tr("1단계 · 카메라 구도 + 피드 프롬프트 복사")}</strong>
               <Button
                 type="button"
-                variant="outline"
+                variant="quiet"
                 size="sm"
                 onClick={() => void copyPrompt()}
               >

@@ -218,7 +218,7 @@ export function CueLibrary({
                     : tr("사용할 게시 그래픽이 없습니다.")}
               </p>
               {search.query && (
-                <Button variant="outline" size="sm" onClick={clearSearch}>
+                <Button variant="quiet" size="sm" onClick={clearSearch}>
                   {tr("검색 초기화")}
                 </Button>
               )}
@@ -288,7 +288,8 @@ function LibraryInsert({
       <DialogTrigger asChild>
         <Button
           size="sm"
-          variant="outline"
+          variant="quiet"
+          className="ui-tonal-action"
           disabled={!cue.sections?.length}
           aria-label={tr("{{value0}} 담기", { value0: graphic.title })}
         >
@@ -382,7 +383,7 @@ export function CreateCueBundle({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button
-          variant="outline"
+          variant="quiet"
           size="sm"
           disabled={!entries.length}
           onClick={() => setError("")}
@@ -560,7 +561,7 @@ function BundleCard({
             }}
           >
             <DialogTrigger asChild>
-              <Button variant="outline" size="sm">
+              <Button variant="quiet" className="ui-tonal-action" size="sm">
                 {tr("묶음 담기 ")}
                 <Plus size={14} />
               </Button>
@@ -774,7 +775,8 @@ export function BundleEdit({
           </select>
         </label>
         <Button
-          variant="outline"
+          variant="quiet"
+          className="ui-tonal-action"
           disabled={!source || entries.length >= 99}
           onClick={() => {
             const g = graphics.find((g) => g.id === source);

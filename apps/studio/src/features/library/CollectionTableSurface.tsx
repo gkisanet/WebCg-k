@@ -308,7 +308,7 @@ export function CollectionPaginationSurface({
       </label>
       <div className="pagination-buttons">
         <Button
-          variant="outline"
+          variant="quiet"
           size="icon-sm"
           aria-label={tr("첫 페이지")}
           disabled={!table.getCanPreviousPage()}
@@ -317,7 +317,7 @@ export function CollectionPaginationSurface({
           <ChevronsLeft size={16} />
         </Button>
         <Button
-          variant="outline"
+          variant="quiet"
           size="icon-sm"
           aria-label={tr("이전 페이지")}
           disabled={!table.getCanPreviousPage()}
@@ -329,7 +329,7 @@ export function CollectionPaginationSurface({
           {count ? pageIndex + 1 : 0} / {pages}
         </output>
         <Button
-          variant="outline"
+          variant="quiet"
           size="icon-sm"
           aria-label={tr("다음 페이지")}
           disabled={!table.getCanNextPage()}
@@ -338,7 +338,7 @@ export function CollectionPaginationSurface({
           <ChevronRight size={16} />
         </Button>
         <Button
-          variant="outline"
+          variant="quiet"
           size="icon-sm"
           aria-label={tr("마지막 페이지")}
           disabled={!table.getCanNextPage()}

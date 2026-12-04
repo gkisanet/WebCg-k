@@ -295,7 +295,7 @@ function CueDetailBody({ cue }: { cue: Cue }) {
                           <p>{refLabel(data, entry.ref)}</p>
                         </div>
                         {found ? (
-                          <Button asChild variant="outline" size="sm">
+                          <Button asChild variant="quiet" size="sm">
                             <Link
                               to={
                                 entry.ref.kind === "html"
@@ -366,7 +366,7 @@ function CueDetailBody({ cue }: { cue: Cue }) {
                         </p>
                         <Status>{project.status}</Status>
                       </div>
-                      <Button asChild variant="outline" size="sm">
+                      <Button asChild variant="quiet" size="sm">
                         <Link
                           to="/playout/"
                           search={{ project: project.id, cue: cue.id }}
@@ -413,7 +413,7 @@ export function CueConversation({ cue }: { cue: Cue }) {
           <h1>{tr("알림·소통")}</h1>
           <p>{tr("이 회차의 디자인 요청과 전달 내용을 확인합니다.")}</p>
         </div>
-        <Button asChild variant="outline">
+        <Button asChild variant="quiet">
           <Link to="/cuesheets/" search={{ item: cue.id }}>
             <ArrowLeft size={15} />
             {tr("큐시트로 돌아가기")}

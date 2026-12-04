@@ -379,7 +379,7 @@ export function LiveHtmlStudioDialog({
               </Button>
               <Button
                 type="button"
-                variant="outline"
+                variant="quiet"
                 size="xs"
                 onClick={() => setPreviewAction("out")}
               >
@@ -388,7 +388,7 @@ export function LiveHtmlStudioDialog({
               </Button>
               <Button
                 type="button"
-                variant="ghost"
+                variant="quiet"
                 size="xs"
                 onClick={() => setPreviewAction("settle")}
               >
@@ -512,7 +512,7 @@ export function LiveHtmlStudioDialog({
                     </strong>
                     <Button
                       type="button"
-                      variant="outline"
+                      variant="quiet"
                       size="xs"
                       onClick={() => void handleCopyPrompt()}
                     >
@@ -559,7 +559,8 @@ export function LiveHtmlStudioDialog({
                   )}
                   <Button
                     type="button"
-                    variant="secondary"
+                    variant="quiet"
+                    className="ui-tonal-action"
                     size="sm"
                     onClick={handleApplyMcpPatch}
                   >
@@ -577,7 +578,7 @@ export function LiveHtmlStudioDialog({
             {item.htmlGraphic && (
               <Button
                 type="button"
-                variant="ghost"
+                variant="quiet"
                 size="sm"
                 onClick={() => {
                   onClearHtml(item.id);
@@ -590,7 +591,8 @@ export function LiveHtmlStudioDialog({
             {onSaveToLibrary && draftDoc && (
               <Button
                 type="button"
-                variant="outline"
+                variant="quiet"
+                className="ui-tonal-action"
                 size="sm"
                 disabled={savingLibrary || Boolean(runtimeError)}
                 onClick={() => void handleSaveLibrary()}

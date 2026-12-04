@@ -218,7 +218,7 @@ export function ProjectList({ api }: { api: GraphicApi }) {
           <option>2TV</option>
         </select>
         <Button
-          variant="outline"
+          variant="quiet"
           type="button"
           disabled={loading || !!command.pending}
           onClick={() => retry((n) => n + 1)}
@@ -314,7 +314,8 @@ export function ProjectList({ api }: { api: GraphicApi }) {
             <div role="alert">
               <p>{cueError}</p>
               <Button
-                variant="outline"
+                variant="quiet"
+                className="ui-tonal-action"
                 disabled={cueLoading}
                 onClick={() => retryCues((n) => n + 1)}
               >
@@ -421,7 +422,6 @@ export function ProjectList({ api }: { api: GraphicApi }) {
               </p>
             )}
             <Button
-              variant="outline"
               type="button"
               disabled={
                 !title.trim() ||
@@ -448,7 +448,8 @@ export function ProjectList({ api }: { api: GraphicApi }) {
           {command.feedback}
           {command.error && !command.pending && !cueError && (
             <Button
-              variant="outline"
+              variant="quiet"
+              className="ui-tonal-action"
               disabled={cueLoading}
               onClick={() => retryCues((n) => n + 1)}
             >

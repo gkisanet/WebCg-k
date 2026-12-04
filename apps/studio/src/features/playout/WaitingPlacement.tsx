@@ -441,7 +441,7 @@ export function WaitingPlacement({
         <div className="playout-tools">
           <Button
             type="button"
-            variant="outline"
+            variant="quiet"
             disabled={!request || !!current?.busy || blocked}
             onClick={() => retry((value) => value + 1)}
           >

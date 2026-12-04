@@ -189,7 +189,8 @@ export function LiveConnectorsDialog({
               {ytConnected ? (
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="quiet"
+                  className="ui-tonal-action"
                   size="sm"
                   onClick={youtube.stop}
                 >
@@ -274,7 +275,8 @@ export function LiveConnectorsDialog({
               {speech.listening ? (
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="quiet"
+                  className="ui-tonal-action"
                   size="sm"
                   onClick={speech.stop}
                 >
@@ -284,7 +286,8 @@ export function LiveConnectorsDialog({
               ) : (
                 <Button
                   type="button"
-                  variant="secondary"
+                  variant="quiet"
+                  className="ui-tonal-action"
                   size="sm"
                   disabled={!speech.supported}
                   onClick={speech.start}

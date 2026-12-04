@@ -579,7 +579,7 @@ export function SourceReviewPanel({
             : tr("변경 확인 중")}
         </span>
         <Button
-          variant="outline"
+          variant="quiet"
           size="sm"
           type="button"
           disabled={current.busy || blocked}
@@ -611,7 +611,8 @@ export function SourceReviewPanel({
           )}
           {onRefreshProject && (
             <Button
-              variant="outline"
+              variant="quiet"
+              className="ui-tonal-action"
               size="sm"
               type="button"
               disabled={blocked}

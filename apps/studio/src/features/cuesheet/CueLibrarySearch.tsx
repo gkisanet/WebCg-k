@@ -68,7 +68,7 @@ export function CueLibrarySearch({
           )}
         </div>
         {submit && (
-          <Button type="submit" variant="outline" size="sm" aria-label={label}>
+          <Button type="submit" variant="quiet" size="sm" aria-label={label}>
             {tr("검색")}
           </Button>
         )}

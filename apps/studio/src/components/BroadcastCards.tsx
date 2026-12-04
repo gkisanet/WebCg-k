@@ -61,8 +61,8 @@ export function BroadcastCards({
                 </div>
                 <Button
                   asChild
-                  variant="outline"
-                  className="broadcast-card-link"
+                  variant="quiet"
+                  className="broadcast-card-link ui-tonal-action"
                 >
                   <Link
                     to="/playout/"
@@ -100,7 +100,7 @@ export function BroadcastCards({
         </span>
         <Button
           size="sm"
-          variant="ghost"
+          variant="quiet"
           onClick={onToggle}
           aria-pressed={!showLive}
         >

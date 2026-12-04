@@ -285,7 +285,7 @@ export function PlayoutActivityList({
           <option value="edit">{tr("프로젝트 수정")}</option>
         </select>
         <Button
-          variant="outline"
+          variant="quiet"
           size="sm"
           disabled={activity.loading}
           onClick={activity.refresh}
