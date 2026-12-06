@@ -2,115 +2,101 @@
 
 **English** · [한국어 문서 (README.ko.md)](README.ko.md)
 
-Open-source web broadcast graphics system (**Apache-2.0**) for authoring HTML/Scene graphics, automating cue sheets and playout projects via **MCP (Model Context Protocol)**, and driving transparent broadcast overlays on an independent web renderer or synchronized local output client.
+Open-source **web broadcast graphics studio & live playout platform** (**Apache-2.0**). Design broadcast safe-area grids, author templates in a **Figma-like visual graphic editor** (or interactive HTML/CSS/JS), organize rundowns in **Cue Sheets**, and operate an **Adobe Premiere/After Effects–like timeline Playout Console** connected directly to **OBS Studio** via a transparent Alpha renderer.
+
+On top of the complete manual studio workflow, plug in **MCP (Model Context Protocol)** or **AI Live Quick Studio** to automate HTML graphic creation, sandbox validation, cue sheet binding, and playout project generation from a reference image and raw data.
 
 Licensed under **Apache-2.0**. Bundled third-party fonts and components retain their original licenses. [LICENSE](LICENSE) · [Third-Party Notices](THIRD_PARTY_NOTICES.md)
 
-![WebCg-k Broadcast Graphics Automation Workflow](docs/assets/workflow-overview.gif)
+![WebCg-k Broadcast Graphics Studio & MCP Automation Workflow](docs/assets/workflow-overview.gif)
 
 ---
 
-## Real Broadcast Caption Package Example (Live Debate)
+## Core Platform: From Grid & Graphic Design to Live OBS Playout
 
-Instead of generic web-style badges, WebCg-k models real television broadcast grammar (inspired by BBC News Reith and CNN/Bloomberg live debate packages): **sharp 0px matte plates, Rec. 709 contrast, editorial serif/sans hierarchy, `tabular-nums` data, and strict 90% Title-Safe framing** that never obscures speakers' faces.
+WebCg-k is a general-purpose live broadcast graphics production system—not locked to a single show format. Even without AI or MCP, teams and solo broadcasters can run an entire live broadcast end to end:
 
-![Global AI and Energy Live Debate Broadcast Caption Package](docs/assets/broadcast-package-onair.webp)
-
-*Note: All 4 broadcast panels above were rendered directly by the standalone `apps/renderer` (`@webcg/scene` sandbox) from the production `examples/broadcast/live-debate-package` HTML document and alpha-keyed onto synthetic studio reference cameras (`docs/assets/studio-ref/`).*
-
-A single live debate broadcast uses **6 distinct caption roles**, synchronized to camera cuts and editorial beats:
-
-| Broadcast Caption Role | Screen Zone & Duration | Purpose in a Live Debate |
+| Stage | Studio Workspace | What You Do |
 | --- | --- | --- |
-| **1. Live & Location Bug** | Top-left (`LIVE` + `LONDON · STUDIO A`), persistent | Anchors live broadcast status and studio/remote location inside Title-Safe bounds. |
-| **2. Speaker Name Strap (Aston)** | Lower-third left, 5–7s cue per speaker | Editorial serif name (`Dr. Elena Vance`) paired with crisp sans role/affiliation (`Chief Energy Economist, Oxford Institute`). |
-| **3. Topic Kicker & Headline Bar** | Bottom Title-Safe band + GMT clock | Tells viewers tuning in mid-discussion what is being debated (`SPECIAL DEBATE · Can National Power Grids Keep Up With 2030 AI Data Centers?`). |
-| **4. Background Context / Fact OTS** | Right-third Over-The-Shoulder negative space | Supplies real-time background context (`IEA Forecast: 415 TWh → 945 TWh`, grid queue delays, source citation) without touching the speaker's face. |
-| **5. Editorial Pull-Quote Graphic** | Full-width lower third on Two-Shot | Highlights a pivotal verbatim quote with attribution during panel exchanges. |
-| **6. Viewer Q&A Live Strap** | Full-width lower third with crimson `VIEWER Q&A` block | Surfaces attributed audience questions (`M. Alvarez · Berlin, Germany`) in the exact same broadcast visual architecture. |
+| **1. Layout Grids** | `/grids/` | Define `1920×1080` (HD) or `3840×2160` (UHD) Title-Safe broadcast zones and reusable screen pockets so overlays never cover faces or action. |
+| **2. Visual & HTML Editors** | `/graphics/` · `/html-graphics/` | Author vector/text/photo templates in a **Figma-like native canvas editor**, or build interactive **HTML/CSS/JS** motion graphics (scoreboards, tickers, charts, lower-thirds) with typed `data-field` inputs and immutable versioned publications (`r1`, `r2`, …). |
+| **3. Editorial Cue Sheets** | `/cuesheets/` | Assemble show rundowns, swap text/photos per row, and proofread copy safely separated from the live execution timeline. |
+| **4. Timeline Playout → OBS** | `/playout/` → `apps/renderer` | Operate an **Adobe-style multi-track timeline console** with dual `PVW`/`PGM` monitors, local studio camera backdrops, `TAKE` / `NEXT` / `OUT` / `CUT` controls, and a transparent **OBS Browser Source** (`1920×1080` Alpha) without chroma keying. |
 
----
-
-## End-to-End Workflow: From Template Image & Data to Broadcast Playout
-
-WebCg-k separates **user input**, **MCP automated graphic authoring**, **cue sheet & playout project orchestration**, and **broadcast graphics playout** into clear, auditable stages so teams and AI agents can automate preparation without sacrificing live on-air safety.
-
-### Stage 1 — Input: Desired Template Image + Broadcast Source Data
-
-Provide your AI / MCP host (e.g., Claude, Antigravity, or any stdio MCP client) with:
-
-- **Template Reference Image:** The visual design or layout you want (lower-third banner, telemetry card, full-screen briefing, etc.) matched to a `1920×1080` (HD) or `3840×2160` (UHD) broadcast safe-area grid.
-- **Broadcast Source Data:** Structured broadcast items (headlines, subtitles, tables, multi-step beats, and repeat/timing parameters).
-
-### Stage 2 — MCP Auto-Authoring: Grid → HTML Graphic → Sandbox Validation → Publish
-
-Using the authenticated **WebCG MCP server (`apps/mcp`)**, the agent automatically turns your template image and data schema into a reusable broadcast graphic:
-
-1. **Read Grid Coordinates (`webcg_list_grids`, `webcg_get_grid_context`):** Fetches the exact normalized safe-area coordinates and revision from your workspace grid.
-2. **Generate Data-Bound HTML/CSS/JS (`webcg_start_graphics_workflow` or `webcg_save_html_draft`):** Builds a broadcast HTML graphic whose text/image elements bind cleanly to `data-field` keys and named animation `steps`.
-3. **Isolated Sandbox Validation (`webcg_validate_html_draft`):** Runs the graphic inside an isolated opaque-origin headless browser sandbox (`sandbox="allow-scripts"`) to verify all fields, steps, and lifecycle hooks with zero runtime errors.
-4. **Publish Immutable Revision:** Freezes the validated graphic as a versioned publication (`r1`, `r2`, …) so live rundowns never break mid-broadcast.
-
-| HTML Graphic Editor (Connected English UI) |
-| :---: |
-| ![WebCG Studio HTML Graphic Editor in English UI](docs/assets/ui-html-editor-en.webp) |
-| *Connected Studio English UI (`webcg:locale:v1 = "en"`, backed by PostgreSQL + API): published `live-debate-package` showcase, local studio camera reference backdrop (`camera-a.webp`), live isolated HTML preview, and typed `data-field` controls.* |
-
-### Stage 3 — MCP Auto-Orchestration: Cue Sheet vs. Playout Project (Clearly Separated)
-
-Once the graphic is published, **`webcg_start_graphics_workflow`** automatically builds **two distinct broadcast artifacts** in sequence:
-
-| Artifact | Purpose & Responsibility | What MCP Automatically Creates |
-| --- | --- | --- |
-| **A. Cue Sheet (Editorial Rundown)** | **Content & data mapping** for producers and reporters | Binds each input row (`items`) onto the published graphic's `data-field` keys via a versioned recipe, creating ready-to-edit broadcast items you can review or proofread before air. |
-| **B. Playout Project (Execution Timeline)** | **On-air sequencing & timing** for playout operators | Compiles cue sheet items into ordered timeline blocks (`sequences`), step transitions, and a scheduled repeat/timing plan (`sequence.time-plan`), returning both `studioPath` and `rendererUrl`. |
-
-| A. Connected Cue Sheet (English UI) | B. Connected Playout Console (English UI) |
+| Editorial Cue Sheet (Connected English UI) | Adobe-Style Timeline Playout Console (Connected English UI) |
 | :---: | :---: |
 | ![WebCG Studio Cue Sheet Workspace in English UI](docs/assets/ui-cuesheet-en.webp) | ![WebCG Studio Playout Console in English UI](docs/assets/ui-playout-console-en.webp) |
-| *Live PostgreSQL Cue Sheet with 4 `live-debate-package` HTML rows (`Aston`, `IEA OTS`, `Pull-Quote`, `Viewer Q&A`) and sandboxed preview.* | *Connected `PVW` / `PGM` Playout Console with local camera backdrops on both monitors (PVW cued on Step 2 IEA OTS while PGM holds Step 1 Aston ON AIR via standalone `apps/renderer`).* |
+| *Organize broadcast items, edit per-row text/data inputs, and preview graphics before air.* | *Dual `PVW`/`PGM` monitors with local camera backdrops, multi-track sequence timeline, and live standalone renderer connection for OBS.* |
 
-### Stage 4 — Broadcast Graphics Playout: Studio Console, Independent Renderer & Local Cache
-
-Generated projects can go on air through two software playout paths, while strictly keeping human confirmation and explicit permissions in control:
-
-- **Operator Playout Console (`studioPath`):** Open the generated Playout Project in **WebCG Studio** to verify `PVW` (Preview) and trigger `TAKE` (On-Air / `PGM`), `NEXT` (step advance), `OUT`, or `CUT`.
-- **Automated Web Rehearsal (`rendererUrl`):** Open the returned `rendererUrl` on the same machine; once renderer readiness is confirmed, the MCP worker automatically executes the scheduled `TAKE → NEXT → OUT` cycles and releases control cleanly (`completed` + `outputEnded: true`).
-- **Transparent Alpha Output (`apps/renderer` & `apps/output-client`):**
-  - Default path renders transparent `1920×1080` (HD) or `3840×2160` (UHD) overlays in an independent browser renderer (ready for **OBS Studio Browser Source**).
-  - Optional **Local Output Client (`apps/output-client`)** synchronizes manifests, graphics, fonts, and media with SHA-256 verification into local files + SQLite on the playout PC so prepared `TAKE` commands execute locally while recording results back to the central API.
+| HTML Graphic Editor & Live Sandbox Preview (Connected English UI) |
+| :---: |
+| ![WebCG Studio HTML Graphic Editor in English UI](docs/assets/ui-html-editor-en.webp) |
+| *Design or customize interactive HTML/CSS/JS broadcast graphics over live camera/video reference backdrops (`camera-a.webp`) with typed `data-field` inputs and operator controls.* |
 
 > **Verification Scope Notice:** Software automated checks and browser/OBS transparent overlay tests are tracked separately from physical broadcast equipment verification. CasparCG/DeckLink hardware mapping and physical SDI Key/Fill output are not claimed as completed features in this public release.
 
 ---
 
-## Three Workflows on One Open-Source Core
+## Supercharged with MCP & AI Automation
 
-| Workflow Track | Best For | Pipeline Summary |
-| --- | --- | --- |
-| **1. MCP Automation (`apps/mcp`)** | Template image + structured data → hands-free rundown & rehearsal | `Template Image + Data` → `webcg_get_grid_context` → `webcg_start_graphics_workflow` (HTML + Validate + Publish + Cue Sheet + Playout Project) → `Studio / Renderer` |
-| **2. Broadcast Pro Studio (`apps/studio`)** | Newsroom & multi-role production teams (Designer, PD, Operator) | `Program & Slot Schema` → `Native / HTML Graphic Editor` → `Theme-Safe Cue Sheet` → `Dual PVW/PGM Playout Console` |
-| **3. AI-First Live Quick Studio (`/live-studio/`)** | 1–2 person live streams, panel talks & sports commentary | `Script / YouTube Q&A / Mic STT` → `AI Inbox` → `Confirm Gate` → `Editable Safe Zones + Webcam/Video Backdrop` → `Multi-Layer OBS Transparent Overlay` |
+Because grids, graphics, cue sheets, and playout timelines all share strict typed schemas, connecting **WebCG MCP (`apps/mcp`)** or using **AI Live Quick Studio (`/live-studio/`)** turns repetitive broadcast prep into a fast automated pipeline—while keeping humans in control of live air:
+
+### 1. Hands-Free Broadcast Prep via WebCG MCP (`apps/mcp`)
+
+Give your MCP client (Claude, Antigravity, or any stdio MCP host) a **reference design image + broadcast data**:
+
+1. **Inspect Workspace Grid (`webcg_list_grids`, `webcg_get_grid_context`):** Reads exact safe-area coordinates and revision from your workspace.
+2. **Generate, Sandbox-Validate & Publish (`webcg_start_graphics_workflow` / `webcg_validate_html_draft`):** Builds data-bound HTML/CSS/JS graphics, verifies them inside an isolated opaque-origin browser sandbox (`sandbox="allow-scripts"`), and freezes an immutable revision (`r1`).
+3. **Auto-Create Both Cue Sheet & Playout Project (Clearly Separated):**
+   - **Cue Sheet (Editorial Rundown):** Maps every input row onto typed `data-field` keys so producers can still proofread or edit copy.
+   - **Playout Project (Execution Timeline):** Compiles ordered timeline blocks, step transitions, and a scheduled repeat plan (`sequence.time-plan`), returning both `studioPath` and `rendererUrl`.
+4. **Operate or Auto-Rehearse:** Take manual control in the Playout Console (`studioPath`) or open `rendererUrl` for automated `TAKE → NEXT → OUT` rehearsal.
+
+### 2. AI-First Live Quick Studio (`/live-studio/`)
+
+For 1–2 person live streams, panel talks, or live commentary, **Live Quick Studio** pairs directly with **OBS Browser Source**:
+
+- Paste scripts, YouTube Q&A, live data, or mic STT → **AI Proposal Inbox** → **Human Confirm Gate** → **Simultaneous 3-layer ON AIR playout** (`Top` Bug + `Side` OTS Data + `Bottom` Lower-Third) with draggable safe zones, `/catalog/grid` sync, and webcam/video reference backdrops.
 
 | AI-First Live Quick Studio (Connected English UI) |
 | :---: |
 | ![WebCG Studio Live Quick Studio in English UI](docs/assets/ui-live-studio-en.webp) |
-| *Connected Live Quick Studio (`/live-studio/`): Two-Shot camera reference backdrop (`camera-b.webp`), editable safe-area & speaker-protection masks, live issued OBS relay URL, and simultaneous **3-layer ON AIR playout** (`Top` Chapter + `Side` IEA Data + `Bottom` Speaker Aston verified in standalone `apps/renderer` over HTTP Long-Poll).* |
+| *Live Quick Studio (`/live-studio/`): studio camera reference backdrop, editable safe-area & speaker-protection masks, live issued OBS relay URL, and simultaneous 3-layer ON AIR playout verified in standalone `apps/renderer` over HTTP Long-Poll.* |
 
 ---
 
-## Repository Structure & Architecture Choices
+## What You Can Build: Example Broadcast Packages
+
+WebCg-k's visual editor, HTML runtime, and MCP workflow support **any live broadcast genre**—news, sports, talk shows, esports, town halls, elections, or creator streams. Below are two included production-ready HTML package families (available inside Studio's Showcase Picker and `examples/broadcast/`), rendered directly by standalone `apps/renderer` at `1920×1080` transparent Alpha:
+
+### A. 5-Sport Live Scoreboard Package (Table Tennis · Baseball · Football · Basketball · Volleyball)
+
+Broadcast-grade corner scorebugs and Step 2 stats/line-score straps with sport-specific operator controls (WTT serve ball & match point, MLB/KBO SVG base diamond & B-S-O count, FIFA/EPL synchronized match clock & stoppage, NBA/FIBA `+1/+2/+3` scoring & 24s shot clock, FIVB/VNL timeout pips & set summary).
+
+![WebCg-k 5-Sport Broadcast Scoreboard HTML Package](docs/assets/sports-scoreboard-package.webp)
+
+### B. Live News & Studio Debate Package (BBC / CNN Style)
+
+A 4-step transparent overlay package synchronized to camera cuts: **LIVE/Location Bug + Speaker Name Strap (Aston)**, **Right-Third Background Context OTS**, **Two-Shot Editorial Pull-Quote**, and **Viewer Q&A Live Strap**—plus built-in Studio showcases for scrolling news tickers, election bar graphs, photo stories, and football tactics.
+
+![Global AI and Energy Live Debate Broadcast Caption Package](docs/assets/broadcast-package-onair.webp)
+
+*Note: All broadcast graphics above were rendered directly by standalone `apps/renderer` (`@webcg/scene` sandbox) from `examples/broadcast/`. Studio backdrop photos in `docs/assets/studio-ref/` are original synthetic documentation images.*
+
+---
+
+## Repository Structure & Architecture
 
 | Path | Role & Key Architectural Rationale |
 | --- | --- |
-| `apps/studio` | Web authoring & operator UI (Native & HTML graphic editors, layout grids, cue sheets, playout console, Live Quick Studio `/live-studio/`). Supports instant Korean/English UI switching (`webcg:locale:v1`). |
+| `apps/studio` | Web authoring & operator UI: Safe-area Grid Designer, Figma-like Native Graphic Editor, HTML/CSS/JS Motion Editor, Cue Sheets, Adobe-style Timeline Playout Console, and AI Live Quick Studio (`/live-studio/`). Instant Korean/English UI switching (`webcg:locale:v1`). |
 | `apps/api` | Central Fastify API backed by PostgreSQL — single source of truth for auth/RBAC, immutable graphic revisions, asset provenance, playout command ledgers, and HTTP Long-Poll OBS relay. |
-| `apps/renderer` | Standalone vanilla-TS HTML/Scene output renderer (`?output=live-studio` for Live Quick Studio transparent overlays), isolated from Studio UI dependencies to keep playout bundles minimal. |
-| `apps/output-client` | Local playout-PC sync daemon that verifies asset SHA-256 hashes and stores metadata in local SQLite instead of browser `localStorage`. |
-| `apps/mcp` | Authenticated stdio MCP server operating strictly within the logged-in account's RBAC capabilities and explicitly allowed workspaces (`WEBCG_MCP_TOOLSET=read|basic|full`). |
-| `packages/contracts`, `packages/scene` | Shared Zod/OpenAPI data contracts and `@webcg/scene/html-runtime` opaque-origin iframe sandbox for safely running AI/MCP-generated HTML graphics. |
+| `apps/renderer` | Standalone vanilla-TS HTML/Scene output renderer (`1920×1080` / `3840×2160` transparent Alpha for OBS Browser Source, including `?output=live-studio`), isolated from Studio UI dependencies to keep playout bundles minimal. |
+| `apps/output-client` | Optional local playout-PC sync daemon that verifies asset SHA-256 hashes and caches files + SQLite locally so prepared `TAKE` commands execute on loopback while recording results centrally. |
+| `apps/mcp` | Authenticated stdio MCP server operating strictly within the logged-in account's RBAC capabilities and allowed workspaces (`WEBCG_MCP_TOOLSET=read|basic|full`). |
+| `packages/contracts`, `packages/scene` | Shared Zod/OpenAPI data contracts and `@webcg/scene/html-runtime` opaque-origin iframe sandbox for safely running custom and AI/MCP-generated HTML graphics. |
 
-The central API and PostgreSQL remain required for authorization and state logging. Even when the local output client executes a prepared `TAKE` on the same PC, results are verified and recorded centrally. See [Architecture Guide](docs/ARCHITECTURE.md) for details.
+The central API and PostgreSQL remain required for authorization and state logging. See [Architecture Guide](docs/ARCHITECTURE.md) for details.
 
 ---
 
@@ -128,7 +114,7 @@ corepack pnpm dev
 
 - **Studio:** <http://127.0.0.1:5278/login/> (switch UI to English from the language selector or preferences)
 - **API:** <http://127.0.0.1:4280>
-- **Renderer:** <http://127.0.0.1:5277/>
+- **Renderer (OBS Browser Source):** <http://127.0.0.1:5277/>
 - **Generated Local Credentials:** `.local/v2/login.txt` (randomized password per installation, excluded from Git)
 
 By default, `dev` starts with an empty local workspace. To load the starter News7 & Nuri rocket HTML demo workspace, use `./start-seed.sh` below.
@@ -147,7 +133,7 @@ After starting API/Auth per [Setup Guide](docs/SETUP.md), run from the repositor
 bash scripts/setup-mcp.sh --local-dev
 ```
 
-This signs in via terminal, verifies API reachability, and generates local MCP configuration (`.agents/mcp_config.json`, `.local/mcp/`, ignored by Git) along with WebCG workflow skills (`webcg-query`, `webcg-author`, `webcg-rehearse`, plus workspace craft guide `webcg-broadcast-craft` for Rec. 709 matte plates and reference-image extraction). See [MCP Setup](apps/mcp/README.md) for toolset modes (`read`, `basic`, `full`) and custom MCP host configuration.
+This signs in via terminal, verifies API reachability, and generates local MCP configuration (`.agents/mcp_config.json`, `.local/mcp/`, ignored by Git) along with WebCG workflow skills (`webcg-query`, `webcg-author`, `webcg-rehearse`, plus workspace craft guide `webcg-broadcast-craft`). See [MCP Setup](apps/mcp/README.md) for toolset modes (`read`, `basic`, `full`) and custom MCP host configuration.
 
 ---
 
