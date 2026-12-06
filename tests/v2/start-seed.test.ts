@@ -22,7 +22,7 @@ afterAll(async () => {
     await rm(path, { recursive: true, force: true });
 });
 
-it("restores the latest KBS-only snapshot, logo and latest three authored examples with complete assets", async () => {
+it("restores the latest KBS-only snapshot, logo and latest authored example with complete assets", async () => {
   const { seed, files } = await readStartSeed("infra/start-seed");
   expect(seed.tables.workspaces.map((w) => w.name).sort()).toEqual([
     "KBS[본사]",

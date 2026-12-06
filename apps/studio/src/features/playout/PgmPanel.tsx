@@ -15,7 +15,11 @@ import type { GraphicApi } from "../../services/api";
 import { HintButton } from "./HintButton";
 import { LocalProgramMonitor } from "./LocalProgramMonitor";
 import type { LocalPgm } from "./local-pgm";
-import { MonitorTools, useMonitorAppearance } from "./MonitorTools";
+import {
+  MonitorBackdropProvider,
+  MonitorTools,
+  useMonitorAppearance,
+} from "./MonitorTools";
 import { ProgramMonitor } from "./ProgramMonitor";
 import {
   buildPgmWatchFrame,
@@ -291,26 +295,28 @@ export function PgmPanel({
           {actions}
         </div>
         <div className="playout-pgm-panel">
-          {localPgm &&
-          executionSession &&
-          !composite &&
-          selectedId === project.id ? (
-            <LocalProgramMonitor
-              api={api}
-              session={executionSession}
-              local={localPgm}
-              serverNow={serverNow}
-            />
-          ) : (
-            <ProgramMonitor
-              api={api}
-              frame={frameResult.frame}
-              confirmed={confirmed}
-              message={message}
-              composite={composite}
-              retryVersion={renderAttempt}
-            />
-          )}
+          <MonitorBackdropProvider value={appearance.backdrop.state}>
+            {localPgm &&
+            executionSession &&
+            !composite &&
+            selectedId === project.id ? (
+              <LocalProgramMonitor
+                api={api}
+                session={executionSession}
+                local={localPgm}
+                serverNow={serverNow}
+              />
+            ) : (
+              <ProgramMonitor
+                api={api}
+                frame={frameResult.frame}
+                confirmed={confirmed}
+                message={message}
+                composite={composite}
+                retryVersion={renderAttempt}
+              />
+            )}
+          </MonitorBackdropProvider>
         </div>
       </div>
       <Dialog open={expanded} onOpenChange={setExpanded}>
@@ -327,26 +333,28 @@ export function PgmPanel({
               })}
             </DialogDescription>
           </DialogHeader>
-          {localPgm &&
-          executionSession &&
-          !composite &&
-          selectedId === project.id ? (
-            <LocalProgramMonitor
-              api={api}
-              session={executionSession}
-              local={localPgm}
-              serverNow={serverNow}
-            />
-          ) : (
-            <ProgramMonitor
-              api={api}
-              frame={frameResult.frame}
-              confirmed={confirmed}
-              message={message}
-              composite={composite}
-              retryVersion={renderAttempt}
-            />
-          )}
+          <MonitorBackdropProvider value={appearance.backdrop.state}>
+            {localPgm &&
+            executionSession &&
+            !composite &&
+            selectedId === project.id ? (
+              <LocalProgramMonitor
+                api={api}
+                session={executionSession}
+                local={localPgm}
+                serverNow={serverNow}
+              />
+            ) : (
+              <ProgramMonitor
+                api={api}
+                frame={frameResult.frame}
+                confirmed={confirmed}
+                message={message}
+                composite={composite}
+                retryVersion={renderAttempt}
+              />
+            )}
+          </MonitorBackdropProvider>
         </DialogContent>
       </Dialog>
     </>

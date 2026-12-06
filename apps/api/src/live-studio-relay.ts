@@ -128,9 +128,15 @@ export class LiveStudioRelayStore {
       channelId: entry.channelId,
       revision: entry.state.revision + 1,
       cameraPreset: payload.cameraPreset,
+      ...(payload.customLayout ? { customLayout: payload.customLayout } : {}),
       styleTheme: payload.styleTheme,
       action: payload.action,
       card: payload.action === "cut" ? null : payload.card,
+      ...(payload.action === "cut"
+        ? { layers: { top: null, side: null, lower: null } }
+        : payload.layers
+          ? { layers: payload.layers }
+          : {}),
       updatedAt: new Date(current).toISOString(),
     });
 

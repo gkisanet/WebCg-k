@@ -1,0 +1,91 @@
+<main class="stage" aria-label="라이브 대담 방송 자막 패키지">
+  <header class="bug-tl" data-bug="live">
+    <span class="bug-live" data-field="liveTag"></span>
+    <span class="bug-loc" data-field="location"></span>
+  </header>
+  <aside class="bug-tr" data-bug="network">
+    <span data-field="networkBug"></span>
+  </aside>
+
+  <!-- Step 1: Speaker Name Strap (Aston) + Topic Bar -->
+  <section class="step-layer" data-step="aston">
+    <div class="lower-third">
+      <div class="aston">
+        <h1 class="aston-name" data-field="speakerName"></h1>
+        <p class="aston-role" data-field="speakerRole"></p>
+      </div>
+      <div class="topic-bar">
+        <span class="topic-kicker" data-field="topicKicker"></span>
+        <span class="topic-headline" data-field="topicHeadline"></span>
+        <span class="topic-time" data-field="clockText"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 2: Over-The-Shoulder (OTS) Context & Data Comparison -->
+  <section class="step-layer" data-step="ots">
+    <aside class="ots-card" aria-label="배경 데이터 카드">
+      <div class="ots-head">
+        <span class="ots-kicker" data-field="otsKicker"></span>
+        <span class="ots-tag" data-field="otsTag"></span>
+      </div>
+      <h2 class="ots-title" data-field="otsTitle"></h2>
+      <div class="ots-bars">
+        <div class="ots-row">
+          <div class="ots-row-meta">
+            <span data-field="metricALabel"></span>
+            <strong data-field="metricAValue"></strong>
+          </div>
+          <div class="ots-track"><span class="ots-fill ots-fill-a"></span></div>
+        </div>
+        <div class="ots-row">
+          <div class="ots-row-meta">
+            <span data-field="metricBLabel"></span>
+            <strong class="ots-em" data-field="metricBValue"></strong>
+          </div>
+          <div class="ots-track"><span class="ots-fill ots-fill-b"></span></div>
+        </div>
+      </div>
+      <p class="ots-notes" data-field="otsNotes"></p>
+      <p class="ots-source" data-field="otsSource"></p>
+    </aside>
+    <div class="lower-third">
+      <div class="topic-bar">
+        <span class="topic-kicker" data-field="otsBarKicker"></span>
+        <span class="topic-headline" data-field="otsBarHeadline"></span>
+        <span class="topic-time" data-field="clockText"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 3: Two-Shot Pull-Quote Graphic -->
+  <section class="step-layer" data-step="quote">
+    <div class="two-locators">
+      <span class="mini-id" data-field="locatorLeft"></span>
+      <span class="mini-id" data-field="locatorRight"></span>
+    </div>
+    <div class="lower-third">
+      <blockquote class="quote-plate">
+        <p class="quote-text" data-field="quoteText"></p>
+        <footer class="quote-attr" data-field="quoteAttr"></footer>
+      </blockquote>
+    </div>
+  </section>
+
+  <!-- Step 4: Live Viewer Q&A Strap -->
+  <section class="step-layer" data-step="qa">
+    <div class="two-locators">
+      <span class="mini-id" data-field="locatorLeft"></span>
+      <span class="mini-id" data-field="locatorRight"></span>
+    </div>
+    <div class="lower-third">
+      <div class="qa-plate">
+        <span class="qa-badge" data-field="qaBadge"></span>
+        <div class="qa-body">
+          <p class="qa-question" data-field="qaQuestion"></p>
+          <span class="qa-from" data-field="qaFrom"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>

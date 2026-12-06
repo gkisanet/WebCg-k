@@ -1,41 +1,132 @@
 import type { HtmlDocument } from "./html-graphic-document";
 
-/** Editable starter content. The surrounding canvas stays transparent. */
+/** Editable starter content. Transparent canvas with sharp broadcast scorebug plates. */
 export function htmlScoreboardStarter(): Omit<
   HtmlDocument,
   "revision" | "layout"
 > {
   return {
-    html: `<!-- 투명 캔버스의 하단에만 점수판을 표시합니다. -->
+    html: `<!-- 투명 캔버스의 Title-Safe 위치에 방송 스코어버그를 배치합니다. -->
 <article class="graphic scoreboard" aria-label="경기 스코어보드">
-  <header class="board-meta">
-    <span>LIVE SCORE</span>
-    <span data-field="round"></span>
-    <span class="result" hidden>경기 종료</span>
-  </header>
-  <div class="match">
-    <span class="team team-home" data-field="homeName"></span>
-    <div class="score">
+  <div class="bug-row">
+    <span class="bug-league">MATCHDAY</span>
+    <div class="team-cell team-home">
+      <span class="kit-bar kit-home" aria-hidden="true"></span>
+      <span class="team" data-field="homeName"></span>
+    </div>
+    <div class="score-box">
       <span data-field="home"></span>
-      <span class="separator">:</span>
+      <span class="separator">-</span>
       <span data-field="away"></span>
     </div>
-    <span class="team team-away" data-field="awayName"></span>
+    <div class="team-cell team-away">
+      <span class="team" data-field="awayName"></span>
+      <span class="kit-bar kit-away" aria-hidden="true"></span>
+    </div>
+    <span class="period-cell" data-field="round"></span>
+    <span class="result" hidden>FT</span>
   </div>
 </article>`,
     css: `/* 위치와 크기는 선택한 그리드 영역 안의 로컬 좌표입니다. */
-:host { --accent: #82dfca; --surface: #102b39; font-family: 'WebCG Preview', sans-serif; }
+:host {
+  --surface: #0b0f17;
+  --ivory: #f4f1ea;
+  --accent: #c8102e;
+  --away-accent: #1d4ed8;
+  font-family: 'WebCG Preview', sans-serif;
+}
 * { box-sizing: border-box; }
 html, body { margin: 0; width: 100%; height: 100%; background: transparent; }
-.scoreboard { position: absolute; left: 5%; bottom: 6%; width: min(620px, 90%); color: #fff; background: var(--surface); border-left: 4px solid var(--accent); border-radius: 4px; overflow: hidden; font-variant-numeric: tabular-nums; }
-.board-meta { display: flex; align-items: center; gap: 16px; padding: 8px 18px; background: #091b25; color: var(--accent); font-size: clamp(10px, .7cqw, 14px); line-height: 1.2; }
-.board-meta [data-field="round"] { margin-left: auto; }
-.result { color: #fff; }
-.match { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; padding: 14px 18px; }
-.team { min-width: 0; font-size: clamp(12px, 1.4cqw, 27px); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.team-away { text-align: right; }
-.score { display: flex; align-items: center; gap: 14px; font-size: clamp(24px, 2.2cqw, 42px); font-weight: 700; line-height: 1; }
-.separator { color: var(--accent); font-size: .65em; }`,
+.scoreboard {
+  position: absolute;
+  left: 5%;
+  bottom: 7%;
+  max-width: 90%;
+  font-variant-numeric: tabular-nums;
+  border-radius: 2px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+}
+.bug-row {
+  display: inline-flex;
+  align-items: stretch;
+  min-height: clamp(48px, 6.2cqh, 74px);
+  background: var(--surface);
+  color: #f8fafc;
+}
+.bug-league {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 clamp(10px, 1cqw, 18px);
+  background: #141b29;
+  color: #cbd5e1;
+  font-size: clamp(10px, .72cqw, 14px);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+}
+.team-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(8px, .75cqw, 14px);
+  min-width: clamp(92px, 8cqw, 156px);
+  padding: 0 clamp(10px, 1cqw, 18px);
+  background: var(--ivory);
+  color: #0f172a;
+}
+.team-home { padding-left: 0; }
+.team-away { padding-right: 0; justify-content: flex-end; }
+.kit-bar {
+  width: 6px;
+  align-self: stretch;
+  flex-shrink: 0;
+}
+.kit-home { background: var(--accent); }
+.kit-away { background: var(--away-accent); }
+.team {
+  font-size: clamp(14px, 1.25cqw, 24px);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.score-box {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(8px, .65cqw, 14px);
+  padding: 0 clamp(12px, 1.1cqw, 22px);
+  background: #0b0f17;
+  color: #ffffff;
+  font-size: clamp(20px, 1.75cqw, 34px);
+  font-weight: 800;
+  line-height: 1;
+}
+.separator {
+  color: rgba(255, 255, 255, 0.48);
+  font-weight: 600;
+}
+.period-cell {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 clamp(10px, .9cqw, 18px);
+  background: #1a2233;
+  color: #f8fafc;
+  font-size: clamp(11px, .85cqw, 16px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.result {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 clamp(10px, .9cqw, 16px);
+  background: var(--accent);
+  color: #ffffff;
+  font-size: clamp(11px, .85cqw, 16px);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.result[hidden] { display: none; }`,
     js: `// 조작 버튼 → 입력값 변경 → update. 팀 이름과 점수는 data-field로 자동 연결됩니다.
 export default (graphic) => {
   const render = ({ data }) => {

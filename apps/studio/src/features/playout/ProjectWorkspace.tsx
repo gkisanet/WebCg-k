@@ -78,7 +78,11 @@ import {
   MarkerPanel,
   markerDraftAccepted,
 } from "./MarkerPanel";
-import { MonitorTools, useMonitorAppearance } from "./MonitorTools";
+import {
+  MonitorBackdropProvider,
+  MonitorTools,
+  useMonitorAppearance,
+} from "./MonitorTools";
 import {
   type MotionStepDraft,
   NativeMotionProjectStep,
@@ -2490,16 +2494,18 @@ function ProjectWorkspaceSession({ api, id }: { api: GraphicApi; id: string }) {
                       <Maximize2 aria-hidden="true" />
                     </HintButton>
                   </div>
-                  <PlayoutPreview
-                    onReady={receivePreviewReady}
-                    serverNow={execution.serverNow}
-                    key={previewStopped ? "stopped" : "active"}
-                    api={api}
-                    blocks={previewBlocks}
-                    standbyBlocks={previewStopped ? [] : standbyPreviewBlocks}
-                    publications={publications}
-                    htmlPublications={htmlPublications}
-                  />
+                  <MonitorBackdropProvider value={pvwAppearance.backdrop.state}>
+                    <PlayoutPreview
+                      onReady={receivePreviewReady}
+                      serverNow={execution.serverNow}
+                      key={previewStopped ? "stopped" : "active"}
+                      api={api}
+                      blocks={previewBlocks}
+                      standbyBlocks={previewStopped ? [] : standbyPreviewBlocks}
+                      publications={publications}
+                      htmlPublications={htmlPublications}
+                    />
+                  </MonitorBackdropProvider>
                 </section>
                 <section className="playout-monitor pgm" hidden={!layout.pgm}>
                   <PgmPanel
@@ -2591,15 +2597,17 @@ function ProjectWorkspaceSession({ api, id }: { api: GraphicApi; id: string }) {
               })}
             </DialogDescription>
           </DialogHeader>
-          <PlayoutPreview
-            serverNow={execution.serverNow}
-            key={previewStopped ? "stopped" : "active"}
-            api={api}
-            blocks={previewBlocks}
-            standbyBlocks={previewStopped ? [] : standbyPreviewBlocks}
-            publications={publications}
-            htmlPublications={htmlPublications}
-          />
+          <MonitorBackdropProvider value={pvwAppearance.backdrop.state}>
+            <PlayoutPreview
+              serverNow={execution.serverNow}
+              key={previewStopped ? "stopped" : "active"}
+              api={api}
+              blocks={previewBlocks}
+              standbyBlocks={previewStopped ? [] : standbyPreviewBlocks}
+              publications={publications}
+              htmlPublications={htmlPublications}
+            />
+          </MonitorBackdropProvider>
         </DialogContent>
       </Dialog>
       <Dialog

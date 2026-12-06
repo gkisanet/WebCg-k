@@ -1,17 +1,30 @@
 import {
-  LIVE_CAMERA_PRESETS,
+  type LiveOutputCard,
   type LiveOutputState,
   liveOutputChannelIdSchema,
   liveOutputReadKeySchema,
   liveOutputStateSchema,
+  resolveLiveCameraLayout,
 } from "@webcg/contracts";
+
+function extractActiveCards(state: LiveOutputState): LiveOutputCard[] {
+  if (state.layers) {
+    const ordered: LiveOutputCard[] = [];
+    for (const zone of ["top", "side", "lower"] as const) {
+      const entry = state.layers[zone];
+      if (entry) ordered.push(entry);
+    }
+    if (ordered.length > 0) return ordered;
+  }
+  return state.card ? [state.card] : [];
+}
 
 /**
  * Independent 1920x1080 transparent alpha output engine for Live Quick Studio.
  * - Zero React dependency (adheres to renderer-dependency-boundary).
  * - Strict DOM textContent rendering only (zero innerHTML, immune to XSS).
- * - Supports both authenticated cross-process OBS HTTP long-poll (#key=...)
- *   and same-browser BroadcastChannel local preview (#local=1).
+ * - Supports simultaneous multi-layer rendering (`top`, `side`, `lower`) via plain plates
+ *   or sandboxed @webcg/scene/html-runtime iframes.
  */
 export function startLiveStudioOutput() {
   const query = new URLSearchParams(location.search);
@@ -36,7 +49,6 @@ export function startLiveStudioOutput() {
   }
   const channelId = parsedChannel.data;
 
-  // Build pure transparent 16:9 stage container
   const stage = document.createElement("div");
   stage.id = "live-studio-stage";
   stage.className = "lso-stage";
@@ -46,143 +58,198 @@ export function startLiveStudioOutput() {
   let outTimer: ReturnType<typeof setTimeout> | undefined;
   let lastRevision = -1;
   let renderGeneration = 0;
-  let activeHtmlClient: {
-    command: (
-      op: "show" | "out" | "cut" | "settle",
-      payload?: unknown,
-    ) => Promise<unknown>;
-    destroy: () => void;
-  } | null = null;
-  let activeHtmlHost: HTMLDivElement | null = null;
-  let activeHtmlWidth = 1920;
 
-  const syncHtmlScale = () => {
-    if (!activeHtmlHost) return;
+  type HtmlClientHandle = {
+    client: {
+      command: (
+        op: "show" | "out" | "cut" | "settle",
+        payload?: unknown,
+      ) => Promise<unknown>;
+      destroy: () => void;
+    };
+    host: HTMLDivElement;
+    width: number;
+  };
+  const activeHtmlClients: HtmlClientHandle[] = [];
+
+  const syncHtmlScales = () => {
     const width = stage.clientWidth;
-    if (width > 0) {
-      activeHtmlHost.style.transform = `scale(${width / activeHtmlWidth})`;
+    if (width <= 0) return;
+    for (const handle of activeHtmlClients) {
+      handle.host.style.transform = `scale(${width / handle.width})`;
     }
   };
   const resizeObserver =
     typeof ResizeObserver !== "undefined"
-      ? new ResizeObserver(syncHtmlScale)
+      ? new ResizeObserver(syncHtmlScales)
       : null;
   resizeObserver?.observe(stage);
 
-  function teardownHtml() {
-    if (activeHtmlClient) {
+  function teardownAllHtml() {
+    for (const handle of activeHtmlClients.splice(0)) {
       try {
-        activeHtmlClient.destroy();
+        handle.client.destroy();
       } catch {}
-      activeHtmlClient = null;
     }
-    activeHtmlHost = null;
   }
 
-  function renderPlainCard(state: LiveOutputState) {
-    if (!state.card) return;
-    const spec = LIVE_CAMERA_PRESETS[state.cameraPreset];
+  function buildPlainSlot(state: LiveOutputState, card: LiveOutputCard) {
+    const spec = resolveLiveCameraLayout(
+      state.cameraPreset,
+      state.customLayout,
+    );
     const zoneRect =
-      spec.zones.find((z) => z.zone === state.card?.zone) ?? spec.zones[0];
-    if (!zoneRect) return;
+      spec.zones.find((z) => z.zone === card.zone) ?? spec.zones[0];
+    if (!zoneRect) return null;
 
     const slot = document.createElement("div");
     slot.className = "lso-slot";
-    slot.dataset.zone = state.card.zone;
+    slot.dataset.zone = card.zone;
     slot.style.left = `${zoneRect.x * 100}%`;
     slot.style.top = `${zoneRect.y * 100}%`;
     slot.style.width = `${zoneRect.width * 100}%`;
     slot.style.height = `${zoneRect.height * 100}%`;
 
-    const card = document.createElement("div");
-    card.className = "lso-card";
-    card.dataset.theme = state.styleTheme;
-    card.dataset.kind = state.card.kind;
+    const el = document.createElement("div");
+    el.className = "lso-card";
+    el.dataset.theme = state.styleTheme;
+    el.dataset.kind = card.kind;
 
-    if (state.card.badge || state.card.author) {
+    if (card.badge || card.author) {
       const top = document.createElement("div");
       top.className = "lso-top";
-      if (state.card.badge) {
+      if (card.badge) {
         const badge = document.createElement("span");
         badge.className = "lso-badge";
-        badge.textContent = state.card.badge;
+        badge.textContent = card.badge;
         top.append(badge);
       }
-      if (state.card.author) {
+      if (card.author) {
         const author = document.createElement("span");
         author.className = "lso-author";
-        author.textContent = state.card.author;
+        author.textContent = card.author;
         top.append(author);
       }
-      card.append(top);
+      el.append(top);
     }
 
     const headline = document.createElement("strong");
     headline.className = "lso-headline";
-    headline.textContent = state.card.headline;
-    card.append(headline);
+    headline.textContent = card.headline;
+    el.append(headline);
 
-    if (state.card.subtext) {
+    if (card.subtext) {
       const subtext = document.createElement("p");
       subtext.className = "lso-subtext";
-      subtext.textContent = state.card.subtext;
-      card.append(subtext);
+      subtext.textContent = card.subtext;
+      el.append(subtext);
     }
 
-    slot.append(card);
-    stage.replaceChildren(slot);
-    document.body.dataset.hasOutput = "true";
-    document.body.dataset.renderEngine = "plain-card";
+    slot.append(el);
+    return slot;
   }
 
-  async function renderSandboxedHtml(state: LiveOutputState, gen: number) {
-    const doc = state.card?.htmlGraphic;
-    if (!doc) return;
+  async function renderLayers(
+    state: LiveOutputState,
+    cards: LiveOutputCard[],
+    gen: number,
+  ) {
+    teardownAllHtml();
+    const nodes: HTMLElement[] = [];
+    const hasAnyHtml = cards.some((c) => Boolean(c.htmlGraphic));
+
+    if (!hasAnyHtml) {
+      for (const card of cards) {
+        const slot = buildPlainSlot(state, card);
+        if (slot) nodes.push(slot);
+      }
+      stage.replaceChildren(...nodes);
+      document.body.dataset.hasOutput = nodes.length > 0 ? "true" : "false";
+      document.body.dataset.renderEngine = "plain-card";
+      return;
+    }
+
     try {
       const { buildHtmlRuntime, HtmlRuntimeClient } = await import(
         "@webcg/scene/html-runtime"
       );
       if (gen !== renderGeneration) return;
-      const build = await buildHtmlRuntime(doc);
-      if (gen !== renderGeneration) return;
 
-      teardownHtml();
-      const layer = document.createElement("div");
-      layer.className = "lso-html-layer";
-      const scaleHost = document.createElement("div");
-      scaleHost.className = "lso-html-scale";
-      activeHtmlWidth = doc.layout.grid.width;
-      scaleHost.style.width = `${doc.layout.grid.width}px`;
-      scaleHost.style.height = `${doc.layout.grid.height}px`;
-      layer.append(scaleHost);
-      stage.replaceChildren(layer);
-      activeHtmlHost = scaleHost;
-      syncHtmlScale();
+      const stageNodes: HTMLElement[] = [];
+      const pendingHtml: Array<{
+        doc: NonNullable<LiveOutputCard["htmlGraphic"]>;
+        host: HTMLDivElement;
+        card: LiveOutputCard;
+      }> = [];
 
-      const client = new HtmlRuntimeClient(build, () => {
-        if (gen !== renderGeneration) return;
-        teardownHtml();
-        renderPlainCard(state);
-      });
-      client.frame.style.border = "0";
-      client.frame.style.display = "block";
-      client.frame.style.pointerEvents = "none";
-      activeHtmlClient = client;
-
-      const step = doc.steps[0]?.id ?? "main";
-      await client.mount(scaleHost, doc.values, { step, visible: false });
-      if (gen !== renderGeneration) {
-        client.destroy();
-        return;
+      for (const card of cards) {
+        if (!card.htmlGraphic) {
+          const slot = buildPlainSlot(state, card);
+          if (slot) stageNodes.push(slot);
+          continue;
+        }
+        const layer = document.createElement("div");
+        layer.className = "lso-html-layer";
+        layer.dataset.zone = card.zone;
+        const scaleHost = document.createElement("div");
+        scaleHost.className = "lso-html-scale";
+        scaleHost.style.width = `${card.htmlGraphic.layout.grid.width}px`;
+        scaleHost.style.height = `${card.htmlGraphic.layout.grid.height}px`;
+        layer.append(scaleHost);
+        stageNodes.push(layer);
+        pendingHtml.push({ doc: card.htmlGraphic, host: scaleHost, card });
       }
-      await client.command("show", { step });
-      if (gen !== renderGeneration) return;
+
+      stage.replaceChildren(...stageNodes);
+
+      for (const entry of pendingHtml) {
+        const build = await buildHtmlRuntime(entry.doc);
+        if (gen !== renderGeneration) return;
+
+        const client = new HtmlRuntimeClient(build, () => {
+          if (gen !== renderGeneration) return;
+          const fallbackSlot = buildPlainSlot(state, entry.card);
+          if (fallbackSlot) {
+            entry.host.replaceWith(fallbackSlot);
+          }
+        });
+        client.frame.style.border = "0";
+        client.frame.style.display = "block";
+        client.frame.style.pointerEvents = "none";
+
+        const handle: HtmlClientHandle = {
+          client,
+          host: entry.host,
+          width: entry.doc.layout.grid.width,
+        };
+        activeHtmlClients.push(handle);
+        syncHtmlScales();
+
+        const step = entry.doc.steps[0]?.id ?? "main";
+        await client.mount(entry.host, entry.doc.values, {
+          step,
+          visible: false,
+        });
+        if (gen !== renderGeneration) {
+          client.destroy();
+          return;
+        }
+        await client.command("show", { step });
+        if (gen !== renderGeneration) return;
+      }
+
       document.body.dataset.hasOutput = "true";
       document.body.dataset.renderEngine = "html-sandbox";
     } catch {
       if (gen !== renderGeneration) return;
-      teardownHtml();
-      renderPlainCard(state);
+      teardownAllHtml();
+      const fallbackNodes = cards
+        .map((c) => buildPlainSlot(state, c))
+        .filter((x): x is HTMLDivElement => Boolean(x));
+      stage.replaceChildren(...fallbackNodes);
+      document.body.dataset.hasOutput =
+        fallbackNodes.length > 0 ? "true" : "false";
+      document.body.dataset.renderEngine = "plain-card";
     }
   }
 
@@ -192,30 +259,37 @@ export function startLiveStudioOutput() {
     lastRevision = state.revision;
     const gen = ++renderGeneration;
 
-    if (state.action === "cut" || state.action === "idle" || !state.card) {
-      teardownHtml();
+    const cards = extractActiveCards(state);
+    if (
+      state.action === "cut" ||
+      state.action === "idle" ||
+      cards.length === 0
+    ) {
+      teardownAllHtml();
       stage.replaceChildren();
       document.body.dataset.hasOutput = "false";
       return;
     }
 
     if (state.action === "out") {
-      if (activeHtmlClient) {
-        const currentClient = activeHtmlClient;
+      if (activeHtmlClients.length > 0) {
+        const snapshot = [...activeHtmlClients];
         void Promise.race([
-          currentClient.command("out").catch(() => {}),
+          Promise.all(
+            snapshot.map((h) => h.client.command("out").catch(() => {})),
+          ),
           new Promise((r) => setTimeout(r, 1200)),
         ]).then(() => {
           if (gen !== renderGeneration) return;
-          teardownHtml();
+          teardownAllHtml();
           stage.replaceChildren();
           document.body.dataset.hasOutput = "false";
         });
         return;
       }
-      const existing = stage.querySelector<HTMLElement>(".lso-card");
-      if (existing) {
-        existing.dataset.exiting = "true";
+      const existing = stage.querySelectorAll<HTMLElement>(".lso-card");
+      if (existing.length > 0) {
+        for (const el of existing) el.dataset.exiting = "true";
         outTimer = setTimeout(() => {
           if (gen !== renderGeneration) return;
           stage.replaceChildren();
@@ -228,13 +302,7 @@ export function startLiveStudioOutput() {
       return;
     }
 
-    // action === "take": run sandboxed HTML motion graphic if attached, else fast plain card
-    if (state.card.htmlGraphic) {
-      void renderSandboxedHtml(state, gen);
-      return;
-    }
-    teardownHtml();
-    renderPlainCard(state);
+    void renderLayers(state, cards, gen);
   }
 
   // Transport A: Same-browser BroadcastChannel local preview (#local=1)
@@ -253,7 +321,7 @@ export function startLiveStudioOutput() {
       () => {
         clearTimeout(outTimer);
         resizeObserver?.disconnect();
-        teardownHtml();
+        teardownAllHtml();
         bc.close();
       },
       { once: true },
@@ -312,7 +380,7 @@ export function startLiveStudioOutput() {
       abort.abort();
       clearTimeout(outTimer);
       resizeObserver?.disconnect();
-      teardownHtml();
+      teardownAllHtml();
     },
     { once: true },
   );

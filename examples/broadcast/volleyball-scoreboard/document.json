@@ -1,0 +1,481 @@
+{
+  "revision": "56d8a455-811d-49c2-8749-508885f1d646",
+  "layout": {
+    "sourceId": null,
+    "sourceTitle": "전체 화면",
+    "sourceSignature": "",
+    "sourceDraft": false,
+    "grid": {
+      "width": 1920,
+      "height": 1080,
+      "root": {
+        "kind": "layout",
+        "cells": [
+          {
+            "id": "root",
+            "name": "전체 화면",
+            "kind": "area",
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1
+          }
+        ]
+      },
+      "safe": 5,
+      "showSafe": true,
+      "guide": 0,
+      "reference": null
+    },
+    "selectedIds": [
+      "root"
+    ],
+    "mode": "combined"
+  },
+  "html": "<main class=\"stage\" aria-label=\"배구 중계 스코어보드\">\n  <section class=\"bug\" data-bug>\n    <header class=\"bug-head\">\n      <span class=\"league\" data-field=\"league\"></span>\n      <span class=\"head-right\">\n        <span class=\"set-tag\" data-field=\"currentSet\"></span>\n        <span class=\"alert-tag\" data-alert-tag hidden></span>\n      </span>\n    </header>\n    <div class=\"row\" data-team=\"home\">\n      <span class=\"rail rail-home\" aria-hidden=\"true\"></span>\n      <span class=\"code\" data-field=\"homeCode\"></span>\n      <span class=\"to-pips\" aria-label=\"홈 작전타임\">\n        <i class=\"pip\" data-to=\"home-1\"></i>\n        <i class=\"pip\" data-to=\"home-2\"></i>\n      </span>\n      <span class=\"serve\" data-serve=\"home\" aria-hidden=\"true\">◀</span>\n      <span class=\"sets\" data-field=\"homeSets\"></span>\n      <strong class=\"pts\" data-field=\"homePoints\"></strong>\n    </div>\n    <div class=\"row\" data-team=\"away\">\n      <span class=\"rail rail-away\" aria-hidden=\"true\"></span>\n      <span class=\"code\" data-field=\"awayCode\"></span>\n      <span class=\"to-pips\" aria-label=\"원정 작전타임\">\n        <i class=\"pip\" data-to=\"away-1\"></i>\n        <i class=\"pip\" data-to=\"away-2\"></i>\n      </span>\n      <span class=\"serve\" data-serve=\"away\" aria-hidden=\"true\">◀</span>\n      <span class=\"sets\" data-field=\"awaySets\"></span>\n      <strong class=\"pts\" data-field=\"awayPoints\"></strong>\n    </div>\n  </section>\n\n  <section class=\"summary-strap\" data-step=\"summary\">\n    <header class=\"sum-head\">\n      <span class=\"sum-badge\" data-field=\"summaryTitle\"></span>\n      <span class=\"sum-match\">\n        <span data-field=\"homeName\"></span>\n        <em>VS</em>\n        <span data-field=\"awayName\"></span>\n      </span>\n      <span class=\"sum-league\" data-field=\"league\"></span>\n    </header>\n    <div class=\"sum-table\">\n      <div class=\"s-row s-cols\">\n        <span>TEAM</span><span>S1</span><span>S2</span><span>S3</span><span>S4</span><span>S5</span>\n        <span class=\"s-div\">ATK</span><span>BLK</span><span>ACE</span><span class=\"s-tot\">SETS</span>\n      </div>\n      <div class=\"s-row\">\n        <span class=\"s-team\"><i class=\"sw sw-home\"></i><b data-field=\"homeCode\"></b></span>\n        <span data-field=\"hS1\"></span><span data-field=\"hS2\"></span><span data-field=\"hS3\"></span><span data-field=\"hS4\"></span><span data-field=\"hS5\"></span>\n        <span class=\"s-div\" data-field=\"homeAttack\"></span><span data-field=\"homeBlock\"></span><span data-field=\"homeAce\"></span>\n        <strong class=\"s-tot\" data-field=\"homeSets\"></strong>\n      </div>\n      <div class=\"s-row\">\n        <span class=\"s-team\"><i class=\"sw sw-away\"></i><b data-field=\"awayCode\"></b></span>\n        <span data-field=\"aS1\"></span><span data-field=\"aS2\"></span><span data-field=\"aS3\"></span><span data-field=\"aS4\"></span><span data-field=\"aS5\"></span>\n        <span class=\"s-div\" data-field=\"awayAttack\"></span><span data-field=\"awayBlock\"></span><span data-field=\"awayAce\"></span>\n        <strong class=\"s-tot\" data-field=\"awaySets\"></strong>\n      </div>\n    </div>\n  </section>\n</main>",
+  "css": ":host {\n  --obsidian: #0b0f17;\n  --slate: #141c2b;\n  --ivory: #f4f3ee;\n  --home-color: #0284c7;\n  --away-color: #dc2626;\n  --signal: #facc15;\n  font-family: 'WebCG Preview', sans-serif;\n}\n* { box-sizing: border-box; margin: 0; padding: 0; }\nhtml, body { width: 100%; height: 100%; background: transparent; overflow: hidden; }\n.stage {\n  position: relative;\n  width: 100%;\n  height: 100%;\n  font-variant-numeric: tabular-nums;\n  -webkit-font-smoothing: antialiased;\n}\n.bug {\n  position: absolute;\n  left: 4.8%;\n  top: 5%;\n  width: 396px;\n  border-radius: 2px;\n  overflow: hidden;\n  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);\n}\n.bug-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  height: 30px;\n  padding: 0 12px;\n  background: var(--obsidian);\n  border-bottom: 1px solid rgba(255, 255, 255, 0.12);\n}\n.league {\n  font-size: 13px;\n  font-weight: 800;\n  letter-spacing: 0.1em;\n  color: #e2e8f0;\n}\n.head-right {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n}\n.set-tag {\n  font-size: 12px;\n  font-weight: 800;\n  letter-spacing: 0.08em;\n  color: #94a3b8;\n}\n.alert-tag {\n  padding: 2px 7px;\n  background: var(--signal);\n  color: #0b0f17;\n  font-size: 11px;\n  font-weight: 900;\n  letter-spacing: 0.08em;\n}\n.alert-tag[hidden] { display: none !important; }\n.row {\n  display: grid;\n  grid-template-columns: 7px 1fr 44px 30px 58px 74px;\n  align-items: stretch;\n  height: 46px;\n  background: var(--ivory);\n  color: #0f172a;\n}\n.row + .row {\n  border-top: 1px solid rgba(15, 23, 42, 0.16);\n}\n.rail-home { background: var(--home-color); }\n.rail-away { background: var(--away-color); }\n.code {\n  display: flex;\n  align-items: center;\n  padding-left: 14px;\n  font-size: 23px;\n  font-weight: 900;\n  letter-spacing: 0.06em;\n}\n.to-pips {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 5px;\n}\n.pip {\n  width: 6px;\n  height: 16px;\n  background: rgba(15, 23, 42, 0.18);\n  display: block;\n}\n.pip[data-used=\"true\"] {\n  background: #0284c7;\n}\n.serve {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 14px;\n  color: #d97706;\n  opacity: 0;\n  transition: opacity 140ms ease;\n}\n.serve[data-active=\"true\"] {\n  opacity: 1;\n}\n.sets {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: var(--slate);\n  color: #e2e8f0;\n  font-size: 23px;\n  font-weight: 800;\n  border-left: 1px solid rgba(255, 255, 255, 0.12);\n}\n.pts {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: var(--obsidian);\n  color: #ffffff;\n  font-size: 30px;\n  font-weight: 900;\n  border-left: 2px solid var(--signal);\n}\n.row[data-serving=\"false\"] .pts {\n  border-left-color: rgba(255, 255, 255, 0.14);\n}\n\n.summary-strap {\n  position: absolute;\n  left: 12%;\n  right: 12%;\n  bottom: 6.4%;\n  background: rgba(11, 15, 23, 0.96);\n  border-top: 4px solid var(--home-color);\n  color: #f8fafc;\n  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);\n}\n.summary-strap[hidden] { display: none !important; }\n.sum-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 10px 22px;\n  background: var(--slate);\n  border-bottom: 1px solid rgba(255, 255, 255, 0.12);\n}\n.sum-badge {\n  padding: 3px 10px;\n  background: var(--home-color);\n  color: #ffffff;\n  font-size: 13px;\n  font-weight: 800;\n  letter-spacing: 0.08em;\n}\n.sum-match {\n  font-size: 18px;\n  font-weight: 800;\n}\n.sum-match em {\n  font-style: normal;\n  color: #94a3b8;\n  margin: 0 10px;\n  font-size: 14px;\n}\n.sum-league {\n  font-size: 13px;\n  font-weight: 700;\n  letter-spacing: 0.08em;\n  color: #94a3b8;\n}\n.s-row {\n  display: grid;\n  grid-template-columns: 156px repeat(5, 1fr) 74px 74px 74px 82px;\n  align-items: center;\n  height: 45px;\n  padding: 0 22px;\n  font-size: 20px;\n  font-weight: 700;\n  border-top: 1px solid rgba(255, 255, 255, 0.08);\n}\n.s-row > :not(:first-child) { text-align: center; }\n.s-cols {\n  height: 30px;\n  font-size: 12px;\n  color: #94a3b8;\n  letter-spacing: 0.08em;\n  border-top: 0;\n}\n.s-team {\n  display: inline-flex;\n  align-items: center;\n  gap: 10px;\n  font-size: 20px;\n}\n.sw { display: inline-block; width: 6px; height: 22px; }\n.sw-home { background: var(--home-color); }\n.sw-away { background: var(--away-color); }\n.s-div { border-left: 1px solid rgba(255, 255, 255, 0.14); }\n.s-tot {\n  color: var(--signal);\n  font-weight: 900;\n  font-size: 24px;\n  border-left: 1px solid rgba(255, 255, 255, 0.14);\n}\n@media (prefers-reduced-motion: reduce) {\n  * { animation: none !important; transition: none !important; }\n}",
+  "js": "export default (graphic) => {\n  const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;\n  const apply = ({ data }) => {\n    const server = String(data.server || 'HOME').toLowerCase();\n    const homeTo = Math.max(0, Math.min(2, Number(data.homeTimeouts || 0)));\n    const awayTo = Math.max(0, Math.min(2, Number(data.awayTimeouts || 0)));\n    for (const { root } of graphic.targets) {\n      const host = root.host;\n      if (host && typeof data.homeColor === 'string') host.style.setProperty('--home-color', data.homeColor);\n      if (host && typeof data.awayColor === 'string') host.style.setProperty('--away-color', data.awayColor);\n      for (const side of ['home', 'away']) {\n        const active = server === side;\n        const row = root.querySelector('[data-team=\"' + side + '\"]');\n        if (row) row.dataset.serving = active ? 'true' : 'false';\n        const ind = root.querySelector('[data-serve=\"' + side + '\"]');\n        if (ind) ind.dataset.active = active ? 'true' : 'false';\n      }\n      for (const idx of [1, 2]) {\n        const hp = root.querySelector('[data-to=\"home-' + idx + '\"]');\n        if (hp) hp.dataset.used = homeTo >= idx ? 'true' : 'false';\n        const ap = root.querySelector('[data-to=\"away-' + idx + '\"]');\n        if (ap) ap.dataset.used = awayTo >= idx ? 'true' : 'false';\n      }\n      const tag = root.querySelector('[data-alert-tag]');\n      if (tag) {\n        const sit = String(data.situation || 'NONE');\n        tag.hidden = !data.showSituation || sit === 'NONE';\n        tag.textContent = sit;\n      }\n    }\n  };\n  const wipe = async ({ data, step, signal }, leaving = false) => {\n    apply({ data });\n    if (reduced()) return;\n    const jobs = [];\n    for (const { root } of graphic.targets) {\n      const target = root.querySelector(step === 'summary' ? '.summary-strap' : '.bug');\n      if (!target) continue;\n      const anim = target.animate(\n        leaving\n          ? [{ opacity: 1, clipPath: 'inset(0 0% 0 0)' }, { opacity: 0, clipPath: 'inset(0 100% 0 0)' }]\n          : [{ opacity: 0, clipPath: 'inset(0 100% 0 0)' }, { opacity: 1, clipPath: 'inset(0 0% 0 0)' }],\n        { duration: leaving ? 210 : 320, easing: leaving ? 'cubic-bezier(0.4, 0, 1, 1)' : 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'both' }\n      );\n      const abort = () => anim.cancel();\n      signal?.addEventListener('abort', abort, { once: true });\n      jobs.push(anim.finished.catch(() => {}).finally(() => signal?.removeEventListener('abort', abort)));\n    }\n    await Promise.all(jobs);\n  };\n  const cancelAll = () => {\n    for (const { root } of graphic.targets) {\n      for (const el of root.querySelectorAll('.bug, .summary-strap')) {\n        for (const a of el.getAnimations()) a.cancel();\n      }\n    }\n  };\n  return {\n    prepare: apply,\n    settle(ctx) { cancelAll(); apply(ctx); },\n    show: (ctx) => wipe(ctx, false),\n    goto: (ctx) => wipe(ctx, false),\n    update: apply,\n    out: (ctx) => wipe(ctx, true),\n    dispose: cancelAll,\n  };\n};",
+  "fields": [
+    {
+      "id": "56d8a455-811d-49c2-8749-508885f1d646:league",
+      "key": "league",
+      "label": "대회 표기",
+      "type": "text"
+    },
+    {
+      "id": "56d8a455-811d-49c2-8749-508885f1d646:currentSet",
+      "key": "currentSet",
+      "label": "현재 세트",
+      "type": "select",
+      "options": [
+        "SET 1",
+        "SET 2",
+        "SET 3",
+        "SET 4",
+        "SET 5"
+      ]
+    },
+    {
+      "id": "56d8a455-811d-49c2-8749-508885f1d646:homeCode",
+      "key": "homeCode",
+      "label": "홈 팀 코드",
+      "type": "text"
+    },
+    {
+      "id": "56d8a455-811d-49c2-8749-508885f1d646:awayCode",
+      "key": "awayCode",
+      "label": "원정 팀 코드",
+      "type": "text"
+    },
+    {
+      "id": "56d8a455-811d-49c2-8749-508885f1d646:homeName",
+      "key": "homeName",
+      "label": "홈 팀 이름",
+      "type": "text"
+    },
+    {
+      "id": "56d8a455-811d-49c2-8749-508885f1d646:awayName",
+      "key": "awayName",
+      "label": "원정 팀 이름",
+      "type": "text"
+    },
+    {
+      "id": "56d8a455-811d-49c2-8749-508885f1d646:homeColor",
+      "key": "homeColor",
+      "label": "홈 팀 컬러",
+      "type": "color"
+    },
+    {
+      "id": "56d8a455-811d-49c2-8749-508885f1d646:awayColor",
+      "key": "awayColor",
+      "label": "원정 팀 컬러",
+      "type": "color"
+    },
+    {
+      "id": "56d8a455-811d-49c2-8749-508885f1d646:homeSets",
+      "key": "homeSets",
+      "label": "홈 세트",
+      "type": "number"
+    },
+    {
+      "id": "56d8a455-811d-49c2-8749-508885f1d646:awaySets",
+      "key": "awaySets",
+      "label": "원정 세트",
+      "type": "number"
+    },
+    {
+      "id": "56d8a455-811d-49c2-8749-508885f1d646:homePoints",
+      "key": "homePoints",
+      "label": "홈 점수",
+      "type": "number"
+    },
+    {
+      "id": "56d8a455-811d-49c2-8749-508885f1d646:awayPoints",
+      "key": "awayPoints",
+      "label": "원정 점수",
+      "type": "number"
+    },
+    {
+      "id": "56d8a455-811d-49c2-8749-508885f1d646:homeTimeouts",
+      "key": "homeTimeouts",
+      "label": "홈 잔여 작전타임",
+      "type": "number"
+    },
+    {
+      "id": "56d8a455-811d-49c2-8749-508885f1d646:awayTimeouts",
+      "key": "awayTimeouts",
+      "label": "원정 잔여 작전타임",
+      "type": "number"
+    },
+    {
+      "id": "56d8a455-811d-49c2-8749-508885f1d646:server",
+      "key": "server",
+      "label": "서브권",
+      "type": "select",
+      "options": [
+        "HOME",
+        "AWAY"
+      ]
+    },
+    {
+      "id": "56d8a455-811d-49c2-8749-508885f1d646:situation",
+      "key": "situation",
+      "label": "경기 상황",
+      "type": "select",
+      "options": [
+        "NONE",
+        "SET POINT",
+        "MATCH POINT",
+        "VIDEO CHECK"
+      ]
+    },
+    {
+      "id": "56d8a455-811d-49c2-8749-508885f1d646:showSituation",
+      "key": "showSituation",
+      "label": "상황 배지 표시",
+      "type": "boolean"
+    },
+    {
+      "id": "56d8a455-811d-49c2-8749-508885f1d646:summaryTitle",
+      "key": "summaryTitle",
+      "label": "요약 제목",
+      "type": "text"
+    },
+    {
+      "id": "56d8a455-811d-49c2-8749-508885f1d646:hS1",
+      "key": "hS1",
+      "label": "홈 1세트",
+      "type": "text"
+    },
+    {
+      "id": "56d8a455-811d-49c2-8749-508885f1d646:hS2",
+      "key": "hS2",
+      "label": "홈 2세트",
+      "type": "text"
+    },
+    {
+      "id": "56d8a455-811d-49c2-8749-508885f1d646:hS3",
+      "key": "hS3",
+      "label": "홈 3세트",
+      "type": "text"
+    },
+    {
+      "id": "56d8a455-811d-49c2-8749-508885f1d646:hS4",
+      "key": "hS4",
+      "label": "홈 4세트",
+      "type": "text"
+    },
+    {
+      "id": "56d8a455-811d-49c2-8749-508885f1d646:hS5",
+      "key": "hS5",
+      "label": "홈 5세트",
+      "type": "text"
+    },
+    {
+      "id": "56d8a455-811d-49c2-8749-508885f1d646:aS1",
+      "key": "aS1",
+      "label": "원정 1세트",
+      "type": "text"
+    },
+    {
+      "id": "56d8a455-811d-49c2-8749-508885f1d646:aS2",
+      "key": "aS2",
+      "label": "원정 2세트",
+      "type": "text"
+    },
+    {
+      "id": "56d8a455-811d-49c2-8749-508885f1d646:aS3",
+      "key": "aS3",
+      "label": "원정 3세트",
+      "type": "text"
+    },
+    {
+      "id": "56d8a455-811d-49c2-8749-508885f1d646:aS4",
+      "key": "aS4",
+      "label": "원정 4세트",
+      "type": "text"
+    },
+    {
+      "id": "56d8a455-811d-49c2-8749-508885f1d646:aS5",
+      "key": "aS5",
+      "label": "원정 5세트",
+      "type": "text"
+    },
+    {
+      "id": "56d8a455-811d-49c2-8749-508885f1d646:homeAttack",
+      "key": "homeAttack",
+      "label": "홈 공격 득점",
+      "type": "text"
+    },
+    {
+      "id": "56d8a455-811d-49c2-8749-508885f1d646:awayAttack",
+      "key": "awayAttack",
+      "label": "원정 공격 득점",
+      "type": "text"
+    },
+    {
+      "id": "56d8a455-811d-49c2-8749-508885f1d646:homeBlock",
+      "key": "homeBlock",
+      "label": "홈 블로킹",
+      "type": "text"
+    },
+    {
+      "id": "56d8a455-811d-49c2-8749-508885f1d646:awayBlock",
+      "key": "awayBlock",
+      "label": "원정 블로킹",
+      "type": "text"
+    },
+    {
+      "id": "56d8a455-811d-49c2-8749-508885f1d646:homeAce",
+      "key": "homeAce",
+      "label": "홈 서브 에이스",
+      "type": "text"
+    },
+    {
+      "id": "56d8a455-811d-49c2-8749-508885f1d646:awayAce",
+      "key": "awayAce",
+      "label": "원정 서브 에이스",
+      "type": "text"
+    }
+  ],
+  "values": {
+    "league": "VNL · LIVE",
+    "currentSet": "SET 4",
+    "homeCode": "KOR",
+    "awayCode": "POL",
+    "homeName": "KOREA",
+    "awayName": "POLAND",
+    "homeColor": "#0284c7",
+    "awayColor": "#dc2626",
+    "homeSets": 2,
+    "awaySets": 1,
+    "homePoints": 24,
+    "awayPoints": 22,
+    "homeTimeouts": 1,
+    "awayTimeouts": 2,
+    "server": "HOME",
+    "situation": "MATCH POINT",
+    "showSituation": true,
+    "summaryTitle": "SET & MATCH SUMMARY",
+    "hS1": "25",
+    "hS2": "22",
+    "hS3": "25",
+    "hS4": "24",
+    "hS5": "—",
+    "aS1": "21",
+    "aS2": "25",
+    "aS3": "19",
+    "aS4": "22",
+    "aS5": "—",
+    "homeAttack": "52",
+    "awayAttack": "47",
+    "homeBlock": "11",
+    "awayBlock": "9",
+    "homeAce": "6",
+    "awayAce": "4"
+  },
+  "steps": [
+    {
+      "id": "bug",
+      "label": "스코어버그"
+    },
+    {
+      "id": "summary",
+      "label": "세트별 요약"
+    }
+  ],
+  "controls": [
+    {
+      "id": "currentSet-choice",
+      "label": "세트",
+      "kind": "choice",
+      "fieldId": "56d8a455-811d-49c2-8749-508885f1d646:currentSet"
+    },
+    {
+      "id": "server-choice",
+      "label": "서브권",
+      "kind": "choice",
+      "fieldId": "56d8a455-811d-49c2-8749-508885f1d646:server"
+    },
+    {
+      "id": "situation-choice",
+      "label": "상황 배지",
+      "kind": "choice",
+      "fieldId": "56d8a455-811d-49c2-8749-508885f1d646:situation"
+    },
+    {
+      "id": "showSituation-toggle",
+      "label": "상황 표시",
+      "kind": "toggle",
+      "fieldId": "56d8a455-811d-49c2-8749-508885f1d646:showSituation"
+    },
+    {
+      "id": "homePoints-1",
+      "label": "홈 +1",
+      "kind": "action",
+      "effects": [
+        {
+          "op": "increment",
+          "fieldId": "56d8a455-811d-49c2-8749-508885f1d646:homePoints",
+          "amount": 1,
+          "min": 0,
+          "max": 99
+        }
+      ]
+    },
+    {
+      "id": "homePoints--1",
+      "label": "홈 −1",
+      "kind": "action",
+      "effects": [
+        {
+          "op": "increment",
+          "fieldId": "56d8a455-811d-49c2-8749-508885f1d646:homePoints",
+          "amount": -1,
+          "min": 0,
+          "max": 99
+        }
+      ]
+    },
+    {
+      "id": "awayPoints-1",
+      "label": "원정 +1",
+      "kind": "action",
+      "effects": [
+        {
+          "op": "increment",
+          "fieldId": "56d8a455-811d-49c2-8749-508885f1d646:awayPoints",
+          "amount": 1,
+          "min": 0,
+          "max": 99
+        }
+      ]
+    },
+    {
+      "id": "awayPoints--1",
+      "label": "원정 −1",
+      "kind": "action",
+      "effects": [
+        {
+          "op": "increment",
+          "fieldId": "56d8a455-811d-49c2-8749-508885f1d646:awayPoints",
+          "amount": -1,
+          "min": 0,
+          "max": 99
+        }
+      ]
+    },
+    {
+      "id": "homeSets-1",
+      "label": "홈 세트 +1",
+      "kind": "action",
+      "effects": [
+        {
+          "op": "increment",
+          "fieldId": "56d8a455-811d-49c2-8749-508885f1d646:homeSets",
+          "amount": 1,
+          "min": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "id": "awaySets-1",
+      "label": "원정 세트 +1",
+      "kind": "action",
+      "effects": [
+        {
+          "op": "increment",
+          "fieldId": "56d8a455-811d-49c2-8749-508885f1d646:awaySets",
+          "amount": 1,
+          "min": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "id": "homeTimeouts--1",
+      "label": "홈 TO −1",
+      "kind": "action",
+      "effects": [
+        {
+          "op": "increment",
+          "fieldId": "56d8a455-811d-49c2-8749-508885f1d646:homeTimeouts",
+          "amount": -1,
+          "min": 0,
+          "max": 2
+        }
+      ]
+    },
+    {
+      "id": "awayTimeouts--1",
+      "label": "원정 TO −1",
+      "kind": "action",
+      "effects": [
+        {
+          "op": "increment",
+          "fieldId": "56d8a455-811d-49c2-8749-508885f1d646:awayTimeouts",
+          "amount": -1,
+          "min": 0,
+          "max": 2
+        }
+      ]
+    },
+    {
+      "id": "reset-set-points",
+      "label": "현재 세트 점수 초기화",
+      "kind": "action",
+      "effects": [
+        {
+          "op": "set",
+          "fieldId": "56d8a455-811d-49c2-8749-508885f1d646:homePoints",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "fieldId": "56d8a455-811d-49c2-8749-508885f1d646:awayPoints",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "fieldId": "56d8a455-811d-49c2-8749-508885f1d646:homeTimeouts",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "fieldId": "56d8a455-811d-49c2-8749-508885f1d646:awayTimeouts",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "fieldId": "56d8a455-811d-49c2-8749-508885f1d646:situation",
+          "value": "NONE"
+        }
+      ]
+    }
+  ],
+  "playoutMotion": {
+    "in": true,
+    "out": true
+  }
+}

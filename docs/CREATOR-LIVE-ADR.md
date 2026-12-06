@@ -132,13 +132,37 @@ Phase 1의 Confirm Gate 위에 실제 라이브 현장에서 바로 쓸 수 있�
 1. **XSS 및 AI 생성 HTML 샌드박스 격리:** 비정형 피드·채팅·STT·외부 AI JSON은 엄격한 Zod 스키마로 검증하며, 기본 카드는 React JSX/`textContent`만 사용합니다. Phase 3 동적 HTML 그래픽은 `findLiveHtmlSecurityIssue`가 `<script>`, `<iframe>`, `<object>`, `<embed>`, `<link>`, `<form>`, 인라인 `on*=` 속성, CSS `@import`/외부 `url(...)`, 외부 `<img src="http...">` 및 120KB 초과 페이로드를 사전 차단하며, 실행은 항상 불투명 오리진 `sandbox="allow-scripts"` iframe(`@webcg/scene/html-runtime`)으로 완전 격리합니다.
 2. **OBS 출력 접속 키 및 릴레이 메모리 격리:** `POST /api/v2/workspaces/:workspaceId/live-studio/channels`로 발급된 256비트 읽기 키는 서버에 SHA-256 해시로만 저장하고 `crypto.timingSafeEqual`로 상수 시간 검증합니다. URL에서는 `#key=` 프래그먼트에만 배치해 HTTP 로그·Referer 유출을 차단하며, React 메모리 상태에만 일시 보관하고 `localStorage`/`sessionStorage`에 기록하지 않습니다. 또한 채널 상한(200)과 HTML 코드 상한(120KB)으로 릴레이 메모리 사용량을 엄격히 제한하고, 워크스페이스 ID 일치를 매 쓰기 요청마다 확인해 IDOR을 차단합니다.
 3. **YouTube URL SSRF·키 유출 차단:** `parseYouTubeVideoId`는 `youtube.com`, `www.youtube.com`, `m.youtube.com`, `youtu.be` 호스트와 11자리 영상 ID만 화이트리스트 허용하며, Google API 엔드포인트(`https://www.googleapis.com/youtube/v3/...`)에만 요청합니다. YouTube API 키 역시 브라우저 메모리에만 임시 보관합니다.
-4. **카메라 참고 캡처 파일 검증:** 스튜디오 카메라 스크린샷 미리보기는 `image/png`, `image/jpeg`, `image/webp` MIME 화이트리스트와 `10MB` 크기 상한을 적용하며, 브라우저 로컬 `ObjectURL`은 교체·언마운트 시 `URL.revokeObjectURL`로 즉시 해제합니다.
+4. **카메라·영상·실시간 캠 참고 배경 검증:** 스튜디오 참고 배경(`useReferenceBackdropMedia.ts`)은 `image/png`·`image/jpeg`·`image/webp`(10MB 이하)와 `video/mp4`·`video/webm`(50MB 이하) 파일, 그리고 `getUserMedia({ video: ..., audio: false })` 기반 실시간 카메라/OBS 가상 카메라 스트림을 오직 **브라우저 메모리**에서만 미리보기 배경으로 사용합니다. 교체·언마운트 시 `URL.revokeObjectURL` 및 `track.stop()`을 즉시 호출하며, API 업로드·`localStorage` 저장·그래픽 출력 포함을 원천 차단합니다.
 5. **권한 실패 안전(Fail-Closed RBAC):** 서버 AI 큐시트 제안은 `cuesheet.edit`, 서버 HTML AI 생성·그리드/HTML 라이브러리 저장은 `draft.edit`, OBS 릴레이 채널 발급·송출 상태 푸시는 `playout.rehearse` 권한을 각각 확인하며 권한이 없으면 차단합니다.
 6. **입력 중 단축키 오송출 방지 및 Confirm Gate:** `Space` 키의 `TAKE` 송출 단축키는 `INPUT`, `TEXTAREA`, `SELECT`, `BUTTON`, `contentEditable` 및 열린 모달 내부에서는 무조건 무시합니다. "승인 시 HTML 모션 자동 생성"을 켜도 그래픽은 대기 큐에만 머물며 운영자 `TAKE` 전에는 절대 자동 송출되지 않습니다.
 
 ---
 
-## 7. 실장비 현장 검증 항목 (소프트웨어 테스트 외 별도 검증 필요)
+## 7. Phase 4 — 방송 미술 규격(Anti-Slop) · 맞춤 구도 편집 · 멀티 레이어 동시 송출
+
+### 7.1 왜 '보여주기식 고정 구도'와 'SaaS 칩 디자인'을 버렸는가?
+
+초기 스튜디오 미리보기와 기본 템플릿에는 어두운 틸(`#102b39`) 박스·둥근 필 배지·만화 인물 실루엣(`CameraBackdropSvg` / `HtmlPreviewBackdrop`)과 3종 고정 프리셋, 단일 카드(`card`) 송출만 존재했습니다. 이는 실제 방송국 뉴스·대담·스포츠 중계 환경(출연자 배치 변화, 실시간 카메라 피드 확인, 상단 버그 + 우측 OTS + 하단 애스턴의 동시 운용)을 반영하기 어렵고, 출력물 자체가 일반 웹 SaaS 카드(AI slop)처럼 보이는 문제를 낳았습니다.
+
+| 개선 영역 | 이전 구현의 한계 | 설계 결정 및 트레이드오프 |
+| --- | --- | --- |
+| **방송 미술 문법 (`webcg-broadcast-craft`, `synthesizeLiveHtmlDocument`, 스타터)** | 둥근 카드(`14px`), 블러 글래스, 민트/네온 테두리, 고정 틸 배경 | **Rec. 709 고대비 0–2px 각진 매트 플레이트(`#0b0f17`·`#f4f1ea` 2단 + `4–7px` 시그널 바)**, `tabular-nums`, 방향성 `clip-path` 와이프 모션 적용. 기존 테스트 필드 ID(`headline`, `home`, `personName`)와 컨트롤 계약은 100% 보존 |
+| **유연한 구도 및 그리드 양방향 동기화 (`liveCustomLayoutSchema`)** | 3개 고정 프리셋 + `/catalog/grid` 단방향 저장만 가능 | 프리셋 5종(`panel-three`, `sports-wide` 추가) + **모니터 직접 드래그·리사이즈 편집** + **작업공간 그리드(`/catalog/grid`) 불러오기/저장 양방향 연동**(`gridDocumentToLiveCustomLayout`, `liveLayoutToGridDocument`). Zod로 `0..1` 정규화 경계 및 최대 8구역 제한 강제 |
+| **실제 작업환경 참고 배경 (`useReferenceBackdropMedia`)** | 정적 캡처 이미지 1종만 지원, 나머지 화면은 만화 SVG | 정적 이미지 + **MP4/WebM 동영상 루프** + **`getUserMedia` 실시간 웹캠/OBS 가상 카메라** 지원, `HtmlGraphicEditor`·`WorkspacePreview`·`LiveStudio` 3곳 공통 훅으로 통합. 보안상 비디오 스트림은 `audio: false`로 제한하고 출력 HTML/렌더러에는 절대 포함하지 않음 |
+| **멀티 레이어 동시 송출 (`layers: { top, side, lower }`)** | 새 항목을 `TAKE`하면 이전 구역 자막이 즉시 덮어써짐 | 구역별 독립 상태 `onAirLayers` 도입으로 `top`(버그/스코어버그)·`side`(OTS 팩트 카드)·`lower`(인물 애스턴/Q&A) 동시 ON AIR 지원, 레이어별 개별 `OUT` 및 전체 `OUT`/`CUT` 분리. `LiveStudioOutput.ts`와 `LiveStudioOutputPage.tsx` 모두 구역별 독립 `HtmlRuntimeClient` 스택과 `layers` 미포함 레거시 페이로드 폴백을 유지 |
+
+### 7.2 프로덕션 수직 슬라이스 마감 (Mockup → Real Connected Stack)
+
+초기 Phase 4 구현 이후 전체 스택을 점검(Vertical-Slice Audit)하여 Mockup/Reference 모드와 실제 연결(Connected) 프로덕션 경로 사이의 4가지 공백을 제거했습니다.
+
+1. **서버 OBS 릴레이 멀티 레이어·커스텀 구도 보존 (`apps/api/src/live-studio-relay.ts`):** `LiveStudioRelayStore.publish()`가 `layers: { top, side, lower }`와 `customLayout`을 유실하지 않고 릴레이 상태에 보존하며, `cut` 동작 시 `layers`를 명시적으로 초기화하도록 보강하고 단위 테스트(`tests/v2/live-studio-relay.test.ts`)로 HTTP Long-Poll 수신 및 워크스페이스 IDOR 차단을 검증했습니다.
+2. **실제 연결 송출 콘솔(PVW/PGM) 카메라·영상 참고 배경 연결 (`ProjectWorkspace.tsx`, `PgmPanel.tsx`, `MonitorTools.tsx`, `MonitorViewport.tsx`):** 참고 배경 훅(`useReferenceBackdropMedia`)을 데모 프리뷰뿐 아니라 실제 운영 송출 콘솔의 PVW·PGM 모니터 툴바에도 통합했습니다. 배경은 `z-index: 0`의 로컬 미리보기 레이어로만 렌더링되며, 투명 HTML 그래픽(`z-index: 1`)과 실제 송출 렌더러에는 절대 섞이지 않습니다.
+3. **실제 방송 패키지 템플릿 승격 (`live-debate-package.ts`, `match-scorebug.ts`, `examples/broadcast/`):** 스크립트 전용 예시 HTML을 폐기하고, BBC/CNN형 4단계 라이브 대담 패키지(`aston`·`ots`·`quote`·`qa`)와 FIFA/EPL형 컴팩트 스포츠 스코어버그를 스튜디오 HTML 에디터 예시 카탈로그(`showcases/catalog.ts`)와 `examples/broadcast/` 단독 패키지로 승격해 SSOT를 단일화했습니다.
+4. **실제 연결 풀스택 Dogfooding 캡처 (`scripts/generate-connected-visuals.ts`):** README의 모든 영문 UI 캡처와 방송 패키지/GIF가 Mockup 모드가 아닌 **실제 PostgreSQL + Fastify API + Connected Studio + Standalone Renderer** 실행 결과에서 생성되도록 전환하고, 3레이어 동시 HTTP Long-Poll 수신 및 4단계 RGBA 알파 렌더링을 자동 단언합니다.
+
+---
+
+## 8. 실장비 현장 검증 항목 (소프트웨어 테스트 외 별도 검증 필요)
 
 - OBS Studio 실제 CEF 브라우저 소스에서의 샌드박스 HTML WAAPI 모션 60fps 프레임 드롭 및 장시간 Alpha 투명 합성 안정성
 - 실제 YouTube 라이브 방송의 프로덕션 Data API v3 쿼터 및 대규모 채팅 유입 부하 테스트

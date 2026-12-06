@@ -117,7 +117,7 @@ UHD 주소 복사를 한 줄씩 배치하고 연결 상태와 현재 해상도�
 | 동일 프로젝트 동시 HD/UHD | 현재 미지원. 활성 세션은 프로젝트당 하나이며 해상도가 고정된다. | `apps/api/migrations/069-unified-project-output.sql`, `apps/api/src/playout-sessions.ts` |
 | 두 주소의 의미 | 두 주소 발급은 가능하다. HD 세션에 유효한 UHD 주소를 연결하면 `output_binding_mismatch` 409이며, HD 중단 후 UHD 세션으로 전환하면 UHD 주소가 연결된다. | `tests/v2/api/playout-sessions.integration.ts`의 추가 회귀 2개 |
 | HTML·Three.js 품질 | HTML iframe은 제작 그리드 크기를 유지하고 출력 크기에 맞춰 CSS 확대한다. 실행기에 전달하는 width/height도 제작 크기여서 UHD 내부 래스터 해상도를 자동 보장하지 않는다. | `packages/scene/src/html-runtime.ts`, `html-runtime-host.js`, `playout/SessionCompositeOutput.ts` |
-| 시드 예제 | 누리호는 1400×1080 캔버스, 화재는 가로 최대 960px, 폭우는 1920×1080을 사용한다. 모두 `setPixelRatio(1)`이며 UHD 프로필에 따라 변경하지 않는다. 소스 확인 결과로, 이번에 GPU 품질/성능을 재측정한 것은 아니다. | `examples/broadcast/{nuri-flight,guryong-fire,cheongju-flood}/scene.js` |
+| 시드 예제 | 누리호는 1400×1080 캔버스를 사용하며 `setPixelRatio(1)`이고 UHD 프로필에 따라 변경하지 않는다. 소스 확인 결과로, 이번에 GPU 품질/성능을 재측정한 것은 아니다. (초기 시드에 포함되었던 민감 재난 예제 2종은 이후 공개본에서 제거됨) | `examples/broadcast/nuri-flight/scene.js` |
 | 장비 신호 규격 | 현재 `hd`/`uhd` 계약은 픽셀 크기를 뜻한다. 프레임률·인터레이스·색/비트 깊이·Key/Fill·장비 동기화까지 확인한 방송 출력 프로필은 아니다. | `packages/contracts/src/playout-output.ts`, `output-clients.ts` |
 
 현재 성능이 느리다는 사실만으로 이 구조의 적합성을 판단하지 않는다. 반대로 고성능 PC도

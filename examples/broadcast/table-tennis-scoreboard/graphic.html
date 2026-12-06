@@ -1,0 +1,52 @@
+<main class="stage" aria-label="탁구 중계 스코어보드">
+  <section class="bug" data-bug>
+    <header class="bug-head">
+      <span class="league" data-field="tournament"></span>
+      <span class="meta">
+        <span class="format" data-field="matchFormat"></span>
+        <span class="status-tag" data-status-tag hidden></span>
+      </span>
+    </header>
+    <div class="row row-a" data-player="a">
+      <span class="rail rail-a" aria-hidden="true"></span>
+      <span class="nat" data-field="playerACountry"></span>
+      <span class="name" data-field="playerAName"></span>
+      <span class="serve" data-serve="a" aria-label="서브권"></span>
+      <span class="games" data-field="playerAGames"></span>
+      <strong class="points" data-field="playerAPoints"></strong>
+    </div>
+    <div class="row row-b" data-player="b">
+      <span class="rail rail-b" aria-hidden="true"></span>
+      <span class="nat" data-field="playerBCountry"></span>
+      <span class="name" data-field="playerBName"></span>
+      <span class="serve" data-serve="b" aria-label="서브권"></span>
+      <span class="games" data-field="playerBGames"></span>
+      <strong class="points" data-field="playerBPoints"></strong>
+    </div>
+  </section>
+
+  <section class="summary-strap" data-step="summary">
+    <div class="summary-head">
+      <span class="summary-kicker" data-field="summaryTitle"></span>
+      <span class="summary-match">
+        <span data-field="playerAName"></span>
+        <em>VS</em>
+        <span data-field="playerBName"></span>
+      </span>
+      <span class="summary-round" data-field="tournament"></span>
+    </div>
+    <div class="summary-grid">
+      <div class="g-col g-head"><span>PLAYER</span><span>G1</span><span>G2</span><span>G3</span><span>G4</span><span>G5</span><span class="g-tot">GAMES</span></div>
+      <div class="g-col g-row">
+        <span class="g-player"><i class="dot dot-a"></i><b data-field="playerACountry"></b> <span data-field="playerAName"></span></span>
+        <span data-field="aG1"></span><span data-field="aG2"></span><span data-field="aG3"></span><span data-field="aG4"></span><span data-field="aG5"></span>
+        <strong class="g-tot" data-field="playerAGames"></strong>
+      </div>
+      <div class="g-col g-row">
+        <span class="g-player"><i class="dot dot-b"></i><b data-field="playerBCountry"></b> <span data-field="playerBName"></span></span>
+        <span data-field="bG1"></span><span data-field="bG2"></span><span data-field="bG3"></span><span data-field="bG4"></span><span data-field="bG5"></span>
+        <strong class="g-tot" data-field="playerBGames"></strong>
+      </div>
+    </div>
+  </section>
+</main>

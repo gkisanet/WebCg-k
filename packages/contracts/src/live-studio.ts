@@ -99,8 +99,44 @@ export const liveCameraPresetSchema = z.enum([
   "solo-talk",
   "two-shot",
   "slide-host",
+  "panel-three",
+  "sports-wide",
 ]);
 export type LiveCameraPreset = z.infer<typeof liveCameraPresetSchema>;
+
+export const cameraZoneRectSchema = z
+  .strictObject({
+    id: z.string().trim().min(1).max(60),
+    zone: z.enum(["lower", "side", "top"]),
+    label: z.string().trim().min(1).max(60),
+    x: z.number().min(0).max(0.96),
+    y: z.number().min(0).max(0.96),
+    width: z.number().min(0.04).max(1),
+    height: z.number().min(0.04).max(1),
+  })
+  .refine((r) => r.x + r.width <= 1.0001 && r.y + r.height <= 1.0001, {
+    message: "영역 좌표가 16:9 프레임(0..1)을 벗어났습니다.",
+  });
+
+export const speakerSafeMaskSchema = z
+  .strictObject({
+    id: z.string().trim().min(1).max(60),
+    label: z.string().trim().min(1).max(60),
+    x: z.number().min(0).max(0.96),
+    y: z.number().min(0).max(0.96),
+    width: z.number().min(0.04).max(1),
+    height: z.number().min(0.04).max(1),
+  })
+  .refine((r) => r.x + r.width <= 1.0001 && r.y + r.height <= 1.0001, {
+    message: "인물 보호 영역이 16:9 프레임(0..1)을 벗어났습니다.",
+  });
+
+export const liveCustomLayoutSchema = z.strictObject({
+  name: z.string().trim().max(120).optional(),
+  zones: z.array(cameraZoneRectSchema).min(1).max(8),
+  speakerMasks: z.array(speakerSafeMaskSchema).max(8),
+});
+export type LiveCustomLayout = z.infer<typeof liveCustomLayoutSchema>;
 
 export const liveStyleThemeSchema = z.enum([
   "studio-dark",
@@ -389,7 +425,212 @@ export const LIVE_CAMERA_PRESETS: Record<LiveCameraPreset, CameraPresetSpec> = {
       },
     ],
   },
+  "panel-three": {
+    id: "panel-three",
+    name: "3인 패널 대담",
+    description:
+      "3분할 대담 화면의 각 인물 상단을 보호하고 상단 브리핑 바와 하단 통합 스트랩을 배치합니다.",
+    zones: [
+      {
+        id: "top",
+        zone: "top",
+        label: "좌상단 LIVE·주제",
+        x: 0.05,
+        y: 0.05,
+        width: 0.42,
+        height: 0.08,
+      },
+      {
+        id: "side",
+        zone: "side",
+        label: "우상단 팩트 OTS",
+        x: 0.64,
+        y: 0.05,
+        width: 0.31,
+        height: 0.19,
+      },
+      {
+        id: "lower",
+        zone: "lower",
+        label: "하단 3인 대담 자막",
+        x: 0.05,
+        y: 0.79,
+        width: 0.9,
+        height: 0.15,
+      },
+    ],
+    speakerMasks: [
+      {
+        id: "panel-1",
+        label: "패널 1",
+        x: 0.05,
+        y: 0.18,
+        width: 0.27,
+        height: 0.56,
+      },
+      {
+        id: "panel-2",
+        label: "패널 2",
+        x: 0.365,
+        y: 0.18,
+        width: 0.27,
+        height: 0.56,
+      },
+      {
+        id: "panel-3",
+        label: "패널 3",
+        x: 0.68,
+        y: 0.18,
+        width: 0.27,
+        height: 0.56,
+      },
+    ],
+  },
+  "sports-wide": {
+    id: "sports-wide",
+    name: "스포츠 중계 와이드",
+    description:
+      "중앙 경기장을 비우고 좌상단 스코어버그와 하단 통계·교체 자막 영역을 확보합니다.",
+    zones: [
+      {
+        id: "top",
+        zone: "top",
+        label: "좌상단 스코어버그",
+        x: 0.05,
+        y: 0.05,
+        width: 0.36,
+        height: 0.09,
+      },
+      {
+        id: "side",
+        zone: "side",
+        label: "우측 선수·전술 카드",
+        x: 0.67,
+        y: 0.16,
+        width: 0.28,
+        height: 0.46,
+      },
+      {
+        id: "lower",
+        zone: "lower",
+        label: "하단 기록·교체 자막",
+        x: 0.05,
+        y: 0.79,
+        width: 0.9,
+        height: 0.15,
+      },
+    ],
+    speakerMasks: [
+      {
+        id: "pitch",
+        label: "경기장 주시야",
+        x: 0.18,
+        y: 0.2,
+        width: 0.64,
+        height: 0.54,
+      },
+    ],
+  },
 };
+
+export function resolveLiveCameraLayout(
+  preset: LiveCameraPreset,
+  customLayout?: LiveCustomLayout | null,
+): {
+  name: string;
+  description: string;
+  zones: CameraZoneRect[];
+  speakerMasks: SpeakerSafeMask[];
+  isCustom: boolean;
+} {
+  const base = LIVE_CAMERA_PRESETS[preset];
+  if (!customLayout) {
+    return {
+      name: base.name,
+      description: base.description,
+      zones: base.zones,
+      speakerMasks: base.speakerMasks,
+      isCustom: false,
+    };
+  }
+  return {
+    name: customLayout.name?.trim() || base.name,
+    description: base.description,
+    zones: customLayout.zones,
+    speakerMasks: customLayout.speakerMasks,
+    isCustom: true,
+  };
+}
+
+/** Infer live overlay role from workspace grid cell name or normalized frame coordinates. */
+function inferZoneRole(cell: {
+  id: string;
+  name: string;
+  y: number;
+  width: number;
+}): LiveOverlayZone {
+  const token = `${cell.id} ${cell.name}`.toLowerCase();
+  if (/(top|bug|chapter|상단|버그|챕터|스코어)/.test(token)) return "top";
+  if (/(side|ots|panel|사이드|우측|좌측|카드|도표)/.test(token)) return "side";
+  if (/(lower|bottom|sub|caption|하단|자막)/.test(token)) return "lower";
+  if (cell.y <= 0.25) return "top";
+  if (cell.y >= 0.6) return "lower";
+  return cell.width < 0.7 ? "side" : "lower";
+}
+
+/** Convert a Workspace GridDocument (/catalog/grid) into an editable Live Studio layout. */
+export function gridDocumentToLiveCustomLayout(
+  title: string,
+  doc: z.infer<typeof gridDocumentSchema>,
+  fallbackPreset: LiveCameraPreset = "two-shot",
+): LiveCustomLayout {
+  const cells = doc.root.cells
+    .filter((cell) => cell.width >= 0.04 && cell.height >= 0.04)
+    .slice(0, 8);
+  const base = LIVE_CAMERA_PRESETS[fallbackPreset];
+  const zones: CameraZoneRect[] = cells.map((cell, index) => ({
+    id: cell.id.slice(0, 60) || `zone-${index + 1}`,
+    zone: inferZoneRole(cell),
+    label: (cell.name.trim() || `영역 ${index + 1}`).slice(0, 60),
+    x: Number(Math.min(0.96, Math.max(0, cell.x)).toFixed(4)),
+    y: Number(Math.min(0.96, Math.max(0, cell.y)).toFixed(4)),
+    width: Number(Math.min(1 - cell.x, Math.max(0.04, cell.width)).toFixed(4)),
+    height: Number(
+      Math.min(1 - cell.y, Math.max(0.04, cell.height)).toFixed(4),
+    ),
+  }));
+  return liveCustomLayoutSchema.parse({
+    name: title.trim().slice(0, 120) || undefined,
+    zones: zones.length > 0 ? zones : base.zones,
+    speakerMasks: base.speakerMasks,
+  });
+}
+
+/** Convert an active Live Studio layout into a canonical Workspace GridDocument. */
+export function liveLayoutToGridDocument(layout: {
+  zones: readonly CameraZoneRect[];
+}): z.infer<typeof gridDocumentSchema> {
+  return gridDocumentSchema.parse({
+    width: 1920,
+    height: 1080,
+    safe: 5,
+    showSafe: true,
+    guide: 0,
+    reference: null,
+    root: {
+      kind: "layout",
+      cells: layout.zones.map((z) => ({
+        id: z.id,
+        name: z.label,
+        kind: "area" as const,
+        x: z.x,
+        y: z.y,
+        width: z.width,
+        height: z.height,
+      })),
+    },
+  });
+}
 
 export function defaultZoneForKind(kind: LiveProposalKind): LiveOverlayZone {
   if (kind === "chapter") return "top";
@@ -630,9 +871,10 @@ export function generateLocalLiveProposals(
     if (!clean) continue;
 
     // Markdown heading or explicit chapter marker -> Chapter bar
-    const headingMatch = /^(?:#{1,3}\s+|\[(?:챕터|주제|파트)\]\s*)(.+)$/.exec(
-      clean,
-    );
+    const headingMatch =
+      /^(?:#{1,3}\s+|\[(?:챕터|주제|파트|chapter|topic|part)\]\s*)(.+)$/i.exec(
+        clean,
+      );
     if (headingMatch?.[1]) {
       const headline = clampText(headingMatch[1], LIVE_PROPOSAL_MAX_HEADLINE);
       out.push({
@@ -651,9 +893,9 @@ export function generateLocalLiveProposals(
       continue;
     }
 
-    // Speaker / guest intro pattern ("게스트: 김민서 (물리학자)" or "출연: ...")
+    // Speaker / guest intro pattern ("게스트: 김민서 (물리학자)" or "Guest: Dr. Elena Vance (...)")
     const speakerMatch =
-      /^(?:출연|게스트|진행|MC|패널|인터뷰)[:：]\s*([^(\n/|-]{1,40})(?:[/(|-]\s*([^)\n]+)\)?)?/.exec(
+      /^(?:출연|게스트|진행|MC|패널|인터뷰|guest|host|speaker|panelist|anchor)[:：]\s*([^(\n/|-]{1,50})(?:[/(|-]\s*([^)\n]+)\)?)?/i.exec(
         clean,
       );
     if (speakerMatch?.[1]) {
@@ -700,7 +942,9 @@ export function generateLocalLiveProposals(
       .map((l) => l.replace(/^[-*•]\s*/, "").trim())
       .filter(Boolean);
     const hasNumericComparison =
-      /\d+(?:\.\d+)?\s*(?:%|배|원|명|억|조|km|m|℃|GB|TB|초|분)/.test(clean);
+      /(?:[$€£]\s*\d|\d+(?:\.\d+)?\s*(?:%|배|원|명|억|조|km|m|℃|GB|TB|TWh|GWh|MW|GW|pts|초|분))/i.test(
+        clean,
+      );
     const firstLine = lines[0] ?? clean;
     const splitColon = /^([^:：]{2,42})[:：]\s*(.+)$/.exec(firstLine);
     const headline = clampText(
@@ -787,12 +1031,16 @@ export function cueDraftToLiveProposals(
 /** Build a structured prompt for external AI / WebCG MCP agents with camera-safe grid coordinates. */
 export function buildLiveStudioMcpPrompt(options: {
   cameraPreset: LiveCameraPreset;
+  customLayout?: LiveCustomLayout | null;
   styleTheme: LiveStyleTheme;
   styleBrief: string;
   feeds: readonly LiveFeedEvent[];
   templates?: readonly { id: string; title: string; kind: string }[];
 }): string {
-  const spec = LIVE_CAMERA_PRESETS[options.cameraPreset];
+  const spec = resolveLiveCameraLayout(
+    options.cameraPreset,
+    options.customLayout,
+  );
   const zoneLines = spec.zones.map(
     (z) =>
       `- ${z.label} (${z.zone}): x=${Math.round(z.x * 1920)}px, y=${Math.round(z.y * 1080)}px, width=${Math.round(z.width * 1920)}px, height=${Math.round(z.height * 1080)}px`,
@@ -881,11 +1129,20 @@ export const liveOutputCardSchema = z.strictObject({
 });
 export type LiveOutputCard = z.infer<typeof liveOutputCardSchema>;
 
+export const liveOutputLayersSchema = z.strictObject({
+  top: liveOutputCardSchema.nullable().optional(),
+  side: liveOutputCardSchema.nullable().optional(),
+  lower: liveOutputCardSchema.nullable().optional(),
+});
+export type LiveOutputLayers = z.infer<typeof liveOutputLayersSchema>;
+
 export const liveOutputPublishSchema = z.strictObject({
   cameraPreset: liveCameraPresetSchema,
+  customLayout: liveCustomLayoutSchema.optional(),
   styleTheme: liveStyleThemeSchema,
   action: liveOutputActionSchema,
   card: liveOutputCardSchema.nullable(),
+  layers: liveOutputLayersSchema.optional(),
 });
 export type LiveOutputPublish = z.infer<typeof liveOutputPublishSchema>;
 
@@ -893,9 +1150,11 @@ export const liveOutputStateSchema = z.strictObject({
   channelId: liveOutputChannelIdSchema,
   revision: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
   cameraPreset: liveCameraPresetSchema,
+  customLayout: liveCustomLayoutSchema.optional(),
   styleTheme: liveStyleThemeSchema,
   action: liveOutputActionSchema,
   card: liveOutputCardSchema.nullable(),
+  layers: liveOutputLayersSchema.optional(),
   updatedAt: z.string().min(1).max(64),
 });
 export type LiveOutputState = z.infer<typeof liveOutputStateSchema>;
@@ -1147,43 +1406,43 @@ type ThemePalette = {
 
 const THEME_PALETTES: Record<LiveStyleTheme, ThemePalette> = {
   "studio-dark": {
-    surface: "rgba(11, 18, 30, 0.92)",
-    surfaceAlt: "rgba(19, 30, 48, 0.94)",
-    border: "rgba(148, 163, 184, 0.34)",
-    accent: "#38bdf8",
-    accentSoft: "rgba(56, 189, 248, 0.24)",
+    surface: "rgba(11, 15, 23, 0.95)",
+    surfaceAlt: "#141c2b",
+    border: "rgba(255, 255, 255, 0.14)",
+    accent: "#c8102e",
+    accentSoft: "rgba(200, 16, 46, 0.24)",
     text: "#f8fafc",
-    muted: "rgba(226, 232, 240, 0.84)",
-    badgeBg: "rgba(56, 189, 248, 0.24)",
-    badgeText: "#bae6fd",
+    muted: "#f4f1ea",
+    badgeBg: "#c8102e",
+    badgeText: "#ffffff",
   },
   "broadcast-clean": {
-    surface: "rgba(255, 255, 255, 0.96)",
-    surfaceAlt: "rgba(241, 245, 249, 0.96)",
-    border: "rgba(15, 23, 42, 0.14)",
-    accent: "#2563eb",
-    accentSoft: "rgba(37, 99, 235, 0.16)",
+    surface: "#f4f1ea",
+    surfaceAlt: "#e7e2d8",
+    border: "rgba(15, 23, 42, 0.16)",
+    accent: "#1d4ed8",
+    accentSoft: "rgba(29, 78, 216, 0.18)",
     text: "#0f172a",
-    muted: "rgba(51, 65, 85, 0.88)",
-    badgeBg: "#dbeafe",
-    badgeText: "#1d4ed8",
+    muted: "#1e293b",
+    badgeBg: "#1d4ed8",
+    badgeText: "#ffffff",
   },
   "vivid-accent": {
-    surface:
-      "linear-gradient(135deg, rgba(28, 22, 74, 0.95), rgba(86, 26, 128, 0.93))",
-    surfaceAlt: "rgba(49, 24, 96, 0.94)",
-    border: "rgba(216, 180, 254, 0.38)",
-    accent: "#f472b6",
-    accentSoft: "rgba(244, 114, 182, 0.24)",
-    text: "#fdf4ff",
-    muted: "rgba(245, 208, 254, 0.88)",
-    badgeBg: "rgba(244, 114, 182, 0.26)",
-    badgeText: "#fce7f3",
+    surface: "rgba(15, 20, 32, 0.96)",
+    surfaceAlt: "#1e293b",
+    border: "rgba(217, 119, 6, 0.36)",
+    accent: "#d97706",
+    accentSoft: "rgba(217, 119, 6, 0.24)",
+    text: "#ffffff",
+    muted: "#fde68a",
+    badgeBg: "#d97706",
+    badgeText: "#111827",
   },
 };
 
 export type SynthesizeLiveHtmlParams = {
   cameraPreset: LiveCameraPreset;
+  customLayout?: LiveCustomLayout | null;
   zone: LiveOverlayZone;
   kind: LiveProposalKind;
   styleTheme: LiveStyleTheme;
@@ -1198,12 +1457,15 @@ export type SynthesizeLiveHtmlParams = {
 /**
  * 1단계~3단계: 카메라 안전 영역 좌표를 WebCG 공식 HtmlDocument로 합성합니다.
  * - 모든 텍스트는 data-field 바인딩으로 주입되어 HTML 인젝션이 원천 차단됩니다.
- * - WAAPI show/out/settle 훅을 포함해 독립 렌더러(OBS)와 스튜디오 모니터에서 동일하게 동작합니다.
+ * - BBC/CNN/Bloomberg 스타일의 0~2px 각진 매트 방송 플레이트와 clip-path 와이프 모션을 생성합니다.
  */
 export function synthesizeLiveHtmlDocument(
   params: SynthesizeLiveHtmlParams,
 ): LiveHtmlDocument {
-  const preset = LIVE_CAMERA_PRESETS[params.cameraPreset];
+  const preset = resolveLiveCameraLayout(
+    params.cameraPreset,
+    params.customLayout,
+  );
   const zoneSpec =
     preset.zones.find((z) => z.zone === params.zone) ?? preset.zones[0];
   if (!zoneSpec) throw Error("카메라 안전 영역을 찾을 수 없습니다.");
@@ -1217,28 +1479,12 @@ export function synthesizeLiveHtmlDocument(
       : params.zone === "side"
         ? "center"
         : "flex-end";
+  const isCleanTheme = params.styleTheme === "broadcast-clean";
+  const subTierBg = isCleanTheme ? "#0b0f17" : "#f4f1ea";
+  const subTierInk = isCleanTheme ? "#f8fafc" : "#111827";
 
   // 1단계: 카메라 구도의 1920x1080 정규화 안전 영역을 HtmlDocument 레이아웃 그리드로 고정
-  const grid = gridDocumentSchema.parse({
-    width: 1920,
-    height: 1080,
-    safe: 5,
-    showSafe: true,
-    guide: 0,
-    reference: null,
-    root: {
-      kind: "layout",
-      cells: preset.zones.map((z) => ({
-        id: z.id,
-        name: z.label,
-        kind: "area" as const,
-        x: z.x,
-        y: z.y,
-        width: z.width,
-        height: z.height,
-      })),
-    },
-  });
+  const grid = liveLayoutToGridDocument(preset);
 
   // 2단계: 순수 데이터 바인딩 마크업 (사용자 문자열은 values 객체로만 전달)
   const html = `<section class="cg-stage cg-zone-${params.zone} cg-style-${motionStyle}" data-step="main">
@@ -1259,23 +1505,25 @@ export function synthesizeLiveHtmlDocument(
   </article>
 </section>`;
 
-  // 3단계: 영역 크기(1920x1080 픽셀 타깃)에 맞춘 무클리핑 타이포그래피 & 테마 스타일
+  // 3단계: 영역 크기(1920x1080 픽셀 타깃)에 맞춘 무클리핑 타이포그래피 & Rec. 709 방송 플레이트
   const headlineSize =
     params.zone === "top"
-      ? "clamp(20px, 28cqh, 34px)"
+      ? "clamp(18px, 26cqh, 30px)"
       : params.zone === "side"
-        ? "clamp(24px, 6.2cqw, 38px)"
+        ? "clamp(22px, 5.8cqw, 34px)"
         : "clamp(26px, 25cqh, 44px)";
   const subtextSize =
     params.zone === "top"
-      ? "clamp(14px, 17cqh, 20px)"
+      ? "clamp(13px, 16cqh, 19px)"
       : params.zone === "side"
-        ? "clamp(16px, 3.8cqw, 24px)"
-        : "clamp(16px, 14cqh, 24px)";
+        ? "clamp(15px, 3.6cqw, 22px)"
+        : "clamp(16px, 14cqh, 23px)";
 
   const css = `:host {
   --surface: ${palette.surface};
   --surface-alt: ${palette.surfaceAlt};
+  --sub-tier-bg: ${subTierBg};
+  --sub-tier-ink: ${subTierInk};
   --border: ${palette.border};
   --accent: ${palette.accent};
   --accent-soft: ${palette.accentSoft};
@@ -1293,7 +1541,8 @@ html, body { margin: 0; width: 100%; height: 100%; background: transparent; }
   display: flex;
   align-items: ${alignItems};
   justify-content: flex-start;
-  padding: 6px 12px 12px 6px;
+  padding: 4px 8px 8px 4px;
+  font-variant-numeric: tabular-nums;
 }
 .cg-plate {
   position: relative;
@@ -1301,29 +1550,33 @@ html, body { margin: 0; width: 100%; height: 100%; background: transparent; }
   max-height: 100%;
   display: flex;
   flex-direction: column;
-  border-radius: 14px;
+  border-radius: 2px;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border-top: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
   color: var(--text);
   overflow: hidden;
-  box-shadow: 0 6px 14px rgba(2, 6, 23, 0.22);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34);
 }
 .cg-zone-top .cg-plate {
-  border-radius: 10px;
+  width: auto;
+  max-width: 100%;
+  border-radius: 0;
 }
 .cg-beam {
   position: absolute;
   left: 0;
   top: 0;
   bottom: 0;
-  width: 8px;
+  width: 7px;
   background: var(--accent);
   transform-origin: center bottom;
 }
 .cg-gauge {
   display: none;
   width: 100%;
-  height: 5px;
+  height: 4px;
   background: var(--accent-soft);
   overflow: hidden;
 }
@@ -1338,83 +1591,96 @@ html, body { margin: 0; width: 100%; height: 100%; background: transparent; }
   display: block;
 }
 .cg-style-data-bar .cg-beam {
-  width: 4px;
+  width: 5px;
 }
 .cg-style-glass-pulse .cg-plate {
-  backdrop-filter: blur(14px);
-  border-width: 1.5px;
+  border-top: 2px solid var(--accent);
 }
 .cg-style-glass-pulse .cg-gauge {
   display: block;
-  height: 3px;
+  height: 2px;
 }
 .cg-style-editorial-reveal .cg-beam {
-  display: none;
+  width: 5px;
 }
 .cg-body {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 14px 22px 14px 26px;
+  padding: 0;
 }
 .cg-zone-top .cg-body {
   flex-direction: row;
-  align-items: center;
-  gap: 14px;
-  padding: 12px 18px 12px 22px;
-}
-.cg-style-editorial-reveal .cg-body {
-  padding-left: 22px;
+  align-items: stretch;
+  gap: 0;
 }
 .cg-meta {
   display: flex;
   align-items: center;
   gap: 10px;
   min-height: 0;
+  padding: 8px 18px 0 22px;
+}
+.cg-zone-top .cg-meta {
+  padding: 0;
+  gap: 0;
 }
 .cg-meta[hidden] { display: none !important; }
 .cg-badge {
   display: inline-flex;
   align-items: center;
   padding: 3px 10px;
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--badge-bg);
   color: var(--badge-text);
-  font-size: clamp(12px, 12cqh, 16px);
+  font-size: clamp(11px, 11cqh, 15px);
   font-weight: 800;
-  letter-spacing: 0.05em;
-  line-height: 1.2;
+  letter-spacing: 0.09em;
+  line-height: 1.25;
+  text-transform: uppercase;
   white-space: nowrap;
+}
+.cg-zone-top .cg-badge {
+  padding: 10px 14px 10px 18px;
 }
 .cg-badge:empty { display: none; }
 .cg-author {
-  font-size: clamp(13px, 13cqh, 18px);
-  font-weight: 600;
+  font-size: clamp(12px, 12cqh, 16px);
+  font-weight: 700;
+  letter-spacing: 0.02em;
   color: var(--muted);
+  opacity: 0.85;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.cg-zone-top .cg-author {
+  padding: 0 12px;
 }
 .cg-author:empty { display: none; }
 .cg-headline-wrap {
   overflow: hidden;
   min-width: 0;
+  padding: 7px 22px 10px 22px;
+}
+.cg-zone-top .cg-headline-wrap {
+  display: flex;
+  align-items: center;
+  padding: 8px 16px;
 }
 .cg-headline {
   margin: 0;
   font-size: ${headlineSize};
   font-weight: 800;
-  line-height: 1.18;
+  line-height: 1.15;
   letter-spacing: -0.02em;
   color: var(--text);
   word-break: keep-all;
 }
 .cg-rule {
   display: none;
-  height: 3px;
-  width: 72%;
-  border-radius: 999px;
-  background: var(--accent);
+  height: 2px;
+  width: 100%;
+  background: var(--border);
   transform-origin: left center;
 }
 .cg-style-editorial-reveal .cg-rule {
@@ -1425,11 +1691,18 @@ html, body { margin: 0; width: 100%; height: 100%; background: transparent; }
 }
 .cg-subtext {
   margin: 0;
+  padding: 8px 22px 9px 22px;
+  background: var(--sub-tier-bg);
+  color: var(--sub-tier-ink);
   font-size: ${subtextSize};
-  font-weight: 500;
-  line-height: 1.32;
-  color: var(--muted);
+  font-weight: 600;
+  line-height: 1.3;
   word-break: keep-all;
+}
+.cg-zone-top .cg-subtext {
+  display: flex;
+  align-items: center;
+  padding: 8px 14px;
 }
 .cg-subtext:empty { display: none; }`;
 
@@ -1639,6 +1912,7 @@ export function applyLiveHtmlPatch(
  */
 export function buildLiveHtmlMcpPrompt(options: {
   cameraPreset: LiveCameraPreset;
+  customLayout?: LiveCustomLayout | null;
   zone: LiveOverlayZone;
   styleTheme: LiveStyleTheme;
   styleBrief: string;
@@ -1648,14 +1922,17 @@ export function buildLiveHtmlMcpPrompt(options: {
   author?: string;
   badge?: string;
 }): string {
-  const preset = LIVE_CAMERA_PRESETS[options.cameraPreset];
+  const preset = resolveLiveCameraLayout(
+    options.cameraPreset,
+    options.customLayout,
+  );
   const zoneSpec =
     preset.zones.find((z) => z.zone === options.zone) ?? preset.zones[0];
   const pxW = Math.round((zoneSpec?.width ?? 0.88) * 1920);
   const pxH = Math.round((zoneSpec?.height ?? 0.16) * 1080);
 
   return [
-    "당신은 WebCg-k 방송용 HTML 모션 그래픽 디자이너입니다.",
+    "당신은 WebCg-k 방송용 HTML 모션 그래픽 디자이너(BBC/CNN/FIFA 방송 미술 기준)입니다.",
     "아래 카메라 안전 영역 안에서만 렌더링되는 투명 배경(Alpha) 방송 HTML 모션 그래픽을 JSON으로 작성해 주세요.",
     "",
     `[카메라 구도] ${preset.name} (${preset.description})`,
@@ -1670,11 +1947,12 @@ export function buildLiveHtmlMcpPrompt(options: {
     `- headline: ${options.headline}`,
     `- subtext: ${options.subtext ?? ""}`,
     "",
-    "[필수 런타임·보안 규칙]",
+    "[방송 미술 · 런타임 · 보안 필수 규칙]",
     '1. HTML은 body 내부 프래그먼트만 작성하고 data-field="headline" 등 속성을 사용하세요.',
     "2. 보안상 <script>, <iframe>, <link>, 인라인 on*= 이벤트, 외부 URL/CDN/@import는 절대 금지합니다.",
     "3. 폰트는 로컬 내장 'WebCG Preview', sans-serif 를 사용하고 배경은 transparent 로 유지하세요.",
-    "4. JS는 ES 모듈 export default (graphic) => ({ prepare, settle, show, update, out, dispose }) 형태로 WAAPI IN/OUT 모션을 구현하세요.",
+    "4. 디자인: 둥근 SaaS 필/블러 유리 카드/네온 글로우를 피하고 0~2px 각진 매트 방송 플레이트(#0b0f17·#f4f1ea 2단 계층 + 4~6px 시그널 바)와 tabular-nums 를 사용하세요.",
+    "5. JS는 ES 모듈 export default (graphic) => ({ prepare, settle, show, update, out, dispose }) 형태로 방향성 clip-path 와이프 IN/OUT 모션을 구현하세요.",
     "",
     "[응답 JSON 규격 (코드블록 없이 JSON만 출력)]",
     JSON.stringify(

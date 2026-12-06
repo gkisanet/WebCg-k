@@ -67,6 +67,8 @@ import {
 } from "../../components/ui/tabs";
 import { WorkHeader } from "../../shell/WorkHeader";
 import { WorkSettingsContent as WorkSettings } from "../../shell/work-context";
+import { ReferenceBackdropMenu } from "../preview-backdrop/ReferenceBackdropControls";
+import { useReferenceBackdropMedia } from "../preview-backdrop/useReferenceBackdropMedia";
 import type { ProgramData } from "../program/program-data";
 import { HtmlGraphicPreview } from "./HtmlGraphicPreview";
 import { HtmlGridDialogSurface } from "./HtmlGridDialogSurface";
@@ -254,6 +256,7 @@ export function HtmlWorkbenchSurface({
     : (session.toolsHeight ?? 340);
   const setGuides = (guides: boolean) =>
     connected ? htmlPreferences.patch({ guides }) : setReferenceGuides(guides);
+  const referenceBackdrop = useReferenceBackdropMedia();
   const changePanels = (values: {
     panelWidth?: number;
     toolsHeight?: number;
@@ -1810,6 +1813,13 @@ export function HtmlWorkbenchSurface({
               >
                 <Grid2X2 size={16} />
               </Button>
+              <ReferenceBackdropMenu
+                media={referenceBackdrop.state}
+                onSelectFile={referenceBackdrop.selectMediaFile}
+                onStartCamera={referenceBackdrop.startCamera}
+                onClear={referenceBackdrop.clearBackdrop}
+                onRefreshDevices={referenceBackdrop.refreshDevices}
+              />
             </fieldset>
           </div>
           <HtmlRuntimePreview
@@ -1819,6 +1829,7 @@ export function HtmlWorkbenchSurface({
             onStatus={setRuntime}
             focused={session.focused}
             guides={guides}
+            referenceMedia={referenceBackdrop.state}
             interactive={canDesign && session.previewInteractive === true}
           />
           <div className="hg-transport">

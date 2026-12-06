@@ -3,11 +3,17 @@ import {
   htmlPhotoExample,
   htmlTickerExample,
 } from "../html-operator-examples";
+import { baseballScorebugShowcase } from "./baseball-scorebug";
+import { basketballScorebugShowcase } from "./basketball-scorebug";
 import { debateShowcase } from "./debate";
 import { footballPlayerShowcase } from "./football-player";
 import { footballTacticsShowcase } from "./football-tactics";
+import { liveDebatePackageShowcase } from "./live-debate-package";
+import { matchScorebugShowcase } from "./match-scorebug";
 import { showcaseDocument } from "./shared";
+import { tableTennisScoreboardShowcase } from "./table-tennis-scoreboard";
 import { tennisShowcase } from "./tennis";
+import { volleyballScoreboardShowcase } from "./volleyball-scoreboard";
 
 export const htmlShowcases = [
   {
@@ -128,6 +134,108 @@ export const htmlShowcases = [
     prompt:
       "1920×1080 사진·설명 방송 그래픽. 기존 image 필드와 자산 연결을 유지하세요. CUT은 즉시 숨김, settle은 최종 상태를 표시하세요.",
     create: () => showcaseDocument(htmlPhotoExample()),
+  },
+  {
+    id: "live-debate-package",
+    presentation: "overlay",
+    title: "라이브 대담 패키지 (4종)",
+    english: "LIVE DEBATE PACKAGE",
+    category: "BROADCAST / 05",
+    description:
+      "BBC/CNN 문법의 투명 알파 4단계 패키지. 출연자 애스턴·우측 OTS 데이터·인용·시청자 Q&A를 한 번에 운용합니다.",
+    features: [
+      "4개 단계(애스턴 → OTS 데이터 → 핵심 인용 → 시청자 Q&A)를 NEXT로 순차 전환합니다.",
+      "좌상단 LIVE·현장 버그와 우상단 채널 버그를 독립 토글합니다.",
+      "시그널 컬러(크림슨·코발트·앰버)와 OTS 막대 비율(%)을 즉시 변경할 수 있습니다.",
+    ],
+    prompt:
+      "1920×1080 투명 알파 라이브 대담 자막 패키지. 0px 각진 매트 플레이트(옵시디언·아이보리·시그널 바)와 tabular-nums, 90% Title-Safe를 유지하세요. 4개 단계(aston, ots, quote, qa)와 data-field 바인딩, clip-path 와이프 모션, settle 즉시 완성 및 CUT 즉시 숨김을 보존하세요.",
+    create: liveDebatePackageShowcase,
+  },
+  {
+    id: "match-scorebug",
+    presentation: "overlay",
+    title: "국제 축구 스코어버그",
+    english: "FOOTBALL SCOREBUG",
+    category: "SPORTS / FOOTBALL",
+    description:
+      "FIFA·EPL 중계 문법의 좌상단 컴팩트 스코어버그와 하단 경기 통계 띠. 동기화 경기 시계·추가 시간·퇴장 카드를 지원합니다.",
+    features: [
+      "3자리 팀 코드, 유니폼 컬러 바, 퇴장 카드 표시, 고정폭 점수 증감과 경기 구간(1ST/HT/2ND/FT)을 조작합니다.",
+      "서버 기준 시각으로 동작하는 경기 시계와 추가 시간(+3') 배지를 토글할 수 있습니다.",
+      "2단계에서 점유율 비례 막대·유효슈팅·xG 통계 스트랩을 하단에 함께 표시합니다.",
+    ],
+    prompt:
+      "1920×1080 투명 알파 좌상단 축구 스코어버그 및 하단 통계 스트랩. 둥근 칩 대신 0-2px 직각 방송 플레이트와 tabular-nums, 동기화 타이머 컨트롤, settle 즉시 표시 및 CUT 즉시 숨김을 유지하세요.",
+    create: matchScorebugShowcase,
+  },
+  {
+    id: "table-tennis-scoreboard",
+    presentation: "overlay",
+    title: "탁구 매치 스코어보드",
+    english: "TABLE TENNIS SCOREBOARD",
+    category: "SPORTS / TABLE TENNIS",
+    description:
+      "WTT·올림픽 중계 문법의 좌하단 컴팩트 탁구 점수판. 서브권·게임 스코어·현재 포인트·매치 포인트를 선명하게 표현합니다.",
+    features: [
+      "국가 코드, 선수 컬러 레일, 서브권 인디케이터, 게임 수와 현재 게임 점수를 분리해 표시합니다.",
+      "DEUCE·GAME POINT·MATCH POINT 상황 배지를 원클릭으로 전환할 수 있습니다.",
+      "2단계에서 1~5게임별 세부 점수 요약 스트랩으로 전환하며, 게임 기록을 유지한 채 현재 포인트만 초기화합니다.",
+    ],
+    prompt:
+      "1920×1080 투명 알파 좌하단 탁구 스코어보드 및 2단계 게임 요약 스트랩. WTT/올림픽 스타일의 0-2px 직각 매트 플레이트, 서브권 인디케이터, tabular-nums, clip-path 와이프 모션, settle 즉시 표시 및 CUT 즉시 숨김을 유지하세요.",
+    create: tableTennisScoreboardShowcase,
+  },
+  {
+    id: "baseball-scorebug",
+    presentation: "overlay",
+    title: "야구 중계 스코어버그",
+    english: "BASEBALL SCOREBUG",
+    category: "SPORTS / BASEBALL",
+    description:
+      "MLB·KBO 중계 문법의 좌상단 야구 스코어버그. 이닝 초/말, SVG 주자 다이아몬드, B-S-O 카운트, 투수 투구수·구속 바를 제공합니다.",
+    features: [
+      "1·2·3루 주자 토글에 맞춰 SVG 다이아몬드가 즉시 점등되고, 볼·스트라이크·아웃 카운트를 빠르게 조작합니다.",
+      "볼카운트 초기화와 이닝 교대 초기화(B/S/O + 주자 일괄 해제)를 원자적 버튼으로 지원합니다.",
+      "2단계에서 1~9회 R/H/E 라인스코어 스트랩을 하단에 펼쳐 보여줍니다.",
+    ],
+    prompt:
+      "1920×1080 투명 알파 좌상단 야구 스코어버그 및 2단계 9이닝 R/H/E 라인스코어. MLB/KBO 스타일의 0-2px 직각 매트 플레이트, SVG 주자 다이아몬드, B-S-O 카운트, tabular-nums, settle 즉시 표시 및 CUT 즉시 숨김을 유지하세요.",
+    create: baseballScorebugShowcase,
+  },
+  {
+    id: "basketball-scorebug",
+    presentation: "overlay",
+    title: "농구 중계 스코어바",
+    english: "BASKETBALL SCOREBAR",
+    category: "SPORTS / BASKETBALL",
+    description:
+      "NBA·FIBA 중계 문법의 우하단 농구 스코어바. +1/+2/+3 득점, 쿼터 카운트다운 시계, 24초 샷클락, BONUS 배지를 지원합니다.",
+    features: [
+      "농구 전용 +1/+2/+3/−1 득점 버튼과 팀 파울 BONUS 토글, 쿼터(Q1~OT) 선택을 제공합니다.",
+      "서버 기준 시각 카운트다운 경기 시계와 24초/14초 샷클락 리셋(5초 이하 적색 경고)을 지원합니다.",
+      "2단계에서 야투율(FG%)·3점슛·리바운드·어시스트 팀 박스 스탯 스트랩을 표시합니다.",
+    ],
+    prompt:
+      "1920×1080 투명 알파 우하단 농구 스코어바 및 2단계 팀 박스 스탯. NBA/FIBA 스타일의 0-2px 직각 방송 플레이트, +1/+2/+3 득점 컨트롤, 카운트다운 타이머, 24초 샷클락, tabular-nums, settle 즉시 표시 및 CUT 즉시 숨김을 유지하세요.",
+    create: basketballScorebugShowcase,
+  },
+  {
+    id: "volleyball-scoreboard",
+    presentation: "overlay",
+    title: "배구 매치 스코어보드",
+    english: "VOLLEYBALL SCOREBOARD",
+    category: "SPORTS / VOLLEYBALL",
+    description:
+      "FIVB·VNL 중계 문법의 좌상단 배구 스코어보드. 세트·현재 점수·서브권·잔여 작전타임·비디오 판독 배지를 통합했습니다.",
+    features: [
+      "세트(SET 1~5), 서브권 화살표, 팀별 작전타임 핍(2칸), SET/MATCH POINT·VIDEO CHECK 배지를 조작합니다.",
+      "세트 스코어를 보존한 채 현재 세트 점수와 작전타임만 일괄 초기화할 수 있습니다.",
+      "2단계에서 1~5세트 점수 및 공격·블로킹·서브에이스(ATK/BLK/ACE) 요약 스트랩을 표시합니다.",
+    ],
+    prompt:
+      "1920×1080 투명 알파 좌상단 배구 스코어보드 및 2단계 세트/공격 요약 스트랩. FIVB/VNL 스타일의 0-2px 직각 매트 플레이트, 서브권·작전타임 핍, tabular-nums, settle 즉시 표시 및 CUT 즉시 숨김을 유지하세요.",
+    create: volleyballScoreboardShowcase,
   },
 ] as const;
 

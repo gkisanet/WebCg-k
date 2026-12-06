@@ -2,8 +2,7 @@ import { tr, useLocale } from "../../i18n";
 
 export type HtmlPreviewBackground = "tennis" | "debate";
 
-/** Host-only reference pictures. Never included in the graphic document or
- * sandbox output, so the overlay remains transparent when exported. */
+/** Host-only reference viewfinders. Never included in graphic output or sandbox DOM. */
 export function HtmlPreviewBackdrop({ kind }: { kind: HtmlPreviewBackground }) {
   useLocale();
   return (
@@ -21,132 +20,136 @@ export function HtmlPreviewBackdrop({ kind }: { kind: HtmlPreviewBackground }) {
     >
       <defs>
         <linearGradient id={`studio-${kind}`} x1="0" y1="0" x2="1" y2="1">
-          <stop stopColor={kind === "tennis" ? "#39765b" : "#2d466b"} />
+          <stop stopColor={kind === "tennis" ? "#162e26" : "#111826"} />
           <stop
             offset="1"
-            stopColor={kind === "tennis" ? "#152d24" : "#111c30"}
+            stopColor={kind === "tennis" ? "#0b1814" : "#080c14"}
           />
         </linearGradient>
-        <linearGradient id="camera-left" x1="0" x2="1">
-          <stop stopColor="#426384" />
-          <stop offset="1" stopColor="#263b59" />
-        </linearGradient>
-        <linearGradient id="camera-right" x1="0" x2="1">
-          <stop stopColor="#4d3b52" />
-          <stop offset="1" stopColor="#283a53" />
-        </linearGradient>
+        <pattern
+          id={`grid-${kind}`}
+          width="120"
+          height="120"
+          patternUnits="userSpaceOnUse"
+        >
+          <path
+            d="M 120 0 L 0 0 0 120"
+            fill="none"
+            stroke="rgba(148, 163, 184, 0.08)"
+            strokeWidth="1"
+          />
+        </pattern>
       </defs>
       <rect width="1920" height="1080" fill={`url(#studio-${kind})`} />
+      <rect width="1920" height="1080" fill={`url(#grid-${kind})`} />
+
+      {/* Broadcast 93% Action-Safe & 90% Title-Safe Calibration Guides */}
+      <rect
+        x="67"
+        y="38"
+        width="1786"
+        height="1004"
+        fill="none"
+        stroke="rgba(148, 163, 184, 0.18)"
+        strokeWidth="1"
+        strokeDasharray="8 6"
+      />
+      <rect
+        x="96"
+        y="54"
+        width="1728"
+        height="972"
+        fill="none"
+        stroke="rgba(226, 232, 240, 0.22)"
+        strokeWidth="1.5"
+      />
+
+      {/* Optical center crosshairs */}
+      <path
+        d="M940 540H980M960 520V560"
+        stroke="rgba(226, 232, 240, 0.25)"
+        strokeWidth="1.5"
+      />
+
       {kind === "tennis" ? (
-        <>
+        <g opacity="0.52">
           <path
-            d="M430 190H1490L1810 1050H110Z"
-            fill="#4e9973"
-            stroke="#a3c6a5"
-            strokeWidth="4"
+            d="M420 210H1500L1780 990H140Z"
+            fill="rgba(46, 114, 82, 0.45)"
+            stroke="rgba(226, 232, 240, 0.45)"
+            strokeWidth="2.5"
           />
           <path
-            d="M505 190 300 1050M1415 190 1620 1050M300 620H1620M365 425H1555M200 845H1720M960 425V845"
+            d="M500 210 310 990M1420 210 1610 990M310 600H1610M375 418H1545M215 805H1705M960 418V805"
             fill="none"
-            stroke="#e0e9d4"
-            strokeWidth="4"
-            opacity=".7"
-          />
-          <path d="M220 620H1700" stroke="#17332c" strokeWidth="14" />
-          <path d="M220 615H1700" stroke="#cbd6ca" strokeWidth="3" />
-          <g fill="#e2e9db">
-            <circle cx="980" cy="304" r="18" />
-            <path d="M962 325H998L1010 385H950Z" />
-            <circle cx="1160" cy="810" r="25" />
-            <path d="M1134 842H1188L1212 925H1107Z" />
-          </g>
-          <circle cx="1090" cy="531" r="6" fill="#e8f88f" />
-        </>
-      ) : (
-        <>
-          <rect
-            x="64"
-            y="100"
-            width="880"
-            height="760"
-            fill="url(#camera-left)"
-          />
-          <rect
-            x="976"
-            y="100"
-            width="880"
-            height="760"
-            fill="url(#camera-right)"
-          />
-          {[500, 1420].map((x, index) => (
-            <g key={x}>
-              <ellipse
-                cx={x}
-                cy="829"
-                rx="270"
-                ry="42"
-                fill="#07121f"
-                opacity=".3"
-              />
-              <path
-                d={`M${x - 220} 830V660Q${x - 220} 520 ${x} 520Q${x + 220} 520 ${x + 220} 660V830Z`}
-                fill={index === 0 ? "#172b43" : "#262a3b"}
-              />
-              <path
-                d={`M${x - 76} 525 ${x} 695 ${x + 76} 525Z`}
-                fill="#d8dce0"
-              />
-              <path
-                d={`M${x - 18} 580 ${x} 566 ${x + 18} 580 ${x + 12} 720 ${x - 12} 720Z`}
-                fill={index === 0 ? "#6a95ba" : "#ad7d85"}
-              />
-              <rect
-                x={x - 37}
-                y="440"
-                width="74"
-                height="100"
-                rx="25"
-                fill="#bba48c"
-              />
-              <ellipse cx={x} cy="350" rx="103" ry="135" fill="#cdb8a1" />
-              <path
-                d={`M${x - 104} 345Q${x - 130} 179 ${x} 193Q${x + 125} 182 ${x + 106} 345L${x + 75} 285Q${x - 10} 318 ${x - 75} 268Z`}
-                fill={index === 0 ? "#263442" : "#3c3030"}
-              />
-              <path
-                d={`M${x - 47} 352H${x - 22}M${x + 22} 352H${x + 47}M${x - 28} 417Q${x} 428 ${x + 28} 417`}
-                fill="none"
-                stroke="#8e7968"
-                strokeWidth="5"
-                strokeLinecap="round"
-              />
-            </g>
-          ))}
-          <path
-            d="M960 100V860"
-            stroke="#adbdce"
+            stroke="rgba(226, 232, 240, 0.35)"
             strokeWidth="2"
-            opacity=".35"
           />
-        </>
+        </g>
+      ) : (
+        <g>
+          {/* Two-camera subject framing reticles (non-cartoon broadcast guides) */}
+          <rect
+            x="160"
+            y="140"
+            width="680"
+            height="640"
+            fill="rgba(30, 41, 59, 0.38)"
+            stroke="rgba(148, 163, 184, 0.28)"
+            strokeWidth="1.5"
+          />
+          <rect
+            x="1080"
+            y="140"
+            width="680"
+            height="640"
+            fill="rgba(30, 41, 59, 0.38)"
+            stroke="rgba(148, 163, 184, 0.28)"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M500 280V340M470 310H530M1420 280V340M1390 310H1450"
+            stroke="rgba(203, 213, 225, 0.35)"
+            strokeWidth="1.5"
+          />
+          <text
+            x="184"
+            y="176"
+            fill="rgba(203, 213, 225, 0.52)"
+            fontSize="14"
+            letterSpacing="3"
+          >
+            CAM 1 · HOST ZONE
+          </text>
+          <text
+            x="1104"
+            y="176"
+            fill="rgba(203, 213, 225, 0.52)"
+            fontSize="14"
+            letterSpacing="3"
+          >
+            CAM 2 · GUEST ZONE
+          </text>
+        </g>
       )}
+
       <text
         x="96"
-        y="69"
-        fill="#dae3dc"
-        fontSize="18"
-        letterSpacing="4"
-        opacity=".7"
+        y="84"
+        fill="#cbd5e1"
+        fontSize="16"
+        letterSpacing="3.5"
+        opacity=".68"
       >
         {kind === "tennis"
-          ? "TENNIS / PROGRAM REFERENCE"
-          : "STUDIO / CAMERA REFERENCE"}
+          ? "TENNIS / PROGRAM REFERENCE · 90% TITLE SAFE"
+          : "STUDIO / CAMERA REFERENCE · 90% TITLE SAFE"}
       </text>
       <text
         x="1824"
-        y="1030"
+        y="1012"
         textAnchor="end"
-        fill="#c5d1df"
+        fill="#cbd5e1"
         fontSize="14"
         letterSpacing="2"
         opacity=".6"

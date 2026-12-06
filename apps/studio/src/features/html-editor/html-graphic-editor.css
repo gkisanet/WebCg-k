@@ -444,6 +444,14 @@
   box-shadow: 0 2px 12px #112a2420;
   overflow: hidden;
 }
+.hg-reference-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
 .dark .hg-stage {
   --hg-checker-base: #27342e;
   --hg-checker-square: #303f36;

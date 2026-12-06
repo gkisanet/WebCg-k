@@ -9,6 +9,7 @@ export function htmlExternalAiPrompt(document: HtmlDocument) {
 제작 영역(로컬 좌표, 단위 px): ${JSON.stringify(htmlTargets(document.layout).map(({ width, height }) => ({ width, height })))}
 선택 영역의 0,0에서 시작하며 외부 화면 좌표를 더하지 마세요. cqw/cqh와 %를 사용하세요.
 외부 CDN, import, fetch, 저장소, parent 접근 없이 동작해야 합니다. 한글 서체는 로컬 'WebCG Preview', sans-serif를 사용하세요. 이미지는 포함 data:image 또는 inline SVG만 사용하세요.
+방송 미술 품질 기준: html, body 배경은 transparent로 두고 90% Title-Safe 안쪽에 각진(0~2px) 매트 방송 플레이트(#0b0f17·#f4f1ea 2단 계층과 4~6px 시그널 악센트 바)와 7:1 이상 고대비, 숫자 고정폭(tabular-nums), 방향성 clip-path 와이프 모션을 사용하세요. 둥근 SaaS 칩/필, 블러 글래스 카드, 네온 테두리는 사용하지 마세요.
 html은 body 내부 조각, css는 별도 문자열, js는 ES module 문자열입니다.
 data-field="key"는 입력값에 연결됩니다. img는 src, 나머지는 textContent에 연결됩니다.
 JS가 필요하면 export default (graphic) => ({ prepare, settle, show, update, goto, out, dispose }) 형식입니다.
@@ -30,8 +31,8 @@ steps는 안정 id/label 배열이고 하나 이상 필요합니다. data-step="
 반환 예:
 ${JSON.stringify(
   {
-    html: '<article><h1 data-field="title"></h1><p data-field="score"></p></article>',
-    css: "article { width:100%; height:100%; padding:4%; color:white; background:#102b39; font-family:'WebCG Preview',sans-serif; } h1 {font-size:9cqh}",
+    html: '<section class="strap"><div class="bar"></div><div class="tier-main"><span class="tag">LIVE</span><h1 data-field="title"></h1></div><div class="tier-sub"><span data-field="score"></span></div></section>',
+    css: ":host{font-family:'WebCG Preview',sans-serif}html,body{margin:0;width:100%;height:100%;background:transparent}.strap{position:absolute;left:5%;bottom:8%;display:grid;grid-template-columns:6px auto;background:#0b0f17;color:#f8fafc;font-variant-numeric:tabular-nums}.bar{grid-row:1/3;background:#c8102e}.tier-main{display:flex;align-items:center;gap:1.2cqw;padding:1.4cqh 2cqw}.tag{background:#c8102e;padding:.3cqh .8cqw;font-size:2.2cqh;font-weight:800;letter-spacing:.08em}h1{margin:0;font-size:4.2cqh}.tier-sub{background:#f4f1ea;color:#111827;padding:.9cqh 2cqw;font-size:2.8cqh;font-weight:700}",
     js: "",
     fields: [
       {

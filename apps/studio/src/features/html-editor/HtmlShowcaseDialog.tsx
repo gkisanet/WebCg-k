@@ -232,8 +232,17 @@ export function HtmlShowcaseDialog({
               background={
                 overlay &&
                 programBackground &&
-                (kind === "tennis" || kind === "debate")
-                  ? kind
+                (kind === "tennis" ||
+                  kind === "debate" ||
+                  kind === "live-debate-package" ||
+                  kind === "match-scorebug" ||
+                  kind === "table-tennis-scoreboard" ||
+                  kind === "baseball-scorebug" ||
+                  kind === "basketball-scorebug" ||
+                  kind === "volleyball-scoreboard")
+                  ? kind === "debate" || kind === "live-debate-package"
+                    ? "debate"
+                    : "tennis"
                   : undefined
               }
             />

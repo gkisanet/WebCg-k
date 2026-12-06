@@ -103,6 +103,27 @@ test("라이브 퀵 스튜디오: 카메라 구도 · AI 피드 제안 · Confir
   await transport.getByRole("button", { name: "CUT", exact: true }).click();
   await expect(page.locator(".ls-monitor-tally")).toContainText("PGM · 대기");
 
+  // 4-1. 멀티 레이어 동시 송출(상단 + 하단 동시 ON AIR -> 개별 레이어 OUT -> 남은 레이어 유지) & 구역 편집 토글
+  await page
+    .locator(".ls-queue-card")
+    .nth(0)
+    .getByRole("button", { name: "TAKE", exact: true })
+    .click();
+  await page
+    .locator(".ls-queue-card")
+    .nth(1)
+    .getByRole("button", { name: "TAKE", exact: true })
+    .click();
+  await expect(page.locator(".ls-active-layer-pill")).toHaveCount(2);
+  await page.getByRole("button", { name: "상단 레이어 내리기" }).click();
+  await expect(page.locator(".ls-active-layer-pill")).toHaveCount(1);
+  await expect(page.locator(".ls-monitor-tally")).toContainText("ON AIR");
+  await transport.getByRole("button", { name: "CUT", exact: true }).click();
+
+  await page.getByRole("button", { name: "구역 편집" }).click();
+  await expect(page.getByRole("button", { name: "편집 완료" })).toBeVisible();
+  await page.getByRole("button", { name: "편집 완료" }).click();
+
   // 5. 카메라 구도 모달: 프리셋 변경, 테마 변경, 그리드 저장
   await page.getByRole("button", { name: "카메라 구도" }).click();
   await expect(

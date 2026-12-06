@@ -1,6 +1,8 @@
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { Button } from "../../components/ui/button";
 import { tr, useLocale } from "../../i18n";
+import { ReferenceMediaLayer } from "../preview-backdrop/ReferenceBackdropControls";
+import type { ReferenceBackdropState } from "../preview-backdrop/useReferenceBackdropMedia";
 import { useHtmlAssets } from "./HtmlAssetSource";
 import {
   HtmlPreviewBackdrop,
@@ -54,6 +56,7 @@ export function HtmlRuntimePreview({
   caption = tr("개인 실행"),
   interactive = false,
   background,
+  referenceMedia,
   initialDisplay = "settled",
 }: {
   doc: HtmlDocument;
@@ -65,6 +68,7 @@ export function HtmlRuntimePreview({
   caption?: string;
   interactive?: boolean;
   background?: HtmlPreviewBackground;
+  referenceMedia?: ReferenceBackdropState | null;
   initialDisplay?: "animated" | "settled";
 }) {
   useLocale();
@@ -400,7 +404,15 @@ export function HtmlRuntimePreview({
         data-output-height={height}
         style={{ width: width * scale, height: height * scale }}
       >
-        {background && <HtmlPreviewBackdrop kind={background} />}
+        {referenceMedia && referenceMedia.kind !== "none" ? (
+          <ReferenceMediaLayer
+            state={referenceMedia}
+            className="hg-reference-media"
+            alt={tr("참고 카메라 화면")}
+          />
+        ) : (
+          background && <HtmlPreviewBackdrop kind={background} />
+        )}
         <div
           ref={layer}
           className="hg-runtime-layer"

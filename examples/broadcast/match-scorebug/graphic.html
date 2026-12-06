@@ -1,0 +1,51 @@
+<main class="stage" aria-label="축구 중계 스코어버그">
+  <header class="scorebug">
+    <span class="comp" data-field="competition"></span>
+    <div class="team team-home">
+      <span class="kit kit-home" aria-hidden="true"></span>
+      <span class="code" data-field="homeCode"></span>
+      <span class="red-card" data-red="home" hidden aria-label="홈 퇴장"></span>
+    </div>
+    <div class="score-core">
+      <strong data-field="homeScore"></strong>
+      <span class="dash">-</span>
+      <strong data-field="awayScore"></strong>
+    </div>
+    <div class="team team-away">
+      <span class="red-card" data-red="away" hidden aria-label="원정 퇴장"></span>
+      <span class="code" data-field="awayCode"></span>
+      <span class="kit kit-away" aria-hidden="true"></span>
+    </div>
+    <div class="clock-box">
+      <span class="period" data-field="period"></span>
+      <span class="clock" data-clock>00:00</span>
+    </div>
+    <span class="stoppage" data-stoppage hidden></span>
+  </header>
+
+  <section class="stats-strap" data-step="stats">
+    <div class="stats-head">
+      <span class="st-team"><i class="sw sw-home"></i><b data-field="homeName"></b></span>
+      <span class="stats-title" data-field="statsTitle"></span>
+      <span class="st-team st-right"><b data-field="awayName"></b><i class="sw sw-away"></i></span>
+    </div>
+    <div class="stat-row">
+      <strong data-field="homePossession"></strong>
+      <div class="stat-mid">
+        <span>POSSESSION</span>
+        <div class="dual-bar"><i class="fill-home" data-poss-bar></i></div>
+      </div>
+      <strong data-field="awayPossession"></strong>
+    </div>
+    <div class="stat-row">
+      <strong data-field="homeShots"></strong>
+      <span>SHOTS ON TARGET</span>
+      <strong data-field="awayShots"></strong>
+    </div>
+    <div class="stat-row">
+      <strong data-field="homeXg"></strong>
+      <span>EXPECTED GOALS (xG)</span>
+      <strong data-field="awayXg"></strong>
+    </div>
+  </section>
+</main>

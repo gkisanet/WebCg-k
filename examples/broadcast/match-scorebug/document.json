@@ -1,0 +1,360 @@
+{
+  "revision": "b060310b-1801-43e8-94a4-1338509463cd",
+  "layout": {
+    "sourceId": null,
+    "sourceTitle": "전체 화면",
+    "sourceSignature": "",
+    "sourceDraft": false,
+    "grid": {
+      "width": 1920,
+      "height": 1080,
+      "root": {
+        "kind": "layout",
+        "cells": [
+          {
+            "id": "root",
+            "name": "전체 화면",
+            "kind": "area",
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1
+          }
+        ]
+      },
+      "safe": 5,
+      "showSafe": true,
+      "guide": 0,
+      "reference": null
+    },
+    "selectedIds": [
+      "root"
+    ],
+    "mode": "combined"
+  },
+  "html": "<main class=\"stage\" aria-label=\"축구 중계 스코어버그\">\n  <header class=\"scorebug\">\n    <span class=\"comp\" data-field=\"competition\"></span>\n    <div class=\"team team-home\">\n      <span class=\"kit kit-home\" aria-hidden=\"true\"></span>\n      <span class=\"code\" data-field=\"homeCode\"></span>\n      <span class=\"red-card\" data-red=\"home\" hidden aria-label=\"홈 퇴장\"></span>\n    </div>\n    <div class=\"score-core\">\n      <strong data-field=\"homeScore\"></strong>\n      <span class=\"dash\">-</span>\n      <strong data-field=\"awayScore\"></strong>\n    </div>\n    <div class=\"team team-away\">\n      <span class=\"red-card\" data-red=\"away\" hidden aria-label=\"원정 퇴장\"></span>\n      <span class=\"code\" data-field=\"awayCode\"></span>\n      <span class=\"kit kit-away\" aria-hidden=\"true\"></span>\n    </div>\n    <div class=\"clock-box\">\n      <span class=\"period\" data-field=\"period\"></span>\n      <span class=\"clock\" data-clock>00:00</span>\n    </div>\n    <span class=\"stoppage\" data-stoppage hidden></span>\n  </header>\n\n  <section class=\"stats-strap\" data-step=\"stats\">\n    <div class=\"stats-head\">\n      <span class=\"st-team\"><i class=\"sw sw-home\"></i><b data-field=\"homeName\"></b></span>\n      <span class=\"stats-title\" data-field=\"statsTitle\"></span>\n      <span class=\"st-team st-right\"><b data-field=\"awayName\"></b><i class=\"sw sw-away\"></i></span>\n    </div>\n    <div class=\"stat-row\">\n      <strong data-field=\"homePossession\"></strong>\n      <div class=\"stat-mid\">\n        <span>POSSESSION</span>\n        <div class=\"dual-bar\"><i class=\"fill-home\" data-poss-bar></i></div>\n      </div>\n      <strong data-field=\"awayPossession\"></strong>\n    </div>\n    <div class=\"stat-row\">\n      <strong data-field=\"homeShots\"></strong>\n      <span>SHOTS ON TARGET</span>\n      <strong data-field=\"awayShots\"></strong>\n    </div>\n    <div class=\"stat-row\">\n      <strong data-field=\"homeXg\"></strong>\n      <span>EXPECTED GOALS (xG)</span>\n      <strong data-field=\"awayXg\"></strong>\n    </div>\n  </section>\n</main>",
+  "css": ":host {\n  --obsidian: #0b0f17;\n  --slate: #141c2b;\n  --ivory: #f4f3ee;\n  --home-kit: #c8102e;\n  --away-kit: #1d4ed8;\n  --gold: #eab308;\n  font-family: 'WebCG Preview', sans-serif;\n}\n* { box-sizing: border-box; margin: 0; padding: 0; }\nhtml, body { width: 100%; height: 100%; background: transparent; overflow: hidden; }\n.stage {\n  position: relative;\n  width: 100%;\n  height: 100%;\n  font-variant-numeric: tabular-nums;\n  -webkit-font-smoothing: antialiased;\n}\n.scorebug {\n  position: absolute;\n  top: 5%;\n  left: 4.8%;\n  display: inline-flex;\n  align-items: stretch;\n  height: 56px;\n  border-radius: 2px;\n  overflow: hidden;\n  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.46);\n}\n.comp {\n  display: inline-flex;\n  align-items: center;\n  padding: 0 14px;\n  background: var(--slate);\n  color: #cbd5e1;\n  font-size: 14px;\n  font-weight: 800;\n  letter-spacing: 0.1em;\n  border-right: 1px solid rgba(255, 255, 255, 0.12);\n}\n.team {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  min-width: 104px;\n  background: var(--ivory);\n  color: #0f172a;\n}\n.team-home { padding-right: 14px; }\n.team-away { padding-left: 14px; justify-content: flex-end; }\n.kit { width: 7px; height: 100%; flex-shrink: 0; }\n.kit-home { background: var(--home-kit); }\n.kit-away { background: var(--away-kit); }\n.code {\n  font-size: 24px;\n  font-weight: 900;\n  letter-spacing: 0.05em;\n}\n.red-card {\n  width: 9px;\n  height: 14px;\n  background: #dc2626;\n  border: 1px solid #7f1d1d;\n  flex-shrink: 0;\n}\n.red-card[hidden] { display: none !important; }\n.score-core {\n  display: inline-flex;\n  align-items: center;\n  gap: 10px;\n  padding: 0 18px;\n  background: var(--obsidian);\n  color: #ffffff;\n  font-size: 32px;\n  font-weight: 900;\n}\n.dash { color: rgba(255, 255, 255, 0.42); font-size: 22px; }\n.clock-box {\n  display: inline-flex;\n  align-items: center;\n  gap: 10px;\n  padding: 0 16px;\n  background: #182133;\n  color: #ffffff;\n  border-left: 1px solid rgba(255, 255, 255, 0.12);\n}\n.period {\n  font-size: 14px;\n  font-weight: 800;\n  color: #94a3b8;\n  letter-spacing: 0.06em;\n}\n.clock {\n  font-size: 23px;\n  font-weight: 900;\n  letter-spacing: 0.02em;\n}\n.stoppage {\n  display: inline-flex;\n  align-items: center;\n  padding: 0 14px;\n  background: var(--gold);\n  color: #0f172a;\n  font-size: 20px;\n  font-weight: 900;\n}\n.stoppage[hidden] { display: none !important; }\n\n.stats-strap {\n  position: absolute;\n  left: 22%;\n  right: 22%;\n  bottom: 6.4%;\n  background: rgba(11, 15, 23, 0.96);\n  border-top: 4px solid var(--home-kit);\n  color: #f8fafc;\n  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);\n}\n.stats-strap[hidden] { display: none !important; }\n.stats-head {\n  display: grid;\n  grid-template-columns: 1fr auto 1fr;\n  align-items: center;\n  padding: 12px 24px;\n  background: var(--slate);\n  font-size: 19px;\n  font-weight: 800;\n  letter-spacing: 0.04em;\n}\n.st-team { display: inline-flex; align-items: center; gap: 10px; }\n.st-right { justify-content: flex-end; }\n.sw { display: inline-block; width: 6px; height: 22px; }\n.sw-home { background: var(--home-kit); }\n.sw-away { background: var(--away-kit); }\n.stats-title {\n  padding: 3px 12px;\n  background: var(--home-kit);\n  color: #ffffff;\n  font-size: 13px;\n  font-weight: 800;\n  letter-spacing: 0.1em;\n}\n.stat-row {\n  display: grid;\n  grid-template-columns: 120px 1fr 120px;\n  align-items: center;\n  padding: 11px 24px;\n  border-top: 1px solid rgba(255, 255, 255, 0.1);\n  font-size: 22px;\n}\n.stat-mid {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  gap: 6px;\n}\n.stat-row span {\n  text-align: center;\n  font-size: 14px;\n  font-weight: 800;\n  color: #94a3b8;\n  letter-spacing: 0.08em;\n}\n.dual-bar {\n  width: 240px;\n  height: 5px;\n  background: var(--away-kit);\n  overflow: hidden;\n}\n.fill-home {\n  display: block;\n  height: 100%;\n  width: 54%;\n  background: var(--home-kit);\n}\n.stat-row strong:last-child { text-align: right; }\n@media (prefers-reduced-motion: reduce) {\n  * { animation: none !important; transition: none !important; }\n}",
+  "js": "export default (graphic) => {\n  const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;\n  let state = {}, timer = null;\n  const paint = () => {\n    const elapsedMs = Number(state.elapsedMs || 0) + (state.running ? Math.max(0, graphic.now() - Number(state.startedAtMs || 0)) : 0);\n    const totalSec = Math.floor(elapsedMs / 1000) + Number(state.startMinute || 0) * 60;\n    const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');\n    const secs = String(totalSec % 60).padStart(2, '0');\n    const clockStr = mins + ':' + secs;\n    const possNum = Math.max(0, Math.min(100, parseInt(String(state.homePossession || '50'), 10) || 50));\n    for (const { root } of graphic.targets) {\n      const host = root.host;\n      if (host && typeof state.homeColor === 'string') host.style.setProperty('--home-kit', state.homeColor);\n      if (host && typeof state.awayColor === 'string') host.style.setProperty('--away-kit', state.awayColor);\n      const clock = root.querySelector('[data-clock]');\n      if (clock) clock.textContent = clockStr;\n      const stop = root.querySelector('[data-stoppage]');\n      if (stop) {\n        const minsAdded = Number(state.stoppageMin || 0);\n        stop.hidden = !state.showStoppage || minsAdded <= 0;\n        stop.textContent = '+' + minsAdded + \"'\";\n      }\n      const hr = root.querySelector('[data-red=\"home\"]');\n      if (hr) hr.hidden = !state.homeRedCard;\n      const ar = root.querySelector('[data-red=\"away\"]');\n      if (ar) ar.hidden = !state.awayRedCard;\n      const pbar = root.querySelector('[data-poss-bar]');\n      if (pbar) pbar.style.width = possNum + '%';\n    }\n  };\n  const stopTimer = () => { clearInterval(timer); timer = null; };\n  const syncTimer = () => {\n    if (state.running && !timer) timer = setInterval(paint, 200);\n    if (!state.running && timer) stopTimer();\n  };\n  const wipe = async ({ data, step, signal }, leaving = false) => {\n    state = data;\n    paint();\n    syncTimer();\n    if (reduced()) return;\n    const jobs = [];\n    for (const { root } of graphic.targets) {\n      const target = root.querySelector(step === 'stats' ? '.stats-strap' : '.scorebug');\n      if (!target) continue;\n      const anim = target.animate(\n        leaving\n          ? [{ opacity: 1, clipPath: 'inset(0 0% 0 0)' }, { opacity: 0, clipPath: 'inset(0 100% 0 0)' }]\n          : [{ opacity: 0, clipPath: 'inset(0 100% 0 0)' }, { opacity: 1, clipPath: 'inset(0 0% 0 0)' }],\n        { duration: leaving ? 210 : 320, easing: leaving ? 'cubic-bezier(0.4, 0, 1, 1)' : 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'both' }\n      );\n      const abort = () => anim.cancel();\n      signal?.addEventListener('abort', abort, { once: true });\n      jobs.push(anim.finished.catch(() => {}).finally(() => signal?.removeEventListener('abort', abort)));\n    }\n    await Promise.all(jobs);\n  };\n  const cancelAll = () => {\n    stopTimer();\n    for (const { root } of graphic.targets) {\n      for (const el of root.querySelectorAll('.scorebug, .stats-strap')) {\n        for (const a of el.getAnimations()) a.cancel();\n      }\n    }\n  };\n  return {\n    prepare({ data }) { state = data; paint(); },\n    settle({ data }) { cancelAll(); state = data; paint(); syncTimer(); },\n    show: (ctx) => wipe(ctx, false),\n    goto: (ctx) => wipe(ctx, false),\n    update({ data }) { state = data; paint(); syncTimer(); },\n    out: (ctx) => { stopTimer(); return wipe(ctx, true); },\n    dispose: cancelAll,\n  };\n};",
+  "fields": [
+    {
+      "id": "b060310b-1801-43e8-94a4-1338509463cd:competition",
+      "key": "competition",
+      "label": "대회 표기",
+      "type": "text"
+    },
+    {
+      "id": "b060310b-1801-43e8-94a4-1338509463cd:homeCode",
+      "key": "homeCode",
+      "label": "홈 팀 코드",
+      "type": "text"
+    },
+    {
+      "id": "b060310b-1801-43e8-94a4-1338509463cd:awayCode",
+      "key": "awayCode",
+      "label": "원정 팀 코드",
+      "type": "text"
+    },
+    {
+      "id": "b060310b-1801-43e8-94a4-1338509463cd:homeName",
+      "key": "homeName",
+      "label": "홈 팀 이름",
+      "type": "text"
+    },
+    {
+      "id": "b060310b-1801-43e8-94a4-1338509463cd:awayName",
+      "key": "awayName",
+      "label": "원정 팀 이름",
+      "type": "text"
+    },
+    {
+      "id": "b060310b-1801-43e8-94a4-1338509463cd:homeColor",
+      "key": "homeColor",
+      "label": "홈 유니폼 색",
+      "type": "color"
+    },
+    {
+      "id": "b060310b-1801-43e8-94a4-1338509463cd:awayColor",
+      "key": "awayColor",
+      "label": "원정 유니폼 색",
+      "type": "color"
+    },
+    {
+      "id": "b060310b-1801-43e8-94a4-1338509463cd:homeScore",
+      "key": "homeScore",
+      "label": "홈 점수",
+      "type": "number"
+    },
+    {
+      "id": "b060310b-1801-43e8-94a4-1338509463cd:awayScore",
+      "key": "awayScore",
+      "label": "원정 점수",
+      "type": "number"
+    },
+    {
+      "id": "b060310b-1801-43e8-94a4-1338509463cd:homeRedCard",
+      "key": "homeRedCard",
+      "label": "홈 퇴장 카드",
+      "type": "boolean"
+    },
+    {
+      "id": "b060310b-1801-43e8-94a4-1338509463cd:awayRedCard",
+      "key": "awayRedCard",
+      "label": "원정 퇴장 카드",
+      "type": "boolean"
+    },
+    {
+      "id": "b060310b-1801-43e8-94a4-1338509463cd:period",
+      "key": "period",
+      "label": "경기 구간",
+      "type": "select",
+      "options": [
+        "1ST",
+        "HT",
+        "2ND",
+        "FT"
+      ]
+    },
+    {
+      "id": "b060310b-1801-43e8-94a4-1338509463cd:startMinute",
+      "key": "startMinute",
+      "label": "시작 분",
+      "type": "number"
+    },
+    {
+      "id": "b060310b-1801-43e8-94a4-1338509463cd:running",
+      "key": "running",
+      "label": "시계 진행",
+      "type": "boolean"
+    },
+    {
+      "id": "b060310b-1801-43e8-94a4-1338509463cd:elapsedMs",
+      "key": "elapsedMs",
+      "label": "누적 시간(ms)",
+      "type": "number"
+    },
+    {
+      "id": "b060310b-1801-43e8-94a4-1338509463cd:startedAtMs",
+      "key": "startedAtMs",
+      "label": "시작 기준 시각(ms)",
+      "type": "number"
+    },
+    {
+      "id": "b060310b-1801-43e8-94a4-1338509463cd:stoppageMin",
+      "key": "stoppageMin",
+      "label": "추가 시간(분)",
+      "type": "number"
+    },
+    {
+      "id": "b060310b-1801-43e8-94a4-1338509463cd:showStoppage",
+      "key": "showStoppage",
+      "label": "추가 시간 표시",
+      "type": "boolean"
+    },
+    {
+      "id": "b060310b-1801-43e8-94a4-1338509463cd:statsTitle",
+      "key": "statsTitle",
+      "label": "통계 제목",
+      "type": "text"
+    },
+    {
+      "id": "b060310b-1801-43e8-94a4-1338509463cd:homePossession",
+      "key": "homePossession",
+      "label": "홈 점유율",
+      "type": "text"
+    },
+    {
+      "id": "b060310b-1801-43e8-94a4-1338509463cd:awayPossession",
+      "key": "awayPossession",
+      "label": "원정 점유율",
+      "type": "text"
+    },
+    {
+      "id": "b060310b-1801-43e8-94a4-1338509463cd:homeShots",
+      "key": "homeShots",
+      "label": "홈 유효슈팅",
+      "type": "text"
+    },
+    {
+      "id": "b060310b-1801-43e8-94a4-1338509463cd:awayShots",
+      "key": "awayShots",
+      "label": "원정 유효슈팅",
+      "type": "text"
+    },
+    {
+      "id": "b060310b-1801-43e8-94a4-1338509463cd:homeXg",
+      "key": "homeXg",
+      "label": "홈 기대득점(xG)",
+      "type": "text"
+    },
+    {
+      "id": "b060310b-1801-43e8-94a4-1338509463cd:awayXg",
+      "key": "awayXg",
+      "label": "원정 기대득점(xG)",
+      "type": "text"
+    }
+  ],
+  "values": {
+    "competition": "CHAMPIONS CUP",
+    "homeCode": "KOR",
+    "awayCode": "ENG",
+    "homeName": "KOREA REPUBLIC",
+    "awayName": "ENGLAND",
+    "homeColor": "#c8102e",
+    "awayColor": "#1d4ed8",
+    "homeScore": 2,
+    "awayScore": 1,
+    "homeRedCard": false,
+    "awayRedCard": false,
+    "period": "2ND",
+    "startMinute": 67,
+    "running": false,
+    "elapsedMs": 0,
+    "startedAtMs": 0,
+    "stoppageMin": 3,
+    "showStoppage": false,
+    "statsTitle": "MATCH STATS",
+    "homePossession": "54%",
+    "awayPossession": "46%",
+    "homeShots": "6",
+    "awayShots": "4",
+    "homeXg": "1.84",
+    "awayXg": "1.12"
+  },
+  "steps": [
+    {
+      "id": "bug",
+      "label": "스코어버그"
+    },
+    {
+      "id": "stats",
+      "label": "경기 통계"
+    }
+  ],
+  "controls": [
+    {
+      "id": "period-choice",
+      "label": "구간",
+      "kind": "choice",
+      "fieldId": "b060310b-1801-43e8-94a4-1338509463cd:period"
+    },
+    {
+      "id": "homeScore-1",
+      "label": "홈 +1",
+      "kind": "action",
+      "effects": [
+        {
+          "op": "increment",
+          "fieldId": "b060310b-1801-43e8-94a4-1338509463cd:homeScore",
+          "amount": 1,
+          "min": 0,
+          "max": 99
+        }
+      ]
+    },
+    {
+      "id": "homeScore--1",
+      "label": "홈 −1",
+      "kind": "action",
+      "effects": [
+        {
+          "op": "increment",
+          "fieldId": "b060310b-1801-43e8-94a4-1338509463cd:homeScore",
+          "amount": -1,
+          "min": 0,
+          "max": 99
+        }
+      ]
+    },
+    {
+      "id": "awayScore-1",
+      "label": "원정 +1",
+      "kind": "action",
+      "effects": [
+        {
+          "op": "increment",
+          "fieldId": "b060310b-1801-43e8-94a4-1338509463cd:awayScore",
+          "amount": 1,
+          "min": 0,
+          "max": 99
+        }
+      ]
+    },
+    {
+      "id": "awayScore--1",
+      "label": "원정 −1",
+      "kind": "action",
+      "effects": [
+        {
+          "op": "increment",
+          "fieldId": "b060310b-1801-43e8-94a4-1338509463cd:awayScore",
+          "amount": -1,
+          "min": 0,
+          "max": 99
+        }
+      ]
+    },
+    {
+      "id": "clock-toggle",
+      "label": "시계 시작/정지",
+      "kind": "timer",
+      "operation": "toggle",
+      "runningFieldId": "b060310b-1801-43e8-94a4-1338509463cd:running",
+      "elapsedFieldId": "b060310b-1801-43e8-94a4-1338509463cd:elapsedMs",
+      "startedAtFieldId": "b060310b-1801-43e8-94a4-1338509463cd:startedAtMs"
+    },
+    {
+      "id": "showStoppage-toggle",
+      "label": "추가시간",
+      "kind": "toggle",
+      "fieldId": "b060310b-1801-43e8-94a4-1338509463cd:showStoppage"
+    },
+    {
+      "id": "homeRedCard-toggle",
+      "label": "홈 퇴장",
+      "kind": "toggle",
+      "fieldId": "b060310b-1801-43e8-94a4-1338509463cd:homeRedCard"
+    },
+    {
+      "id": "awayRedCard-toggle",
+      "label": "원정 퇴장",
+      "kind": "toggle",
+      "fieldId": "b060310b-1801-43e8-94a4-1338509463cd:awayRedCard"
+    },
+    {
+      "id": "reset-scores",
+      "label": "점수 초기화",
+      "kind": "action",
+      "effects": [
+        {
+          "op": "set",
+          "fieldId": "b060310b-1801-43e8-94a4-1338509463cd:homeScore",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "fieldId": "b060310b-1801-43e8-94a4-1338509463cd:awayScore",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "fieldId": "b060310b-1801-43e8-94a4-1338509463cd:showStoppage",
+          "value": false
+        },
+        {
+          "op": "set",
+          "fieldId": "b060310b-1801-43e8-94a4-1338509463cd:homeRedCard",
+          "value": false
+        },
+        {
+          "op": "set",
+          "fieldId": "b060310b-1801-43e8-94a4-1338509463cd:awayRedCard",
+          "value": false
+        }
+      ]
+    }
+  ],
+  "playoutMotion": {
+    "in": true,
+    "out": true
+  }
+}

@@ -30,7 +30,7 @@ export async function writeLocalLogin(
   }
   const descriptions: Record<string, string> = {
     "seoul-designer@example.test":
-      "본사 디자이너 · KBS[본사] · 로켓·화재·폭우 시연",
+      "본사 디자이너 · KBS[본사] · 누리호·뉴스7 시연",
     "cj-designer@example.test": "청주 디자이너 · KBS[청주] · 뉴스7",
     "reporter@example.test": "기자 · 본사/청주 협업",
   };
@@ -53,8 +53,8 @@ export async function writeLocalLogin(
       );
     }
     lines.push(
-      "시작: 본사 디자이너 → KBS[본사] → 방송 그래픽 예제 · 로켓·화재·폭우",
-      "큐시트: 시작하기 · 로켓·화재·폭우",
+      "시작: 본사 디자이너 → KBS[본사] → 방송 그래픽 예제 · 누리호",
+      "큐시트: 시작하기 · 누리호",
       "",
     );
   }

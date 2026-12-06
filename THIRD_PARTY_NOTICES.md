@@ -9,8 +9,11 @@ third-party material. Preserve the original files and notices listed below.
 - Tree view component: MIT, copyright 2026 Achromatic Labs.
 - Synthetic fixture PNG patterns: CC0 1.0, as documented in
   [fixture provenance](tests/v2/fixtures/README.md). Generators are included.
-- UI help and landing images show synthetic reference data. They are product
-  documentation, not operational workspace exports.
+- UI help, landing images (`apps/studio/public/landing/*.webp`), and README
+  documentation visuals (`docs/assets/*.webp`, `docs/assets/workflow-overview.gif`,
+  and synthetic studio backdrop stills in `docs/assets/studio-ref/*.webp`) show
+  synthetic reference data only. They are product documentation, not copyrighted
+  broadcast footage or operational workspace exports.
 - Package dependencies are pinned by `pnpm-lock.yaml`; their licenses remain
   in the installed packages. Dependencies are not vendored in this source tree.
   A Linux x64 inventory is included in [DEPENDENCY-LICENSES.json](docs/DEPENDENCY-LICENSES.json).

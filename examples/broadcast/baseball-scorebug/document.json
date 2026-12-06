@@ -1,0 +1,559 @@
+{
+  "revision": "f9855107-ae26-4686-bcf4-b064824b602a",
+  "layout": {
+    "sourceId": null,
+    "sourceTitle": "전체 화면",
+    "sourceSignature": "",
+    "sourceDraft": false,
+    "grid": {
+      "width": 1920,
+      "height": 1080,
+      "root": {
+        "kind": "layout",
+        "cells": [
+          {
+            "id": "root",
+            "name": "전체 화면",
+            "kind": "area",
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1
+          }
+        ]
+      },
+      "safe": 5,
+      "showSafe": true,
+      "guide": 0,
+      "reference": null
+    },
+    "selectedIds": [
+      "root"
+    ],
+    "mode": "combined"
+  },
+  "html": "<main class=\"stage\" aria-label=\"야구 중계 스코어버그\">\n  <section class=\"bug\" data-bug>\n    <div class=\"bug-main\">\n      <div class=\"teams\">\n        <div class=\"team-row\">\n          <span class=\"rail rail-away\" aria-hidden=\"true\"></span>\n          <span class=\"code\" data-field=\"awayCode\"></span>\n          <strong class=\"runs\" data-field=\"awayRuns\"></strong>\n        </div>\n        <div class=\"team-row\">\n          <span class=\"rail rail-home\" aria-hidden=\"true\"></span>\n          <span class=\"code\" data-field=\"homeCode\"></span>\n          <strong class=\"runs\" data-field=\"homeRuns\"></strong>\n        </div>\n      </div>\n\n      <div class=\"inning-box\">\n        <span class=\"half\" data-half-arrow aria-hidden=\"true\">▲</span>\n        <strong class=\"inning-num\" data-field=\"inning\"></strong>\n      </div>\n\n      <div class=\"diamond-box\" aria-label=\"주자 현황\">\n        <svg viewBox=\"0 0 88 64\" width=\"88\" height=\"64\" class=\"diamond-svg\">\n          <rect class=\"base\" data-base=\"second\" x=\"35\" y=\"6\" width=\"18\" height=\"18\" transform=\"rotate(45 44 15)\" />\n          <rect class=\"base\" data-base=\"third\" x=\"15\" y=\"26\" width=\"18\" height=\"18\" transform=\"rotate(45 24 35)\" />\n          <rect class=\"base\" data-base=\"first\" x=\"55\" y=\"26\" width=\"18\" height=\"18\" transform=\"rotate(45 64 35)\" />\n        </svg>\n      </div>\n\n      <div class=\"count-box\">\n        <div class=\"bs-line\">\n          <span class=\"bs-val\" data-bs-text>0-0</span>\n          <span class=\"bs-tag\">B·S</span>\n        </div>\n        <div class=\"outs-line\" aria-label=\"아웃 카운트\">\n          <span class=\"out-dot\" data-out=\"1\"></span>\n          <span class=\"out-dot\" data-out=\"2\"></span>\n          <span class=\"out-label\">OUT</span>\n        </div>\n      </div>\n    </div>\n\n    <footer class=\"pitch-bar\" data-pitch-bar>\n      <span class=\"pitcher\" data-field=\"pitcher\"></span>\n      <span class=\"pitch-meta\">\n        <span data-field=\"pitchCount\"></span>\n        <span class=\"sep\">·</span>\n        <span class=\"velo\" data-field=\"pitchVelo\"></span>\n      </span>\n    </footer>\n  </section>\n\n  <section class=\"linescore\" data-step=\"linescore\">\n    <div class=\"ls-head\">\n      <span class=\"ls-tag\" data-field=\"league\"></span>\n      <span class=\"ls-title\">INNING LINE SCORE</span>\n      <span class=\"ls-status\" data-ls-inning>TOP 7</span>\n    </div>\n    <div class=\"ls-grid\">\n      <div class=\"ls-row ls-cols\">\n        <span>TEAM</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span>\n        <span class=\"rhe\">R</span><span class=\"rhe\">H</span><span class=\"rhe\">E</span>\n      </div>\n      <div class=\"ls-row\">\n        <span class=\"ls-team\"><i class=\"bar bar-away\"></i><b data-field=\"awayCode\"></b></span>\n        <span data-field=\"a1\"></span><span data-field=\"a2\"></span><span data-field=\"a3\"></span><span data-field=\"a4\"></span><span data-field=\"a5\"></span><span data-field=\"a6\"></span><span data-field=\"a7\"></span><span data-field=\"a8\"></span><span data-field=\"a9\"></span>\n        <strong class=\"rhe r-col\" data-field=\"awayRuns\"></strong><span class=\"rhe\" data-field=\"awayHits\"></span><span class=\"rhe\" data-field=\"awayErrors\"></span>\n      </div>\n      <div class=\"ls-row\">\n        <span class=\"ls-team\"><i class=\"bar bar-home\"></i><b data-field=\"homeCode\"></b></span>\n        <span data-field=\"h1\"></span><span data-field=\"h2\"></span><span data-field=\"h3\"></span><span data-field=\"h4\"></span><span data-field=\"h5\"></span><span data-field=\"h6\"></span><span data-field=\"h7\"></span><span data-field=\"h8\"></span><span data-field=\"h9\"></span>\n        <strong class=\"rhe r-col\" data-field=\"homeRuns\"></strong><span class=\"rhe\" data-field=\"homeHits\"></span><span class=\"rhe\" data-field=\"homeErrors\"></span>\n      </div>\n    </div>\n  </section>\n</main>",
+  "css": ":host {\n  --obsidian: #0b0f17;\n  --slate: #141c2b;\n  --ivory: #f4f3ee;\n  --away-color: #1d4ed8;\n  --home-color: #c8102e;\n  --base-on: #facc15;\n  --out-on: #ef4444;\n  font-family: 'WebCG Preview', sans-serif;\n}\n* { box-sizing: border-box; margin: 0; padding: 0; }\nhtml, body { width: 100%; height: 100%; background: transparent; overflow: hidden; }\n.stage {\n  position: relative;\n  width: 100%;\n  height: 100%;\n  font-variant-numeric: tabular-nums;\n  -webkit-font-smoothing: antialiased;\n}\n.bug {\n  position: absolute;\n  left: 4.8%;\n  top: 5%;\n  width: 472px;\n  border-radius: 2px;\n  overflow: hidden;\n  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);\n}\n.bug-main {\n  display: grid;\n  grid-template-columns: 192px 58px 104px 118px;\n  height: 84px;\n  background: var(--obsidian);\n  color: #f8fafc;\n}\n.teams {\n  display: grid;\n  grid-template-rows: 1fr 1fr;\n}\n.team-row {\n  display: grid;\n  grid-template-columns: 7px 1fr 56px;\n  align-items: stretch;\n  background: var(--ivory);\n  color: #0f172a;\n}\n.team-row + .team-row {\n  border-top: 1px solid rgba(15, 23, 42, 0.16);\n}\n.rail-away { background: var(--away-color); }\n.rail-home { background: var(--home-color); }\n.code {\n  display: flex;\n  align-items: center;\n  padding-left: 12px;\n  font-size: 22px;\n  font-weight: 900;\n  letter-spacing: 0.06em;\n}\n.runs {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: var(--obsidian);\n  color: #ffffff;\n  font-size: 26px;\n  font-weight: 900;\n}\n.inning-box {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  gap: 2px;\n  background: var(--slate);\n  border-left: 1px solid rgba(255, 255, 255, 0.12);\n}\n.half {\n  font-size: 13px;\n  color: var(--base-on);\n  line-height: 1;\n}\n.inning-num {\n  font-size: 28px;\n  font-weight: 900;\n  line-height: 1;\n}\n.diamond-box {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: #0f1624;\n  border-left: 1px solid rgba(255, 255, 255, 0.1);\n}\n.base {\n  fill: rgba(148, 163, 184, 0.22);\n  stroke: rgba(248, 250, 252, 0.48);\n  stroke-width: 1.6;\n  transition: fill 140ms ease;\n}\n.base[data-on=\"true\"] {\n  fill: var(--base-on);\n  stroke: #fef08a;\n}\n.count-box {\n  display: flex;\n  flex-direction: column;\n  justify-content: center;\n  gap: 9px;\n  padding: 0 14px;\n  background: var(--obsidian);\n  border-left: 1px solid rgba(255, 255, 255, 0.12);\n}\n.bs-line {\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n}\n.bs-val {\n  font-size: 26px;\n  font-weight: 900;\n  letter-spacing: 0.04em;\n}\n.bs-tag {\n  font-size: 11px;\n  font-weight: 800;\n  color: #94a3b8;\n  letter-spacing: 0.08em;\n}\n.outs-line {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n}\n.out-dot {\n  width: 12px;\n  height: 12px;\n  border-radius: 50%;\n  background: rgba(148, 163, 184, 0.24);\n  border: 1.5px solid rgba(248, 250, 252, 0.45);\n}\n.out-dot[data-on=\"true\"] {\n  background: var(--out-on);\n  border-color: #fca5a5;\n}\n.out-label {\n  margin-left: auto;\n  font-size: 11px;\n  font-weight: 800;\n  letter-spacing: 0.08em;\n  color: #94a3b8;\n}\n.pitch-bar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  height: 28px;\n  padding: 0 12px;\n  background: #141c2b;\n  border-top: 1px solid rgba(255, 255, 255, 0.12);\n  font-size: 13px;\n  font-weight: 700;\n  color: #cbd5e1;\n}\n.pitch-bar[hidden] { display: none !important; }\n.pitch-meta {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n}\n.sep { color: rgba(255, 255, 255, 0.35); }\n.velo { color: var(--base-on); font-weight: 800; }\n\n.linescore {\n  position: absolute;\n  left: 12%;\n  right: 12%;\n  bottom: 6.4%;\n  background: rgba(11, 15, 23, 0.96);\n  border-top: 4px solid var(--home-color);\n  color: #f8fafc;\n  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);\n}\n.linescore[hidden] { display: none !important; }\n.ls-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 9px 20px;\n  background: var(--slate);\n  border-bottom: 1px solid rgba(255, 255, 255, 0.12);\n}\n.ls-tag {\n  padding: 3px 10px;\n  background: var(--home-color);\n  color: #ffffff;\n  font-size: 13px;\n  font-weight: 800;\n  letter-spacing: 0.08em;\n}\n.ls-title {\n  font-size: 15px;\n  font-weight: 800;\n  letter-spacing: 0.1em;\n  color: #e2e8f0;\n}\n.ls-status {\n  font-size: 14px;\n  font-weight: 800;\n  color: var(--base-on);\n  letter-spacing: 0.06em;\n}\n.ls-row {\n  display: grid;\n  grid-template-columns: 150px repeat(9, 1fr) 64px 56px 56px;\n  align-items: center;\n  height: 44px;\n  padding: 0 20px;\n  font-size: 20px;\n  font-weight: 700;\n  border-top: 1px solid rgba(255, 255, 255, 0.08);\n}\n.ls-row > :not(:first-child) { text-align: center; }\n.ls-cols {\n  height: 30px;\n  font-size: 12px;\n  color: #94a3b8;\n  letter-spacing: 0.08em;\n  border-top: 0;\n}\n.ls-team {\n  display: inline-flex;\n  align-items: center;\n  gap: 10px;\n  font-size: 20px;\n}\n.bar { display: inline-block; width: 6px; height: 22px; }\n.bar-away { background: var(--away-color); }\n.bar-home { background: var(--home-color); }\n.rhe { border-left: 1px solid rgba(255, 255, 255, 0.12); }\n.r-col { color: var(--base-on); font-weight: 900; font-size: 23px; }\n@media (prefers-reduced-motion: reduce) {\n  * { animation: none !important; transition: none !important; }\n}",
+  "js": "export default (graphic) => {\n  const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;\n  const apply = ({ data, step }) => {\n    const isTop = String(data.half || 'TOP') === 'TOP';\n    const balls = Math.max(0, Math.min(3, Number(data.balls || 0)));\n    const strikes = Math.max(0, Math.min(2, Number(data.strikes || 0)));\n    const outs = Math.max(0, Math.min(2, Number(data.outs || 0)));\n    for (const { root } of graphic.targets) {\n      const host = root.host;\n      if (host && typeof data.awayColor === 'string') host.style.setProperty('--away-color', data.awayColor);\n      if (host && typeof data.homeColor === 'string') host.style.setProperty('--home-color', data.homeColor);\n      const halfEl = root.querySelector('[data-half-arrow]');\n      if (halfEl) halfEl.textContent = isTop ? '▲' : '▼';\n      const lsInning = root.querySelector('[data-ls-inning]');\n      if (lsInning) lsInning.textContent = (isTop ? 'TOP ' : 'BOT ') + String(data.inning || 1);\n      const bs = root.querySelector('[data-bs-text]');\n      if (bs) bs.textContent = balls + '-' + strikes;\n      for (const idx of [1, 2]) {\n        const dot = root.querySelector('[data-out=\"' + idx + '\"]');\n        if (dot) dot.dataset.on = outs >= idx ? 'true' : 'false';\n      }\n      const b1 = root.querySelector('[data-base=\"first\"]');\n      if (b1) b1.dataset.on = data.onFirst ? 'true' : 'false';\n      const b2 = root.querySelector('[data-base=\"second\"]');\n      if (b2) b2.dataset.on = data.onSecond ? 'true' : 'false';\n      const b3 = root.querySelector('[data-base=\"third\"]');\n      if (b3) b3.dataset.on = data.onThird ? 'true' : 'false';\n      const pitchBar = root.querySelector('[data-pitch-bar]');\n      if (pitchBar) pitchBar.hidden = !data.showPitchBar;\n      const bug = root.querySelector('[data-bug]');\n      if (bug) bug.hidden = false;\n    }\n  };\n  const wipe = async ({ data, step, signal }, leaving = false) => {\n    apply({ data, step });\n    if (reduced()) return;\n    const jobs = [];\n    for (const { root } of graphic.targets) {\n      const target = root.querySelector(step === 'linescore' ? '.linescore' : '.bug');\n      if (!target) continue;\n      const anim = target.animate(\n        leaving\n          ? [{ opacity: 1, clipPath: 'inset(0 0% 0 0)' }, { opacity: 0, clipPath: 'inset(0 100% 0 0)' }]\n          : [{ opacity: 0, clipPath: 'inset(0 100% 0 0)' }, { opacity: 1, clipPath: 'inset(0 0% 0 0)' }],\n        { duration: leaving ? 210 : 320, easing: leaving ? 'cubic-bezier(0.4, 0, 1, 1)' : 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'both' }\n      );\n      const abort = () => anim.cancel();\n      signal?.addEventListener('abort', abort, { once: true });\n      jobs.push(anim.finished.catch(() => {}).finally(() => signal?.removeEventListener('abort', abort)));\n    }\n    await Promise.all(jobs);\n  };\n  const cancelAll = () => {\n    for (const { root } of graphic.targets) {\n      for (const el of root.querySelectorAll('.bug, .linescore')) {\n        for (const a of el.getAnimations()) a.cancel();\n      }\n    }\n  };\n  return {\n    prepare: apply,\n    settle(ctx) { cancelAll(); apply(ctx); },\n    show: (ctx) => wipe(ctx, false),\n    goto: (ctx) => wipe(ctx, false),\n    update: apply,\n    out: (ctx) => wipe(ctx, true),\n    dispose: cancelAll,\n  };\n};",
+  "fields": [
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:league",
+      "key": "league",
+      "label": "리그 표기",
+      "type": "text"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:awayCode",
+      "key": "awayCode",
+      "label": "원정 팀 코드",
+      "type": "text"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:homeCode",
+      "key": "homeCode",
+      "label": "홈 팀 코드",
+      "type": "text"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:awayColor",
+      "key": "awayColor",
+      "label": "원정 팀 컬러",
+      "type": "color"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:homeColor",
+      "key": "homeColor",
+      "label": "홈 팀 컬러",
+      "type": "color"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:awayRuns",
+      "key": "awayRuns",
+      "label": "원정 득점",
+      "type": "number"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:homeRuns",
+      "key": "homeRuns",
+      "label": "홈 득점",
+      "type": "number"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:awayHits",
+      "key": "awayHits",
+      "label": "원정 안타",
+      "type": "number"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:homeHits",
+      "key": "homeHits",
+      "label": "홈 안타",
+      "type": "number"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:awayErrors",
+      "key": "awayErrors",
+      "label": "원정 실책",
+      "type": "number"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:homeErrors",
+      "key": "homeErrors",
+      "label": "홈 실책",
+      "type": "number"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:inning",
+      "key": "inning",
+      "label": "이닝",
+      "type": "number"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:half",
+      "key": "half",
+      "label": "초/말",
+      "type": "select",
+      "options": [
+        "TOP",
+        "BOT"
+      ]
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:balls",
+      "key": "balls",
+      "label": "볼",
+      "type": "number"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:strikes",
+      "key": "strikes",
+      "label": "스트라이크",
+      "type": "number"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:outs",
+      "key": "outs",
+      "label": "아웃",
+      "type": "number"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:onFirst",
+      "key": "onFirst",
+      "label": "1루 주자",
+      "type": "boolean"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:onSecond",
+      "key": "onSecond",
+      "label": "2루 주자",
+      "type": "boolean"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:onThird",
+      "key": "onThird",
+      "label": "3루 주자",
+      "type": "boolean"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:pitcher",
+      "key": "pitcher",
+      "label": "투수 정보",
+      "type": "text"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:pitchCount",
+      "key": "pitchCount",
+      "label": "투구 수",
+      "type": "text"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:pitchVelo",
+      "key": "pitchVelo",
+      "label": "구속",
+      "type": "text"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:showPitchBar",
+      "key": "showPitchBar",
+      "label": "투수 바 표시",
+      "type": "boolean"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:a1",
+      "key": "a1",
+      "label": "원정 1회",
+      "type": "text"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:a2",
+      "key": "a2",
+      "label": "원정 2회",
+      "type": "text"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:a3",
+      "key": "a3",
+      "label": "원정 3회",
+      "type": "text"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:a4",
+      "key": "a4",
+      "label": "원정 4회",
+      "type": "text"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:a5",
+      "key": "a5",
+      "label": "원정 5회",
+      "type": "text"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:a6",
+      "key": "a6",
+      "label": "원정 6회",
+      "type": "text"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:a7",
+      "key": "a7",
+      "label": "원정 7회",
+      "type": "text"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:a8",
+      "key": "a8",
+      "label": "원정 8회",
+      "type": "text"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:a9",
+      "key": "a9",
+      "label": "원정 9회",
+      "type": "text"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:h1",
+      "key": "h1",
+      "label": "홈 1회",
+      "type": "text"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:h2",
+      "key": "h2",
+      "label": "홈 2회",
+      "type": "text"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:h3",
+      "key": "h3",
+      "label": "홈 3회",
+      "type": "text"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:h4",
+      "key": "h4",
+      "label": "홈 4회",
+      "type": "text"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:h5",
+      "key": "h5",
+      "label": "홈 5회",
+      "type": "text"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:h6",
+      "key": "h6",
+      "label": "홈 6회",
+      "type": "text"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:h7",
+      "key": "h7",
+      "label": "홈 7회",
+      "type": "text"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:h8",
+      "key": "h8",
+      "label": "홈 8회",
+      "type": "text"
+    },
+    {
+      "id": "f9855107-ae26-4686-bcf4-b064824b602a:h9",
+      "key": "h9",
+      "label": "홈 9회",
+      "type": "text"
+    }
+  ],
+  "values": {
+    "league": "PRO BASEBALL · LIVE",
+    "awayCode": "LAD",
+    "homeCode": "NYY",
+    "awayColor": "#1d4ed8",
+    "homeColor": "#c8102e",
+    "awayRuns": 4,
+    "homeRuns": 3,
+    "awayHits": 8,
+    "homeHits": 7,
+    "awayErrors": 0,
+    "homeErrors": 1,
+    "inning": 7,
+    "half": "BOT",
+    "balls": 3,
+    "strikes": 2,
+    "outs": 1,
+    "onFirst": true,
+    "onSecond": false,
+    "onThird": true,
+    "pitcher": "P: YAMAMOTO",
+    "pitchCount": "88 P",
+    "pitchVelo": "154 km/h",
+    "showPitchBar": true,
+    "a1": "0",
+    "a2": "2",
+    "a3": "0",
+    "a4": "1",
+    "a5": "0",
+    "a6": "1",
+    "a7": "0",
+    "a8": "—",
+    "a9": "—",
+    "h1": "1",
+    "h2": "0",
+    "h3": "0",
+    "h4": "0",
+    "h5": "2",
+    "h6": "0",
+    "h7": "0",
+    "h8": "—",
+    "h9": "—"
+  },
+  "steps": [
+    {
+      "id": "bug",
+      "label": "스코어버그"
+    },
+    {
+      "id": "linescore",
+      "label": "이닝 라인스코어"
+    }
+  ],
+  "controls": [
+    {
+      "id": "half-choice",
+      "label": "초/말",
+      "kind": "choice",
+      "fieldId": "f9855107-ae26-4686-bcf4-b064824b602a:half"
+    },
+    {
+      "id": "inning-1",
+      "label": "이닝 +1",
+      "kind": "action",
+      "effects": [
+        {
+          "op": "increment",
+          "fieldId": "f9855107-ae26-4686-bcf4-b064824b602a:inning",
+          "amount": 1,
+          "min": 1,
+          "max": 15
+        }
+      ]
+    },
+    {
+      "id": "inning--1",
+      "label": "이닝 −1",
+      "kind": "action",
+      "effects": [
+        {
+          "op": "increment",
+          "fieldId": "f9855107-ae26-4686-bcf4-b064824b602a:inning",
+          "amount": -1,
+          "min": 1,
+          "max": 15
+        }
+      ]
+    },
+    {
+      "id": "awayRuns-1",
+      "label": "원정 +1",
+      "kind": "action",
+      "effects": [
+        {
+          "op": "increment",
+          "fieldId": "f9855107-ae26-4686-bcf4-b064824b602a:awayRuns",
+          "amount": 1,
+          "min": 0,
+          "max": 99
+        }
+      ]
+    },
+    {
+      "id": "awayRuns--1",
+      "label": "원정 −1",
+      "kind": "action",
+      "effects": [
+        {
+          "op": "increment",
+          "fieldId": "f9855107-ae26-4686-bcf4-b064824b602a:awayRuns",
+          "amount": -1,
+          "min": 0,
+          "max": 99
+        }
+      ]
+    },
+    {
+      "id": "homeRuns-1",
+      "label": "홈 +1",
+      "kind": "action",
+      "effects": [
+        {
+          "op": "increment",
+          "fieldId": "f9855107-ae26-4686-bcf4-b064824b602a:homeRuns",
+          "amount": 1,
+          "min": 0,
+          "max": 99
+        }
+      ]
+    },
+    {
+      "id": "homeRuns--1",
+      "label": "홈 −1",
+      "kind": "action",
+      "effects": [
+        {
+          "op": "increment",
+          "fieldId": "f9855107-ae26-4686-bcf4-b064824b602a:homeRuns",
+          "amount": -1,
+          "min": 0,
+          "max": 99
+        }
+      ]
+    },
+    {
+      "id": "onFirst-toggle",
+      "label": "1루",
+      "kind": "toggle",
+      "fieldId": "f9855107-ae26-4686-bcf4-b064824b602a:onFirst"
+    },
+    {
+      "id": "onSecond-toggle",
+      "label": "2루",
+      "kind": "toggle",
+      "fieldId": "f9855107-ae26-4686-bcf4-b064824b602a:onSecond"
+    },
+    {
+      "id": "onThird-toggle",
+      "label": "3루",
+      "kind": "toggle",
+      "fieldId": "f9855107-ae26-4686-bcf4-b064824b602a:onThird"
+    },
+    {
+      "id": "balls-1",
+      "label": "볼 +1",
+      "kind": "action",
+      "effects": [
+        {
+          "op": "increment",
+          "fieldId": "f9855107-ae26-4686-bcf4-b064824b602a:balls",
+          "amount": 1,
+          "min": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "id": "strikes-1",
+      "label": "스트라이크 +1",
+      "kind": "action",
+      "effects": [
+        {
+          "op": "increment",
+          "fieldId": "f9855107-ae26-4686-bcf4-b064824b602a:strikes",
+          "amount": 1,
+          "min": 0,
+          "max": 2
+        }
+      ]
+    },
+    {
+      "id": "outs-1",
+      "label": "아웃 +1",
+      "kind": "action",
+      "effects": [
+        {
+          "op": "increment",
+          "fieldId": "f9855107-ae26-4686-bcf4-b064824b602a:outs",
+          "amount": 1,
+          "min": 0,
+          "max": 2
+        }
+      ]
+    },
+    {
+      "id": "showPitchBar-toggle",
+      "label": "투수 바",
+      "kind": "toggle",
+      "fieldId": "f9855107-ae26-4686-bcf4-b064824b602a:showPitchBar"
+    },
+    {
+      "id": "reset-count",
+      "label": "볼카운트 초기화",
+      "kind": "action",
+      "effects": [
+        {
+          "op": "set",
+          "fieldId": "f9855107-ae26-4686-bcf4-b064824b602a:balls",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "fieldId": "f9855107-ae26-4686-bcf4-b064824b602a:strikes",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "reset-half-inning",
+      "label": "이닝 교대 초기화",
+      "kind": "action",
+      "effects": [
+        {
+          "op": "set",
+          "fieldId": "f9855107-ae26-4686-bcf4-b064824b602a:balls",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "fieldId": "f9855107-ae26-4686-bcf4-b064824b602a:strikes",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "fieldId": "f9855107-ae26-4686-bcf4-b064824b602a:outs",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "fieldId": "f9855107-ae26-4686-bcf4-b064824b602a:onFirst",
+          "value": false
+        },
+        {
+          "op": "set",
+          "fieldId": "f9855107-ae26-4686-bcf4-b064824b602a:onSecond",
+          "value": false
+        },
+        {
+          "op": "set",
+          "fieldId": "f9855107-ae26-4686-bcf4-b064824b602a:onThird",
+          "value": false
+        }
+      ]
+    }
+  ],
+  "playoutMotion": {
+    "in": true,
+    "out": true
+  }
+}

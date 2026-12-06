@@ -33,6 +33,11 @@ import {
   type HtmlValue,
   htmlLayout,
 } from "../../html-editor/html-graphic-document";
+import { ReferenceBackdropMenu } from "../../preview-backdrop/ReferenceBackdropControls";
+import {
+  type ReferenceBackdropState,
+  useReferenceBackdropMedia,
+} from "../../preview-backdrop/useReferenceBackdropMedia";
 import { PlayoutActivityDialog } from "../PlayoutActivity";
 import { PanelWorkspace } from "./PanelWorkspace";
 import {
@@ -163,12 +168,14 @@ function PreviewMonitor({
   doc,
   values,
   ink,
+  referenceMedia,
   empty,
 }: {
   name: "PVW" | "PGM";
   doc: HtmlDocument;
   values: Values;
   ink: InkStroke[];
+  referenceMedia?: ReferenceBackdropState | null;
   empty?: boolean;
 }) {
   useLocale();
@@ -198,6 +205,7 @@ function PreviewMonitor({
             guides={false}
             control={control}
             onStatus={setStatus}
+            referenceMedia={referenceMedia}
             caption={tr("{{value0}} 예시", { value0: name })}
             initialDisplay="animated"
           />
@@ -227,6 +235,7 @@ export function WorkspacePreview() {
 function PreviewWork({ storageKey }: { storageKey: string }) {
   useLocale();
   const [stored, setStored] = useState(() => readPreview(storageKey));
+  const referenceBackdrop = useReferenceBackdropMedia();
   const [notice, setNotice] = useState("");
   const [saveName, setSaveName] = useState("");
   const [rename, setRename] = useState<{ name: string; value: string } | null>(
@@ -825,6 +834,16 @@ function PreviewWork({ storageKey }: { storageKey: string }) {
           {tr("배치 복원")}
         </Button>
         <span className="wp-command-spacer" />
+        <ReferenceBackdropMenu
+          media={referenceBackdrop.state}
+          onSelectFile={referenceBackdrop.selectMediaFile}
+          onStartCamera={referenceBackdrop.startCamera}
+          onClear={referenceBackdrop.clearBackdrop}
+          onRefreshDevices={referenceBackdrop.refreshDevices}
+          buttonLabel={tr("카메라 배경")}
+          variant="outline"
+          size="sm"
+        />
         <Button
           size="sm"
           variant="outline"
@@ -861,12 +880,14 @@ function PreviewWork({ storageKey }: { storageKey: string }) {
               doc={documents[kind]}
               values={values[kind]}
               ink={currentInk}
+              referenceMedia={referenceBackdrop.state}
             />
             <PreviewMonitor
               name="PGM"
               doc={documents[program?.kind ?? "scoreboard"]}
               values={program?.values ?? documents.scoreboard.values}
               ink={outputInk}
+              referenceMedia={referenceBackdrop.state}
               empty={!program}
             />
           </div>

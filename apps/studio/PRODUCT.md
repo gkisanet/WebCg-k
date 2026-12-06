@@ -47,7 +47,7 @@ WebCg-k Studio는 웹 브라우저에서 방송용 그래픽(네이티브 씬 �
 
 ## Evidence on Hand
 
-- 실제 Reference 모드 예시 화면 캡처(`apps/studio/public/landing/*.webp`), 뉴스7·로켓·화재·폭우 시드 데이터, 230개 단위 테스트 및 70여 개 Playwright E2E 스펙이 존재합니다.
+- 실제 Reference 모드 예시 화면 캡처(`apps/studio/public/landing/*.webp`), 뉴스7·누리호 시드 데이터, 230개 단위 테스트 및 70여 개 Playwright E2E 스펙이 존재합니다.
 - 실제 물리 방송 장비(SDI/DeckLink) 검증 결과는 아직 없으므로 어떤 화면이나 문서에서도 이를 검증 완료로 주장하지 않습니다.
 
 ## Product Principles

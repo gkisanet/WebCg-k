@@ -3,8 +3,8 @@ import {
   defaultMotionStyleForKind,
   defaultZoneForKind,
   generateLocalLiveProposals,
-  LIVE_CAMERA_PRESETS,
   type LiveCameraPreset,
+  type LiveCustomLayout,
   type LiveFeedCategory,
   type LiveFeedEvent,
   type LiveHtmlDocument,
@@ -12,6 +12,7 @@ import {
   type LiveHtmlSource,
   type LiveOutputAction,
   type LiveOutputCard,
+  type LiveOutputLayers,
   type LiveOutputPublish,
   type LiveOutputState,
   type LiveOverlayZone,
@@ -21,6 +22,7 @@ import {
   type LiveQueueItem,
   type LiveStyleTheme,
   liveFeedEventSchema,
+  resolveLiveCameraLayout,
   synthesizeLiveHtmlDocument,
 } from "@webcg/contracts";
 import {
@@ -36,6 +38,7 @@ import {
   MessageSquare,
   Mic,
   MicOff,
+  Move,
   Pencil,
   Play,
   Radio,
@@ -53,6 +56,7 @@ import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
 import { tr, useLocale } from "../../i18n";
 import { type WorkDestination, WorkHeader } from "../../shell/WorkHeader";
+import { useReferenceBackdropMedia } from "../preview-backdrop/useReferenceBackdropMedia";
 import { LiveConnectorsDialog } from "./LiveConnectorsDialog";
 import {
   type LiveHtmlGenerateParams,
@@ -63,6 +67,7 @@ import {
   McpPromptDialog,
   ObsConnectDialog,
   type ObsProjectOption,
+  type StudioGridOption,
 } from "./LiveStudioDialogs";
 import { LiveStudioMonitor } from "./LiveStudioMonitor";
 import { useLiveSpeechFeed } from "./useLiveSpeechFeed";
@@ -130,8 +135,14 @@ export type LiveStudioSurfaceProps = {
   onPublishOutput?: (payload: LiveOutputPublish) => Promise<void> | void;
   outputSyncError?: string;
   onOpenPlayoutWorkspace?: () => void;
-  onSaveAsGrid?: (preset: LiveCameraPreset) => Promise<void> | void;
+  onSaveAsGrid?: (
+    preset: LiveCameraPreset,
+    customLayout?: LiveCustomLayout | null,
+  ) => Promise<void> | void;
   savingGrid?: boolean;
+  availableGrids?: StudioGridOption[];
+  onImportGrid?: (gridId: string) => Promise<LiveCustomLayout | null>;
+  importingGrid?: boolean;
   onExportCuesheet?: (queue: LiveQueueItem[]) => Promise<void> | void;
   exportingCuesheet?: boolean;
   simpleMenuActive?: boolean;
@@ -160,6 +171,9 @@ export function LiveStudioSurface({
   onOpenPlayoutWorkspace,
   onSaveAsGrid,
   savingGrid = false,
+  availableGrids = [],
+  onImportGrid,
+  importingGrid = false,
   onExportCuesheet,
   exportingCuesheet = false,
   simpleMenuActive = false,
@@ -170,13 +184,14 @@ export function LiveStudioSurface({
   // Studio camera & visual configuration
   const [cameraPreset, setCameraPreset] =
     useState<LiveCameraPreset>("two-shot");
+  const [customLayout, setCustomLayout] = useState<LiveCustomLayout | null>(
+    null,
+  );
+  const [editLayout, setEditLayout] = useState(false);
   const [styleTheme, setStyleTheme] = useState<LiveStyleTheme>("studio-dark");
   const [styleBrief, setStyleBrief] = useState("");
   const [showSafeZones, setShowSafeZones] = useState(true);
-  const [cameraImage, setCameraImage] = useState<{
-    name: string;
-    url: string;
-  } | null>(null);
+  const referenceMedia = useReferenceBackdropMedia();
 
   // Feed ingestion & AI Confirm Inbox
   const [category, setCategory] = useState<LiveFeedCategory>("script");
@@ -196,10 +211,13 @@ export function LiveStudioSurface({
     zone: LiveOverlayZone;
   }>({ headline: "", subtext: "", zone: "lower" });
 
-  // Confirmed Live Queue & Playout State (PVW / PGM)
+  // Confirmed Live Queue & Multi-Layer Playout State (PVW / PGM)
   const [queue, setQueue] = useState<LiveQueueItem[]>([]);
   const [previewId, setPreviewId] = useState<string | null>(null);
   const [onAirId, setOnAirId] = useState<string | null>(null);
+  const [onAirLayers, setOnAirLayers] = useState<
+    Partial<Record<LiveOverlayZone, LiveQueueItem>>
+  >({});
   const [exiting, setExiting] = useState(false);
   const [monitorTab, setMonitorTab] = useState<"pgm" | "pvw">("pgm");
   const [notice, setNotice] = useState("");
@@ -217,19 +235,36 @@ export function LiveStudioSurface({
   const outputRevRef = useRef(0);
   const lastOutputStateRef = useRef<LiveOutputState | null>(null);
 
-  // 1단계: TAKE / OUT / CUT 및 테마 변경을 로컬 BroadcastChannel과 서버 OBS 릴레이로 즉시 브로드캐스트합니다.
+  // 1단계: TAKE / OUT / CUT 및 멀티 레이어·맞춤 구도 상태를 로컬 BroadcastChannel과 서버 OBS 릴레이로 브로드캐스트합니다.
   const publishLiveOutput = useCallback(
     (
       action: LiveOutputAction,
       item: LiveQueueItem | null,
       presetOverride?: LiveCameraPreset,
       themeOverride?: LiveStyleTheme,
+      layersOverride?: Partial<Record<LiveOverlayZone, LiveQueueItem | null>>,
+      layoutOverride?: LiveCustomLayout | null,
     ) => {
+      const effectiveLayout =
+        layoutOverride !== undefined ? layoutOverride : customLayout;
+      const serializedLayers: LiveOutputLayers | undefined = layersOverride
+        ? {
+            top: layersOverride.top ? toOutputCard(layersOverride.top) : null,
+            side: layersOverride.side
+              ? toOutputCard(layersOverride.side)
+              : null,
+            lower: layersOverride.lower
+              ? toOutputCard(layersOverride.lower)
+              : null,
+          }
+        : undefined;
       const payload: LiveOutputPublish = {
         cameraPreset: presetOverride ?? cameraPreset,
+        ...(effectiveLayout ? { customLayout: effectiveLayout } : {}),
         styleTheme: themeOverride ?? styleTheme,
         action,
         card: action === "cut" || action === "idle" ? null : toOutputCard(item),
+        ...(serializedLayers ? { layers: serializedLayers } : {}),
       };
       if (outputChannelId) {
         outputRevRef.current += 1;
@@ -246,7 +281,7 @@ export function LiveStudioSurface({
         void onPublishOutput(payload);
       }
     },
-    [cameraPreset, onPublishOutput, outputChannelId, styleTheme],
+    [cameraPreset, customLayout, onPublishOutput, outputChannelId, styleTheme],
   );
 
   // 같은 브라우저의 로컬 투명 출력창(/live-output/)과 실시간 동기화합니다.
@@ -331,19 +366,12 @@ export function LiveStudioSurface({
     },
   });
 
-  // Clean up object URLs and exit timers on unmount
+  // Clean up exit timers on unmount
   useEffect(() => {
     return () => {
       if (exitTimer.current) window.clearTimeout(exitTimer.current);
     };
   }, []);
-
-  useEffect(() => {
-    const url = cameraImage?.url;
-    return () => {
-      if (url) URL.revokeObjectURL(url);
-    };
-  }, [cameraImage?.url]);
 
   const pendingProposals = useMemo(
     () => proposals.filter((p) => p.status === "pending"),
@@ -354,21 +382,40 @@ export function LiveStudioSurface({
     () => queue.find((item) => item.id === previewId) ?? queue[0] ?? null,
     [queue, previewId],
   );
+
+  const onAirCards = useMemo(() => {
+    const ordered: LiveQueueItem[] = [];
+    for (const zone of ["top", "side", "lower"] as const) {
+      const layerItem = onAirLayers[zone];
+      if (layerItem) ordered.push(layerItem);
+    }
+    return ordered;
+  }, [onAirLayers]);
+
   const onAirItem = useMemo(
-    () => queue.find((item) => item.id === onAirId) ?? null,
-    [queue, onAirId],
+    () =>
+      onAirCards.find((entry) => entry.id === onAirId) ?? onAirCards[0] ?? null,
+    [onAirCards, onAirId],
   );
 
   const mcpPromptText = useMemo(
     () =>
       buildLiveStudioMcpPrompt({
         cameraPreset,
+        customLayout,
         styleTheme,
         styleBrief,
         feeds,
         templates: availableTemplates,
       }),
-    [cameraPreset, styleTheme, styleBrief, feeds, availableTemplates],
+    [
+      cameraPreset,
+      customLayout,
+      styleTheme,
+      styleBrief,
+      feeds,
+      availableTemplates,
+    ],
   );
 
   const takeItem = useCallback(
@@ -383,6 +430,9 @@ export function LiveStudioSurface({
       setPreviewId(itemId);
       setMonitorTab("pgm");
       const nowIso = new Date().toISOString();
+      const updatedTarget = target
+        ? { ...target, airedCount: target.airedCount + 1, lastAiredAt: nowIso }
+        : null;
       setQueue((prev) =>
         prev.map((entry) =>
           entry.id === itemId
@@ -394,9 +444,22 @@ export function LiveStudioSurface({
             : entry,
         ),
       );
-      if (target) publishLiveOutput("take", target);
+      if (updatedTarget) {
+        const nextLayers: Partial<Record<LiveOverlayZone, LiveQueueItem>> = {
+          ...(exiting ? {} : onAirLayers),
+          [updatedTarget.zone]: updatedTarget,
+        };
+        setOnAirLayers(nextLayers);
+        publishLiveOutput(
+          "take",
+          updatedTarget,
+          undefined,
+          undefined,
+          nextLayers,
+        );
+      }
     },
-    [publishLiveOutput, queue],
+    [exiting, onAirLayers, publishLiveOutput, queue],
   );
 
   const handleTake = useCallback(() => {
@@ -417,18 +480,71 @@ export function LiveStudioSurface({
     setNotice(tr("다음 자막 송출: {{value0}}", { value0: nextItem.headline }));
   }, [queue, onAirId, previewId, takeItem]);
 
+  const handleOutZone = useCallback(
+    (zone: LiveOverlayZone) => {
+      const target = onAirLayers[zone];
+      if (!target) return;
+      const nextLayers: Partial<Record<LiveOverlayZone, LiveQueueItem | null>> =
+        {
+          ...onAirLayers,
+          [zone]: null,
+        };
+      const remaining = (["top", "side", "lower"] as const)
+        .map((z) => (z === zone ? null : onAirLayers[z]))
+        .filter((x): x is LiveQueueItem => Boolean(x));
+
+      if (remaining.length > 0) {
+        const nextMap: Partial<Record<LiveOverlayZone, LiveQueueItem>> = {};
+        for (const item of remaining) nextMap[item.zone] = item;
+        setOnAirLayers(nextMap);
+        const nextPrimary = remaining[remaining.length - 1] ?? null;
+        setOnAirId(nextPrimary?.id ?? null);
+        publishLiveOutput(
+          "take",
+          nextPrimary,
+          undefined,
+          undefined,
+          nextLayers,
+        );
+        setNotice(
+          tr("{{value0}} 레이어를 내렸습니다.", {
+            value0: tr(zoneLabels[zone]),
+          }),
+        );
+        return;
+      }
+
+      publishLiveOutput("out", target, undefined, undefined, nextLayers);
+      setExiting(true);
+      if (exitTimer.current) window.clearTimeout(exitTimer.current);
+      exitTimer.current = window.setTimeout(() => {
+        setOnAirLayers({});
+        setOnAirId(null);
+        setExiting(false);
+        exitTimer.current = null;
+      }, 200);
+      setNotice(tr("현재 자막을 자연 퇴장(OUT)했습니다."));
+    },
+    [onAirLayers, publishLiveOutput],
+  );
+
   const handleOut = useCallback(() => {
-    if (!onAirId) return;
-    publishLiveOutput("out", onAirItem);
+    if (onAirCards.length === 0) return;
+    publishLiveOutput("out", onAirItem, undefined, undefined, {
+      top: null,
+      side: null,
+      lower: null,
+    });
     setExiting(true);
     if (exitTimer.current) window.clearTimeout(exitTimer.current);
     exitTimer.current = window.setTimeout(() => {
+      setOnAirLayers({});
       setOnAirId(null);
       setExiting(false);
       exitTimer.current = null;
     }, 200);
     setNotice(tr("현재 자막을 자연 퇴장(OUT)했습니다."));
-  }, [onAirId, onAirItem, publishLiveOutput]);
+  }, [onAirCards.length, onAirItem, publishLiveOutput]);
 
   const handleCut = useCallback(() => {
     if (exitTimer.current) {
@@ -436,8 +552,13 @@ export function LiveStudioSurface({
       exitTimer.current = null;
     }
     setExiting(false);
+    setOnAirLayers({});
     setOnAirId(null);
-    publishLiveOutput("cut", null);
+    publishLiveOutput("cut", null, undefined, undefined, {
+      top: null,
+      side: null,
+      lower: null,
+    });
     setNotice(tr("출력을 즉시 소거(CUT)했습니다."));
   }, [publishLiveOutput]);
 
@@ -470,6 +591,7 @@ export function LiveStudioSurface({
       autoHtmlOnConfirm && autoStyle
         ? synthesizeLiveHtmlDocument({
             cameraPreset,
+            customLayout,
             zone: proposal.zone,
             kind: proposal.kind,
             styleTheme,
@@ -511,10 +633,7 @@ export function LiveStudioSurface({
     setQueue((prev) => [...prev, nextItem]);
     setPreviewId(nextItem.id);
     if (takeImmediately) {
-      setExiting(false);
-      setOnAirId(nextItem.id);
-      setMonitorTab("pgm");
-      publishLiveOutput("take", nextItem);
+      takeItem(nextItem.id, nextItem);
       setNotice(
         tr("승인 후 즉시 송출했습니다: {{value0}}", {
           value0: nextItem.headline,
@@ -544,6 +663,7 @@ export function LiveStudioSurface({
         autoHtmlOnConfirm && autoStyle
           ? synthesizeLiveHtmlDocument({
               cameraPreset,
+              customLayout,
               zone: proposal.zone,
               kind: proposal.kind,
               styleTheme,
@@ -704,9 +824,9 @@ export function LiveStudioSurface({
 
   const removeQueueItem = (id: string) => {
     setQueue((prev) => prev.filter((item) => item.id !== id));
-    if (onAirId === id) {
-      setOnAirId(null);
-      publishLiveOutput("cut", null);
+    const activeEntry = onAirCards.find((entry) => entry.id === id);
+    if (activeEntry) {
+      handleOutZone(activeEntry.zone);
     }
     if (previewId === id) setPreviewId(null);
   };
@@ -733,8 +853,11 @@ export function LiveStudioSurface({
     setPreviewId(itemId);
     if (updatedItem) {
       const committed: LiveQueueItem = updatedItem;
-      if (onAirId === itemId && !exiting) {
-        publishLiveOutput("take", committed);
+      const isLive = onAirLayers[committed.zone]?.id === itemId && !exiting;
+      if (isLive) {
+        const nextLayers = { ...onAirLayers, [committed.zone]: committed };
+        setOnAirLayers(nextLayers);
+        publishLiveOutput("take", committed, undefined, undefined, nextLayers);
       }
       setNotice(
         tr("‘{{value0}}’ 항목에 HTML 모션 그래픽을 적용했습니다.", {
@@ -759,8 +882,13 @@ export function LiveStudioSurface({
         return rest;
       }),
     );
-    if (updatedItem && onAirId === itemId && !exiting) {
-      publishLiveOutput("take", updatedItem);
+    if (updatedItem) {
+      const committed: LiveQueueItem = updatedItem;
+      if (onAirLayers[committed.zone]?.id === itemId && !exiting) {
+        const nextLayers = { ...onAirLayers, [committed.zone]: committed };
+        setOnAirLayers(nextLayers);
+        publishLiveOutput("take", committed, undefined, undefined, nextLayers);
+      }
     }
     setNotice(tr("HTML 모션을 해제하고 기본 방송 카드로 전환했습니다."));
   };
@@ -768,45 +896,111 @@ export function LiveStudioSurface({
   const syncSynthesizedHtmlItems = (
     nextPreset: LiveCameraPreset,
     nextTheme: LiveStyleTheme,
+    nextCustomLayout: LiveCustomLayout | null,
   ) => {
-    let updatedOnAir: LiveQueueItem | null = null;
-    setQueue((prev) =>
-      prev.map((item) => {
-        if (!item.htmlGraphic || item.htmlSource !== "synthesized") return item;
-        const nextDoc = synthesizeLiveHtmlDocument({
-          cameraPreset: nextPreset,
-          zone: item.zone,
-          kind: item.kind,
-          styleTheme: nextTheme,
-          motionStyle: item.htmlStyle ?? defaultMotionStyleForKind(item.kind),
-          headline: item.headline,
-          subtext: item.subtext,
-          author: item.author,
-          badge: item.badge,
-        });
-        const nextItem: LiveQueueItem = { ...item, htmlGraphic: nextDoc };
-        if (item.id === onAirId) updatedOnAir = nextItem;
-        return nextItem;
-      }),
-    );
-    if (onAirItem && !exiting) {
+    const resynthesize = (item: LiveQueueItem): LiveQueueItem => {
+      if (!item.htmlGraphic || item.htmlSource !== "synthesized") return item;
+      const nextDoc = synthesizeLiveHtmlDocument({
+        cameraPreset: nextPreset,
+        customLayout: nextCustomLayout,
+        zone: item.zone,
+        kind: item.kind,
+        styleTheme: nextTheme,
+        motionStyle: item.htmlStyle ?? defaultMotionStyleForKind(item.kind),
+        headline: item.headline,
+        subtext: item.subtext,
+        author: item.author,
+        badge: item.badge,
+      });
+      return { ...item, htmlGraphic: nextDoc };
+    };
+
+    setQueue((prev) => prev.map(resynthesize));
+    const nextLayers: Partial<Record<LiveOverlayZone, LiveQueueItem>> = {};
+    let hasActive = false;
+    for (const z of ["top", "side", "lower"] as const) {
+      const entry = onAirLayers[z];
+      if (entry) {
+        nextLayers[z] = resynthesize(entry);
+        hasActive = true;
+      }
+    }
+    if (hasActive && !exiting) {
+      setOnAirLayers(nextLayers);
+      const primary =
+        (onAirId
+          ? Object.values(nextLayers).find((e) => e?.id === onAirId)
+          : null) ??
+        Object.values(nextLayers)[0] ??
+        null;
       publishLiveOutput(
         "take",
-        updatedOnAir ?? onAirItem,
+        primary,
         nextPreset,
         nextTheme,
+        nextLayers,
+        nextCustomLayout,
       );
     }
   };
 
   const handleCameraPresetChange = (nextPreset: LiveCameraPreset) => {
     setCameraPreset(nextPreset);
-    syncSynthesizedHtmlItems(nextPreset, styleTheme);
+    setCustomLayout(null);
+    syncSynthesizedHtmlItems(nextPreset, styleTheme, null);
   };
 
   const handleStyleThemeChange = (nextTheme: LiveStyleTheme) => {
     setStyleTheme(nextTheme);
-    syncSynthesizedHtmlItems(cameraPreset, nextTheme);
+    syncSynthesizedHtmlItems(cameraPreset, nextTheme, customLayout);
+  };
+
+  const handleUpdateCustomLayout = (nextLayout: LiveCustomLayout) => {
+    setCustomLayout(nextLayout);
+    syncSynthesizedHtmlItems(cameraPreset, styleTheme, nextLayout);
+  };
+
+  const handleAddSpeakerMask = () => {
+    const resolved = resolveLiveCameraLayout(cameraPreset, customLayout);
+    if (resolved.speakerMasks.length >= 8) return;
+    const idx = resolved.speakerMasks.length + 1;
+    const offset = ((idx - 1) % 3) * 0.16;
+    const next: LiveCustomLayout = {
+      name: resolved.name,
+      zones: resolved.zones,
+      speakerMasks: [
+        ...resolved.speakerMasks,
+        {
+          id: `speaker-${Date.now()}`,
+          label: tr("인물 영역 {{value0}}", { value0: idx }),
+          x: Math.min(0.7, 0.22 + offset),
+          y: 0.18,
+          width: 0.24,
+          height: 0.54,
+        },
+      ],
+    };
+    handleUpdateCustomLayout(next);
+  };
+
+  const handleResetCustomLayout = () => {
+    setCustomLayout(null);
+    setEditLayout(false);
+    syncSynthesizedHtmlItems(cameraPreset, styleTheme, null);
+  };
+
+  const handleImportGridSelection = async (gridId: string) => {
+    if (!onImportGrid || !gridId) return;
+    const imported = await onImportGrid(gridId);
+    if (imported) {
+      handleUpdateCustomLayout(imported);
+      setShowSafeZones(true);
+      setNotice(
+        tr("작업공간 그리드 ‘{{value0}}’ 구도를 적용했습니다.", {
+          value0: imported.name ?? "",
+        }),
+      );
+    }
   };
 
   const loadSampleFeed = () => {
@@ -857,8 +1051,11 @@ export function LiveStudioSurface({
             )
           : tr("방송 중 띄울 한 줄 자막을 입력하고 Enter를 누르세요.");
 
-  const displayedCard = monitorTab === "pgm" ? onAirItem : previewItem;
-  const activeCameraSpec = LIVE_CAMERA_PRESETS[cameraPreset];
+  const displayedCards = useMemo(() => {
+    if (monitorTab === "pgm") return onAirCards;
+    return previewItem ? [previewItem] : [];
+  }, [monitorTab, onAirCards, previewItem]);
+  const activeCameraSpec = resolveLiveCameraLayout(cameraPreset, customLayout);
 
   return (
     <div className="page live-studio-page">
@@ -1336,6 +1533,20 @@ export function LiveStudioSurface({
               {tr("라이브 모니터 · 송출")}
             </h2>
             <div className="ls-monitor-tabs">
+              <Button
+                type="button"
+                variant={editLayout ? "default" : "quiet"}
+                size="xs"
+                aria-pressed={editLayout}
+                onClick={() => {
+                  const next = !editLayout;
+                  setEditLayout(next);
+                  if (next) setShowSafeZones(true);
+                }}
+              >
+                <Move size={12} aria-hidden="true" />
+                {editLayout ? tr("편집 완료") : tr("구역 편집")}
+              </Button>
               <fieldset
                 className="ui-segmented ls-monitor-switch"
                 aria-label={tr("모니터 보기 전환")}
@@ -1361,14 +1572,45 @@ export function LiveStudioSurface({
           <div className="ls-stage-scroll">
             <LiveStudioMonitor
               cameraPreset={cameraPreset}
-              cameraImageUrl={cameraImage?.url ?? null}
+              customLayout={customLayout}
+              editLayout={editLayout}
+              onUpdateLayout={handleUpdateCustomLayout}
+              cameraImageUrl={null}
+              referenceMedia={referenceMedia.state}
               showSafeZones={showSafeZones}
               styleTheme={styleTheme}
               mode={monitorTab}
-              card={displayedCard}
-              onAir={!!onAirItem}
+              card={displayedCards[0] ?? null}
+              cards={displayedCards}
+              onAir={onAirCards.length > 0}
               exiting={exiting}
             />
+
+            {onAirCards.length > 0 && (
+              <section
+                className="ls-active-layers-bar"
+                aria-label={tr("송출 중인 활성 레이어")}
+              >
+                {onAirCards.map((layerItem) => (
+                  <div key={layerItem.zone} className="ls-active-layer-pill">
+                    <span className="ls-layer-zone-tag">
+                      {tr(zoneLabels[layerItem.zone])}
+                    </span>
+                    <span className="ls-layer-title">{layerItem.headline}</span>
+                    <button
+                      type="button"
+                      className="ls-layer-out-btn"
+                      aria-label={tr("{{value0}} 레이어 내리기", {
+                        value0: tr(zoneLabels[layerItem.zone]),
+                      })}
+                      onClick={() => handleOutZone(layerItem.zone)}
+                    >
+                      OUT
+                    </button>
+                  </div>
+                ))}
+              </section>
+            )}
 
             <fieldset
               className="ls-transport"
@@ -1422,12 +1664,16 @@ export function LiveStudioSurface({
                 <small>
                   {obsUrl
                     ? tr("연결 URL 준비됨 · 1920×1080 · {{value0}}", {
-                        value0: tr(activeCameraSpec.name),
+                        value0: activeCameraSpec.isCustom
+                          ? activeCameraSpec.name
+                          : tr(activeCameraSpec.name),
                       })
                     : tr(
                         "안전 영역: {{value0}} · OBS 연결 설정을 열어 주소를 복사하세요",
                         {
-                          value0: tr(activeCameraSpec.name),
+                          value0: activeCameraSpec.isCustom
+                            ? activeCameraSpec.name
+                            : tr(activeCameraSpec.name),
                         },
                       )}
                 </small>
@@ -1502,12 +1748,12 @@ export function LiveStudioSurface({
             {queue.length > 0 ? (
               <ul className="ls-queue-list">
                 {queue.map((item, index) => {
-                  const state =
-                    onAirId === item.id
-                      ? "on-air"
-                      : previewItem?.id === item.id
-                        ? "preview"
-                        : "queued";
+                  const isLiveItem = onAirLayers[item.zone]?.id === item.id;
+                  const state = isLiveItem
+                    ? "on-air"
+                    : previewItem?.id === item.id
+                      ? "preview"
+                      : "queued";
                   return (
                     <li
                       key={item.id}
@@ -1628,20 +1874,38 @@ export function LiveStudioSurface({
         onOpenChange={setCameraDialogOpen}
         cameraPreset={cameraPreset}
         onCameraPresetChange={handleCameraPresetChange}
+        hasCustomLayout={Boolean(customLayout)}
+        editLayout={editLayout}
+        onEditLayoutChange={setEditLayout}
+        onAddSpeakerMask={handleAddSpeakerMask}
+        onResetCustomLayout={handleResetCustomLayout}
+        availableGrids={availableGrids}
+        onImportGrid={onImportGrid ? handleImportGridSelection : undefined}
+        importingGrid={importingGrid}
         styleTheme={styleTheme}
         onStyleThemeChange={handleStyleThemeChange}
         styleBrief={styleBrief}
         onStyleBriefChange={setStyleBrief}
         showSafeZones={showSafeZones}
         onShowSafeZonesChange={setShowSafeZones}
-        cameraImageName={cameraImage?.name ?? null}
+        cameraImageName={
+          referenceMedia.state.kind !== "none"
+            ? referenceMedia.state.label
+            : null
+        }
+        referenceMedia={referenceMedia.state}
         onCameraImageSelect={(file) => {
-          const url = URL.createObjectURL(file);
-          setCameraImage({ name: file.name, url });
+          referenceMedia.selectImageFile(file);
         }}
-        onCameraImageClear={() => setCameraImage(null)}
+        onVideoSelect={(file) => {
+          referenceMedia.selectVideoFile(file);
+        }}
+        onStartLiveCamera={(deviceId) => referenceMedia.startCamera(deviceId)}
+        onCameraImageClear={() => referenceMedia.clearBackdrop()}
         onSaveAsGrid={
-          onSaveAsGrid ? () => onSaveAsGrid(cameraPreset) : undefined
+          onSaveAsGrid
+            ? () => onSaveAsGrid(cameraPreset, customLayout)
+            : undefined
         }
         savingGrid={savingGrid}
       />
@@ -1692,6 +1956,7 @@ export function LiveStudioSurface({
         }}
         item={queue.find((entry) => entry.id === htmlStudioItemId) ?? null}
         cameraPreset={cameraPreset}
+        customLayout={customLayout}
         styleTheme={styleTheme}
         styleBrief={styleBrief}
         serverHtmlAiAvailable={serverHtmlAiAvailable}

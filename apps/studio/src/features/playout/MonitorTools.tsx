@@ -1,14 +1,26 @@
 import { Grid2X2, Scan } from "lucide-react";
-import { useState } from "react";
+import { createContext, useState } from "react";
 import { tr, useLocale } from "../../i18n";
+import { ReferenceBackdropMenu } from "../preview-backdrop/ReferenceBackdropControls";
+import {
+  type ReferenceBackdropState,
+  useReferenceBackdropMedia,
+} from "../preview-backdrop/useReferenceBackdropMedia";
 import { HintButton } from "./HintButton";
+
+export const MonitorBackdropContext =
+  createContext<ReferenceBackdropState | null>(null);
+
+export const MonitorBackdropProvider = MonitorBackdropContext.Provider;
 
 /** Personal monitor overlays never enter the output frame or project data. */
 export function useMonitorAppearance() {
   const [checker, setChecker] = useState(false);
   const [safe, setSafe] = useState(false);
-  return { checker, safe, setChecker, setSafe };
+  const backdrop = useReferenceBackdropMedia();
+  return { checker, safe, setChecker, setSafe, backdrop };
 }
+
 export function MonitorTools({
   name,
   appearance,
@@ -19,6 +31,15 @@ export function MonitorTools({
   useLocale();
   return (
     <div className="playout-monitor-tools">
+      <ReferenceBackdropMenu
+        media={appearance.backdrop.state}
+        onSelectFile={appearance.backdrop.selectMediaFile}
+        onStartCamera={appearance.backdrop.startCamera}
+        onClear={appearance.backdrop.clearBackdrop}
+        onRefreshDevices={appearance.backdrop.refreshDevices}
+        ariaLabel={tr("{{value0}} 참고 카메라 배경", { value0: name })}
+        iconOnly
+      />
       <HintButton
         variant="ghost"
         size="icon-xs"

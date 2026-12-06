@@ -246,12 +246,18 @@ export function createHtmlDocument(layout = htmlLayout()): HtmlDocument {
   return {
     revision: newHtmlRevision(),
     layout,
-    html: `<article class="graphic"><span class="eyebrow">WEB CG · LIVE</span><h1 data-field="headline"></h1><p data-field="detail"></p></article>`,
-    css: `/* 선택한 그리드 영역 안의 로컬 좌표로 배치합니다. */
-.graphic { box-sizing: border-box; width: 100%; height: 100%; padding: 6%; display: flex; flex-direction: column; justify-content: center; background: #102b39; color: #fff; border-left: 1cqw solid #82dfca; font-family: 'WebCG Preview', sans-serif; }
-.eyebrow { color: #82dfca; font-size: 3cqh; letter-spacing: .15em; }
-h1 { font-size: 9cqh; margin: 3cqh 0; }
-p { font-size: 4cqh; margin: 0; }`,
+    html: `<article class="graphic"><div class="tier-main"><span class="eyebrow">LIVE BRIEFING</span><h1 data-field="headline"></h1></div><p data-field="detail"></p></article>`,
+    css: `/* 투명 알파 캔버스 위의 90% Title-Safe 방송 플레이트입니다. */
+:host { --accent: #c8102e; --surface: #0b0f17; --ivory: #f4f1ea; }
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; height: 100%; background: transparent; font-family: 'WebCG Preview', sans-serif; }
+.graphic { position: absolute; left: 5%; bottom: 7%; max-width: 82%; display: flex; flex-direction: column; border-left: 8px solid var(--accent); border-radius: 2px; overflow: hidden; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34); font-variant-numeric: tabular-nums; }
+.tier-main { padding: 1.6cqh 2.4cqw; background: var(--surface); color: #f8fafc; }
+.eyebrow { display: inline-block; padding: 0.3cqh 0.8cqw; margin-bottom: 0.7cqh; background: var(--accent); color: #ffffff; font-size: clamp(11px, 1.5cqh, 18px); font-weight: 800; letter-spacing: 0.1em; }
+h1 { margin: 0; font-size: clamp(22px, 4.4cqh, 52px); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; }
+p { margin: 0; padding: 1.1cqh 2.4cqw; background: var(--ivory); color: #111827; font-size: clamp(14px, 2.5cqh, 28px); font-weight: 600; line-height: 1.3; }
+p:empty { display: none; }
+@container (max-height: 400px) { .graphic { position: relative; inset: auto; left: auto; bottom: auto; max-width: 100%; width: 100%; height: 100%; justify-content: center; } .tier-main { padding: 2.2cqh 3cqw; } h1 { font-size: clamp(20px, 24cqh, 52px); } p { padding: 1.6cqh 3cqw; font-size: clamp(14px, 15cqh, 30px); } }`,
     js: "// 선택 사항: export default (graphic) => ({ prepare, show, update, goto, out, dispose })\n// graphic.targets: { id, width, height, root }[]; root는 영역 안의 ShadowRoot입니다.\n// 각 동작은 ({ data, step, signal })을 받고 Promise 완료까지 기다립니다.",
     fields: [
       { id: "field-headline", key: "headline", label: "제목", type: "text" },
@@ -274,42 +280,47 @@ export function createHtmlStarterDocument(layout = htmlLayout()): HtmlDocument {
 export const portraitExample = (alternate = false) =>
   `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="320" height="360" viewBox="0 0 320 360"><rect width="320" height="360" fill="${alternate ? "#b9d8b7" : "#b7cbd8"}"/><circle cx="160" cy="131" r="62" fill="#f0dfcc"/><path d="M94 127c-4-88 137-96 133 4-32-8-60-39-76-42-15 29-37 38-57 38" fill="#293d45"/><path d="M35 360v-36c0-141 250-141 250 0v36" fill="${alternate ? "#465d50" : "#37566d"}"/><path d="m130 217 30 55 30-55" fill="#fbf7ee"/></svg>`)}`;
 
-const exampleCss = `:root { --accent: #82dfca; --surface: #173b46; }
+const exampleCss =
+  `:host, :root { --accent: #c8102e; --surface: #0b0f17; --ivory: #f4f1ea; }
 * { box-sizing: border-box; }
-html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
-body { font-family: 'WebCG Preview', sans-serif; color: #fff; }
-.graphic { width: 100%; height: 100%; display: flex; align-items: center; gap: 4%; padding: 4%; background: linear-gradient(112deg, var(--surface), #102b39); border-left: 10px solid var(--accent); }
-.portrait { width: 22%; height: 90%; object-fit: contain; border-radius: 12px; }
-.copy { flex: 1; min-width: 0; }
-.eyebrow { color: var(--accent); font-size: clamp(18px, 2vw, 34px); letter-spacing: .15em; margin-bottom: 12px; }
-h1 { font-size: clamp(30px, 6vw, 110px); margin: 0 0 12px; line-height: 1.1; overflow-wrap: anywhere; }
-p { margin: 0; font-size: clamp(20px, 2.7vw, 52px); white-space: pre-line; overflow-wrap: anywhere; line-height: 1.3; }
-.rule { width: 80px; height: 5px; background: var(--accent); margin: 24px 0; }
-@media (max-height: 400px) { .graphic { padding: 1.6% 4%; } .portrait { width: 13%; height: 100%; } .eyebrow { font-size: 22px; margin-bottom: 4px; } h1 { font-size: 64px; margin-bottom: 6px; } p { font-size: 32px; } .rule { display: none; } }
-@media (max-width: 650px) and (min-height: 401px) { .graphic { flex-direction: column; justify-content: center; align-items: stretch; padding: 8%; } .portrait { width: 55%; height: 35%; } }
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+body { font-family: 'WebCG Preview', sans-serif; color: #f8fafc; }
+.graphic { position: absolute; left: 5%; bottom: 7%; max-width: 78%; display: flex; align-items: stretch; background: var(--surface); border-left: 8px solid var(--accent); border-radius: 2px; overflow: hidden; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38); font-variant-numeric: tabular-nums; }
+.portrait { width: clamp(88px, 8cqw, 146px); min-height: 100%; object-fit: cover; flex-shrink: 0; border-right: 1px solid rgba(255, 255, 255, 0.14); }
+.copy { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+.eyebrow { display: inline-block; align-self: flex-start; margin: 1.3cqh 2cqw 0.4cqh; padding: 0.35cqh 0.9cqw; background: var(--accent); color: #ffffff; font-size: clamp(11px, 1.3cqh, 16px); font-weight: 800; letter-spacing: 0.1em; }
+.copy > section { display: flex; flex-direction: column; }
+.copy > section[hidden] { display: none !important; }
+h1 { font-size: clamp(22px, 3.8cqw, 64px); font-weight: 800; margin: 0 2cqw 1.1cqh; line-height: 1.1; letter-spacing: -0.02em; color: #f8fafc; overflow-wrap: anywhere; }
+p { margin: 0; padding: 1.1cqh 2cqw; background: var(--ivory); color: #111827; font-size: clamp(14px, 1.75cqw, 30px); font-weight: 600; white-space: pre-line; overflow-wrap: anywhere; line-height: 1.32; }
+.rule { display: none; }
+@media (max-height: 400px) { .graphic { position: relative; inset: auto; left: auto; bottom: auto; max-width: 100%; width: 100%; height: 100%; } .portrait { width: 13%; height: 100%; } .eyebrow { margin: 10px 20px 4px; font-size: 14px; } h1 { font-size: 46px; margin: 0 20px 8px; } p { font-size: 24px; padding: 10px 20px; } }
+@media (max-width: 650px) and (min-height: 401px) { .graphic { position: relative; inset: auto; max-width: 100%; width: 100%; height: 100%; flex-direction: column; justify-content: center; align-items: stretch; } .portrait { width: 100%; height: 34%; border-right: 0; border-bottom: 1px solid rgba(255,255,255,0.14); } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }`
-  .replaceAll("vw", "cqw")
-  .replaceAll("@media (max-height", "@container (max-height")
-  .replaceAll("@media (max-width", "@container (max-width");
+    .replaceAll("vw", "cqw")
+    .replaceAll("@media (max-height", "@container (max-height")
+    .replaceAll("@media (max-width", "@container (max-width");
 
 export function personExample(doc: HtmlDocument): HtmlDocument {
   return {
     ...doc,
     controls: [],
-    html: `<article class="graphic">\n  <img class="portrait" data-field="photo" alt="인물 예시" />\n  <div class="copy">\n    <div class="eyebrow">PEOPLE &amp; INSIGHT</div>\n    <section data-step="intro">\n      <h1 data-field="personName"></h1>\n      <div class="rule"></div>\n      <p data-field="jobTitle"></p>\n    </section>\n  </div>\n</article>`,
+    html: `<article class="graphic">\n  <img class="portrait" data-field="photo" alt="인물 예시" />\n  <div class="copy">\n    <div class="eyebrow">SPECIAL COVERAGE · LIVE</div>\n    <section data-step="intro">\n      <h1 data-field="personName"></h1>\n      <div class="rule"></div>\n      <p data-field="jobTitle"></p>\n    </section>\n  </div>\n</article>`,
     css: exampleCss,
     js: `export default (graphic) => {
   const animate = ({ signal }, leaving = false) => Promise.all(graphic.targets.map(({ root }) => {
-    const body = root.querySelector('body');
-    const animation = body.animate(
-      leaving ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 0, transform: 'translateY(20px)' }, { opacity: 1, transform: 'translateY(0)' }],
-      { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180, easing: 'ease-out' }
+    const plate = root.querySelector('.graphic') ?? root.querySelector('body');
+    const animation = plate.animate(
+      leaving
+        ? [{ opacity: 1, clipPath: 'inset(0 0% 0 0)' }, { opacity: 0, clipPath: 'inset(0 0 0 100%)' }]
+        : [{ opacity: 0, clipPath: 'inset(0 100% 0 0)', transform: 'translate3d(-16px,0,0)' }, { opacity: 1, clipPath: 'inset(0 0% 0 0)', transform: 'translate3d(0,0,0)' }],
+      { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 280, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'both' }
     );
     const cancel = () => animation.cancel();
     signal.addEventListener('abort', cancel, { once: true });
     return animation.finished.finally(() => signal.removeEventListener('abort', cancel));
   }));
-  return { show: animate, goto: animate, out: (context) => animate(context, true), dispose: () => graphic.targets.forEach(({ root }) => root.querySelector('body').getAnimations().forEach(a => a.cancel())) };
+  return { show: animate, goto: animate, out: (context) => animate(context, true), dispose: () => graphic.targets.forEach(({ root }) => (root.querySelector('.graphic') ?? root.querySelector('body')).getAnimations().forEach(a => a.cancel())) };
 };`,
     fields: [
       { id: "field-name", key: "personName", label: "이름", type: "text" },
@@ -329,7 +340,7 @@ export function seedHtmlDocument(title: string): HtmlDocument {
   const doc = personExample(createHtmlDocument());
   return {
     ...doc,
-    html: `<article class="graphic"><div class="copy"><div class="eyebrow">WCG · LIVE DATA</div><h1 data-field="headline"></h1><div class="rule"></div><p data-field="detail"></p></div></article>`,
+    html: `<article class="graphic"><div class="copy"><div class="eyebrow">WEBCG · SPECIAL BRIEFING</div><h1 data-field="headline"></h1><div class="rule"></div><p data-field="detail"></p></div></article>`,
     fields: [
       { id: "field-headline", key: "headline", label: "제목", type: "text" },
       { id: "field-detail", key: "detail", label: "설명", type: "multiline" },
@@ -363,17 +374,23 @@ export function mockHtmlChange(
       });
       next.values.career =
         "도시재생 프로젝트 총괄\n공공건축 자문위원\n지속 가능한 공간 연구";
-      next.html +=
-        '\n<section class="career-panel" data-step="career"><div class="eyebrow">EXPERIENCE</div><h1>주요 경력</h1><p data-field="career"></p></section>';
+      next.html = next.html.replace(
+        "</div>\n</article>",
+        '  <section class="career-panel" data-step="career"><div class="eyebrow">EXPERIENCE</div><h1>주요 경력</h1><p data-field="career"></p></section>\n  </div>\n</article>',
+      );
+      if (!next.html.includes('data-step="career"')) {
+        next.html +=
+          '\n<section class="career-panel" data-step="career"><div class="eyebrow">EXPERIENCE</div><h1>주요 경력</h1><p data-field="career"></p></section>';
+      }
       next.css +=
-        "\n.career-panel { position: absolute; inset: 0; padding: 3% 6%; background: var(--surface); }\n.career-panel h1 { font-size: clamp(28px, 3cqw, 62px); }";
+        "\n.career-panel { background: var(--surface); color: #f8fafc; }\n.career-panel h1 { font-size: clamp(22px, 2.8cqw, 52px); margin: 0 2cqw 1cqh; }";
     }
     reply =
       "경력 단계 예시를 추가했습니다. 기존 입력과 제작 영역을 유지했습니다. 단계 탭에서 두 화면을 비교할 수 있습니다.";
   } else if (/밝|색|배경/.test(request)) {
     next.css = next.css
-      .replace(/--accent:\s*[^;]+;/, "--accent: #ffe2a1;")
-      .replace(/--surface:\s*[^;]+;/, "--surface: #326f78;");
+      .replace(/--accent:\s*[^;]+;/, "--accent: #0284c7;")
+      .replace(/--surface:\s*[^;]+;/, "--surface: #1e293b;");
     reply =
       "밝은 색상 예시를 적용했습니다. 입력값·단계·제작 영역은 유지했습니다.";
   } else if (/작게|크기|제목/.test(request)) {

@@ -2,19 +2,24 @@ import { useNavigate } from "@tanstack/react-router";
 import {
   buildLiveStudioOutputUrl,
   type CatalogRecord,
+  type CatalogSummary,
   cueDraftToLiveProposals,
   gridDocumentSchema,
+  gridDocumentToLiveCustomLayout,
   type HtmlPublicationSummary,
   LIVE_CAMERA_PRESETS,
   type LiveCameraPreset,
+  type LiveCustomLayout,
   type LiveFeedEvent,
   type LiveHtmlDocument,
   type LiveOutputPublish,
   type LiveProposal,
   type LiveQueueItem,
   liveHtmlDocumentSchema,
+  liveLayoutToGridDocument,
   liveOutputChannelReceiptSchema,
   type PlayoutSummary,
+  resolveLiveCameraLayout,
 } from "@webcg/contracts";
 import {
   useCallback,
@@ -84,6 +89,10 @@ export function ConnectedLiveStudio() {
 
   const [projects, setProjects] = useState<PlayoutSummary[]>([]);
   const [selectedProjectId, setSelectedProjectId] = useState("");
+  const [availableGrids, setAvailableGrids] = useState<
+    Array<{ id: string; title: string }>
+  >([]);
+  const [importingGrid, setImportingGrid] = useState(false);
   const [aiConfig, setAiConfig] = useState<CueAiConfig | null>(null);
   const [htmlAiConfig, setHtmlAiConfig] = useState<HtmlAiConfig | null>(null);
   const [templates, setTemplates] = useState<CatalogTemplate[]>([]);
@@ -161,9 +170,13 @@ export function ConnectedLiveStudio() {
         abort.signal,
         50,
       ),
+      libraryPages<CatalogSummary>(api, "/catalog/grid", abort.signal, 30),
     ])
-      .then(([native, html]) => {
+      .then(([native, html, grids]) => {
         if (abort.signal.aborted) return;
+        setAvailableGrids(
+          grids.map((g) => ({ id: g.id, title: g.title || g.id })),
+        );
         setTemplates([
           ...native
             .filter((p) => p.fieldCount > 0)
@@ -327,13 +340,16 @@ export function ConnectedLiveStudio() {
     }
   }, [api.workspace, navigate, selectedProjectId]);
 
-  // 4단계: 선택한 카메라 프리셋의 안전영역을 Pro 그리드 가이드(/catalog/grid)로 저장합니다.
+  // 4단계: 선택한 카메라 프리셋 또는 맞춤 구도의 안전영역을 Pro 그리드 가이드(/catalog/grid)로 저장합니다.
   const handleSaveAsGrid = useCallback(
-    async (preset: LiveCameraPreset) => {
+    async (
+      preset: LiveCameraPreset,
+      customLayout?: LiveCustomLayout | null,
+    ) => {
       if (!api.allowed("draft.edit")) return;
       setSavingGrid(true);
       try {
-        const spec = LIVE_CAMERA_PRESETS[preset];
+        const spec = resolveLiveCameraLayout(preset, customLayout);
         const value = {
           kind: "grid" as const,
           title: `${spec.name} 안전영역`,
@@ -344,26 +360,7 @@ export function ConnectedLiveStudio() {
           rows: 1,
           safePercent: 5,
           programId: null,
-          document: gridDocumentSchema.parse({
-            width: 1920,
-            height: 1080,
-            safe: 5,
-            showSafe: true,
-            guide: 0,
-            reference: null,
-            root: {
-              kind: "layout",
-              cells: spec.zones.map((z) => ({
-                id: z.id,
-                name: z.label,
-                kind: "area" as const,
-                x: z.x,
-                y: z.y,
-                width: z.width,
-                height: z.height,
-              })),
-            },
-          }),
+          document: liveLayoutToGridDocument(spec),
         };
         validateCatalog(
           api,
@@ -377,6 +374,33 @@ export function ConnectedLiveStudio() {
         );
       } finally {
         if (mounted.current) setSavingGrid(false);
+      }
+    },
+    [api],
+  );
+
+  // 4-1단계: Pro 그리드 가이드(/catalog/grid)에서 구도 영역을 불러와 라이브 스튜디오 안전영역에 반영합니다.
+  const handleImportGrid = useCallback(
+    async (gridId: string): Promise<LiveCustomLayout | null> => {
+      if (!gridId) return null;
+      setImportingGrid(true);
+      try {
+        const entry = validateCatalog(
+          api,
+          await api.request<CatalogRecord>(
+            `/catalog/grid/${encodeURIComponent(gridId)}`,
+          ),
+          "grid",
+        );
+        if (entry.value.kind !== "grid" || !entry.value.document) return null;
+        return gridDocumentToLiveCustomLayout(
+          entry.value.title,
+          gridDocumentSchema.parse(entry.value.document),
+        );
+      } catch {
+        return null;
+      } finally {
+        if (mounted.current) setImportingGrid(false);
       }
     },
     [api],
@@ -551,6 +575,9 @@ export function ConnectedLiveStudio() {
       onOpenPlayoutWorkspace={handleOpenPlayoutWorkspace}
       onSaveAsGrid={api.allowed("draft.edit") ? handleSaveAsGrid : undefined}
       savingGrid={savingGrid}
+      availableGrids={availableGrids}
+      onImportGrid={handleImportGrid}
+      importingGrid={importingGrid}
       simpleMenuActive={simpleMenuActive}
       onToggleSimpleMenu={handleToggleSimpleMenu}
     />

@@ -1,0 +1,63 @@
+<main class="stage" aria-label="배구 중계 스코어보드">
+  <section class="bug" data-bug>
+    <header class="bug-head">
+      <span class="league" data-field="league"></span>
+      <span class="head-right">
+        <span class="set-tag" data-field="currentSet"></span>
+        <span class="alert-tag" data-alert-tag hidden></span>
+      </span>
+    </header>
+    <div class="row" data-team="home">
+      <span class="rail rail-home" aria-hidden="true"></span>
+      <span class="code" data-field="homeCode"></span>
+      <span class="to-pips" aria-label="홈 작전타임">
+        <i class="pip" data-to="home-1"></i>
+        <i class="pip" data-to="home-2"></i>
+      </span>
+      <span class="serve" data-serve="home" aria-hidden="true">◀</span>
+      <span class="sets" data-field="homeSets"></span>
+      <strong class="pts" data-field="homePoints"></strong>
+    </div>
+    <div class="row" data-team="away">
+      <span class="rail rail-away" aria-hidden="true"></span>
+      <span class="code" data-field="awayCode"></span>
+      <span class="to-pips" aria-label="원정 작전타임">
+        <i class="pip" data-to="away-1"></i>
+        <i class="pip" data-to="away-2"></i>
+      </span>
+      <span class="serve" data-serve="away" aria-hidden="true">◀</span>
+      <span class="sets" data-field="awaySets"></span>
+      <strong class="pts" data-field="awayPoints"></strong>
+    </div>
+  </section>
+
+  <section class="summary-strap" data-step="summary">
+    <header class="sum-head">
+      <span class="sum-badge" data-field="summaryTitle"></span>
+      <span class="sum-match">
+        <span data-field="homeName"></span>
+        <em>VS</em>
+        <span data-field="awayName"></span>
+      </span>
+      <span class="sum-league" data-field="league"></span>
+    </header>
+    <div class="sum-table">
+      <div class="s-row s-cols">
+        <span>TEAM</span><span>S1</span><span>S2</span><span>S3</span><span>S4</span><span>S5</span>
+        <span class="s-div">ATK</span><span>BLK</span><span>ACE</span><span class="s-tot">SETS</span>
+      </div>
+      <div class="s-row">
+        <span class="s-team"><i class="sw sw-home"></i><b data-field="homeCode"></b></span>
+        <span data-field="hS1"></span><span data-field="hS2"></span><span data-field="hS3"></span><span data-field="hS4"></span><span data-field="hS5"></span>
+        <span class="s-div" data-field="homeAttack"></span><span data-field="homeBlock"></span><span data-field="homeAce"></span>
+        <strong class="s-tot" data-field="homeSets"></strong>
+      </div>
+      <div class="s-row">
+        <span class="s-team"><i class="sw sw-away"></i><b data-field="awayCode"></b></span>
+        <span data-field="aS1"></span><span data-field="aS2"></span><span data-field="aS3"></span><span data-field="aS4"></span><span data-field="aS5"></span>
+        <span class="s-div" data-field="awayAttack"></span><span data-field="awayBlock"></span><span data-field="awayAce"></span>
+        <strong class="s-tot" data-field="awaySets"></strong>
+      </div>
+    </div>
+  </section>
+</main>

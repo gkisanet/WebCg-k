@@ -1,12 +1,16 @@
 import { useNavigate } from "@tanstack/react-router";
 import {
   buildLiveStudioOutputUrl,
-  LIVE_CAMERA_PRESETS,
+  gridDocumentSchema,
+  gridDocumentToLiveCustomLayout,
   type LiveCameraPreset,
+  type LiveCustomLayout,
   type LiveHtmlDocument,
   type LiveQueueItem,
+  liveLayoutToGridDocument,
+  resolveLiveCameraLayout,
 } from "@webcg/contracts";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { tr, useLocale } from "../../i18n";
 import { allowed, pageById } from "../../model";
 import { pages } from "../../shell/navigation-catalog";
@@ -43,6 +47,10 @@ export function ReferenceLiveStudio() {
   const [obsUrl, setObsUrl] = useState("");
   const simpleMenu =
     menu.hidden.includes("newsroom") && menu.hidden.includes("review");
+  const availableGrids = useMemo(
+    () => data.grids.slice(0, 20).map((g) => ({ id: g.id, title: g.title })),
+    [data.grids],
+  );
 
   if (page && !allowed(page, person)) {
     return <Missing denied />;
@@ -104,8 +112,21 @@ export function ReferenceLiveStudio() {
           });
         });
       }}
-      onSaveAsGrid={(preset: LiveCameraPreset) => {
-        const spec = LIVE_CAMERA_PRESETS[preset];
+      availableGrids={availableGrids}
+      onImportGrid={async (gridId: string) => {
+        const found = data.grids.find((g) => g.id === gridId);
+        if (!found) return null;
+        return gridDocumentToLiveCustomLayout(
+          found.title,
+          gridDocumentSchema.parse(found.grid),
+        );
+      }}
+      onSaveAsGrid={(
+        preset: LiveCameraPreset,
+        customLayout?: LiveCustomLayout | null,
+      ) => {
+        const spec = resolveLiveCameraLayout(preset, customLayout);
+        const gridDoc = liveLayoutToGridDocument(spec);
         update((draft) => {
           draft.grids.unshift({
             id: newId(),
@@ -116,26 +137,7 @@ export function ReferenceLiveStudio() {
             status: "초안",
             detail: spec.description,
             variant: 0,
-            grid: {
-              width: 1920,
-              height: 1080,
-              safe: 5,
-              showSafe: true,
-              guide: 0,
-              reference: null,
-              root: {
-                kind: "layout",
-                cells: spec.zones.map((z) => ({
-                  id: z.id,
-                  name: z.label,
-                  kind: "area",
-                  x: z.x,
-                  y: z.y,
-                  width: z.width,
-                  height: z.height,
-                })),
-              },
-            },
+            grid: gridDoc,
           });
         });
       }}

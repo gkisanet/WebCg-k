@@ -6,15 +6,20 @@ import {
   cueDraftToLiveProposals,
   findLiveHtmlSecurityIssue,
   generateLocalLiveProposals,
+  gridDocumentSchema,
+  gridDocumentToLiveCustomLayout,
   isYouTubeQuestion,
   LIVE_CAMERA_PRESETS,
   LIVE_HTML_MOTION_STYLES,
+  liveCustomLayoutSchema,
   liveFeedEventSchema,
+  liveLayoutToGridDocument,
   liveOutputPublishSchema,
   liveOutputStateSchema,
   liveProposalImportSchema,
   parseYouTubeChatLines,
   parseYouTubeVideoId,
+  resolveLiveCameraLayout,
   synthesizeLiveHtmlDocument,
   youtubeLiveMessageSchema,
   youtubeMessagesToLiveProposals,
@@ -408,5 +413,144 @@ describe("live-studio contracts & proposal pipeline", () => {
     expect(prompt).toContain("1690×173px");
     expect(prompt).toContain("블랙홀 사건의 지평선");
     expect(prompt).toContain("WebCG Preview");
+  });
+
+  it("supports 5 camera presets, custom layout bounds, grid round-trip, and multi-layer output state", () => {
+    expect(Object.keys(LIVE_CAMERA_PRESETS)).toEqual([
+      "solo-talk",
+      "two-shot",
+      "slide-host",
+      "panel-three",
+      "sports-wide",
+    ]);
+
+    const custom = liveCustomLayoutSchema.parse({
+      name: "스튜디오 맞춤 2분할",
+      zones: [
+        {
+          id: "top",
+          zone: "top",
+          label: "상단 버그",
+          x: 0.05,
+          y: 0.05,
+          width: 0.3,
+          height: 0.08,
+        },
+        {
+          id: "lower",
+          zone: "lower",
+          label: "하단 애스턴",
+          x: 0.05,
+          y: 0.78,
+          width: 0.85,
+          height: 0.16,
+        },
+      ],
+      speakerMasks: [
+        {
+          id: "s1",
+          label: "좌측 진행자",
+          x: 0.1,
+          y: 0.18,
+          width: 0.3,
+          height: 0.55,
+        },
+      ],
+    });
+    expect(() =>
+      liveCustomLayoutSchema.parse({
+        ...custom,
+        zones: [
+          {
+            id: "bad",
+            zone: "lower",
+            label: "overflow",
+            x: 0.8,
+            y: 0.8,
+            width: 0.3,
+            height: 0.15,
+          },
+        ],
+      }),
+    ).toThrow();
+
+    const resolved = resolveLiveCameraLayout("two-shot", custom);
+    expect(resolved.isCustom).toBe(true);
+    expect(resolved.name).toBe("스튜디오 맞춤 2분할");
+
+    const gridDoc = liveLayoutToGridDocument(resolved);
+    expect(gridDocumentSchema.parse(gridDoc).root.cells).toHaveLength(2);
+    const roundTripped = gridDocumentToLiveCustomLayout(
+      "스튜디오 맞춤 2분할",
+      gridDoc,
+      "two-shot",
+    );
+    expect(roundTripped.zones[0]?.zone).toBe("top");
+    expect(roundTripped.zones[1]?.zone).toBe("lower");
+
+    const synth = synthesizeLiveHtmlDocument({
+      cameraPreset: "two-shot",
+      customLayout: custom,
+      zone: "lower",
+      kind: "lower-third",
+      styleTheme: "studio-dark",
+      headline: "Dr. Elena Vance",
+      subtext: "Chief Energy Economist",
+      badge: "LIVE · LONDON",
+      revision: "rev-custom-1",
+    });
+    expect(synth.css).toContain("background: transparent");
+    expect(synth.css).toContain("border-radius: 2px");
+    expect(synth.layout.grid.root.cells).toHaveLength(2);
+
+    const multiLayerPublish = liveOutputPublishSchema.parse({
+      cameraPreset: "panel-three",
+      customLayout: custom,
+      styleTheme: "studio-dark",
+      action: "take",
+      card: {
+        id: "c-lower",
+        kind: "lower-third",
+        zone: "lower",
+        headline: "Dr. Elena Vance",
+        subtext: "Oxford Institute",
+        badge: "GUEST",
+      },
+      layers: {
+        top: {
+          id: "c-top",
+          kind: "chapter",
+          zone: "top",
+          headline: "SPECIAL DEBATE · LONDON",
+          subtext: "",
+          badge: "LIVE",
+        },
+        side: {
+          id: "c-side",
+          kind: "data-card",
+          zone: "side",
+          headline: "945 TWh by 2030",
+          subtext: "IEA Forecast",
+          badge: "DATA",
+        },
+        lower: {
+          id: "c-lower",
+          kind: "lower-third",
+          zone: "lower",
+          headline: "Dr. Elena Vance",
+          subtext: "Oxford Institute",
+          badge: "GUEST",
+        },
+      },
+    });
+    const parsedState = liveOutputStateSchema.parse({
+      channelId: "a".repeat(32),
+      revision: 3,
+      ...multiLayerPublish,
+      updatedAt: now,
+    });
+    expect(parsedState.layers?.top?.badge).toBe("LIVE");
+    expect(parsedState.layers?.side?.zone).toBe("side");
+    expect(parsedState.layers?.lower?.headline).toBe("Dr. Elena Vance");
   });
 });

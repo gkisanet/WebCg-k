@@ -12,7 +12,83 @@ export function htmlControlExample(
   if (kind === "scoreboard")
     return {
       ...doc,
-      html: '<article class="graphic"><span class="eyebrow" data-field="round"></span><h1><span data-field="home"></span> : <span data-field="away"></span></h1><p class="result">경기 종료</p></article>',
+      html: `<article class="graphic match-bug" aria-label="경기 스코어보드">
+  <span class="bug-tag">LIVE SCORE</span>
+  <span class="bug-round" data-field="round"></span>
+  <div class="score-strip">
+    <span class="club">HOME</span>
+    <strong class="score-num" data-field="home"></strong>
+    <span class="colon">:</span>
+    <strong class="score-num" data-field="away"></strong>
+    <span class="club">AWAY</span>
+  </div>
+  <p class="result" hidden>경기 종료</p>
+</article>`,
+      css: `:host { --accent: #c8102e; --away: #1d4ed8; --surface: #0b0f17; --ivory: #f4f1ea; }
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; height: 100%; background: transparent; font-family: 'WebCG Preview', sans-serif; }
+.match-bug {
+  position: absolute;
+  left: 5%;
+  bottom: 7%;
+  display: inline-flex;
+  align-items: stretch;
+  border-radius: 2px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+  font-variant-numeric: tabular-nums;
+}
+.bug-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 1.1cqw;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: clamp(11px, 1.5cqh, 16px);
+  font-weight: 800;
+  letter-spacing: 0.09em;
+}
+.bug-round {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 1cqw;
+  background: #172030;
+  color: #e2e8f0;
+  font-size: clamp(11px, 1.5cqh, 16px);
+  font-weight: 700;
+}
+.score-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9cqw;
+  padding: 1.1cqh 1.6cqw;
+  background: var(--surface);
+  color: #f8fafc;
+}
+.club {
+  font-size: clamp(12px, 1.7cqh, 20px);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #cbd5e1;
+}
+.score-num {
+  font-size: clamp(20px, 3.2cqh, 38px);
+  font-weight: 800;
+  line-height: 1;
+  color: #ffffff;
+}
+.colon { color: rgba(255, 255, 255, 0.45); font-size: clamp(16px, 2.4cqh, 26px); }
+.result {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 1.2cqw;
+  background: var(--ivory);
+  color: #111827;
+  font-size: clamp(11px, 1.5cqh, 16px);
+  font-weight: 800;
+}
+.result[hidden] { display: none; }`,
       fields: [
         { id: "home", key: "home", label: "홈 점수", type: "number" },
         { id: "away", key: "away", label: "원정 점수", type: "number" },
@@ -75,7 +151,61 @@ export default (graphic) => {
     };
   return {
     ...doc,
-    html: '<article class="graphic"><span class="eyebrow">DEBATE TIMER</span><h1 class="clock">01:00</h1><p data-field="speaker"></p></article>',
+    html: `<article class="graphic debate-clock" aria-label="토론 발언 타이머">
+  <span class="clock-bar" aria-hidden="true"></span>
+  <div class="clock-copy">
+    <span class="eyebrow">DEBATE · SPEAKING TIME</span>
+    <p class="speaker-line" data-field="speaker"></p>
+  </div>
+  <h1 class="clock">01:00</h1>
+</article>`,
+    css: `:host { --accent: #c8102e; --surface: #0b0f17; --ivory: #f4f1ea; }
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; height: 100%; background: transparent; font-family: 'WebCG Preview', sans-serif; }
+.debate-clock {
+  position: absolute;
+  left: 5%;
+  bottom: 7%;
+  display: inline-flex;
+  align-items: stretch;
+  background: var(--surface);
+  color: #f8fafc;
+  border-radius: 2px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+  font-variant-numeric: tabular-nums;
+}
+.clock-bar { width: 6px; background: var(--accent); flex-shrink: 0; }
+.clock-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.35cqh;
+  padding: 1.1cqh 1.8cqw;
+}
+.eyebrow {
+  color: #94a3b8;
+  font-size: clamp(10px, 1.35cqh, 15px);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+.speaker-line {
+  margin: 0;
+  font-size: clamp(14px, 2.2cqh, 24px);
+  font-weight: 700;
+  color: #ffffff;
+}
+.clock {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 1.8cqw;
+  background: var(--ivory);
+  color: #111827;
+  font-size: clamp(22px, 3.6cqh, 40px);
+  font-weight: 800;
+  line-height: 1;
+}`,
     fields: [
       {
         id: "speaker",

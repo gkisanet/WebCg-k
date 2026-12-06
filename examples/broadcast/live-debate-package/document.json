@@ -1,0 +1,306 @@
+{
+  "revision": "live-debate-package-r1",
+  "layout": {
+    "sourceId": null,
+    "sourceTitle": "전체 화면",
+    "sourceSignature": "",
+    "sourceDraft": false,
+    "grid": {
+      "width": 1920,
+      "height": 1080,
+      "root": {
+        "kind": "layout",
+        "cells": [
+          {
+            "id": "root",
+            "name": "전체 화면",
+            "kind": "area",
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1
+          }
+        ]
+      },
+      "safe": 5,
+      "showSafe": true,
+      "guide": 0,
+      "reference": null
+    },
+    "selectedIds": [
+      "root"
+    ],
+    "mode": "combined"
+  },
+  "html": "<main class=\"stage\" aria-label=\"라이브 대담 방송 자막 패키지\">\n  <header class=\"bug-tl\" data-bug=\"live\">\n    <span class=\"bug-live\" data-field=\"liveTag\"></span>\n    <span class=\"bug-loc\" data-field=\"location\"></span>\n  </header>\n  <aside class=\"bug-tr\" data-bug=\"network\">\n    <span data-field=\"networkBug\"></span>\n  </aside>\n\n  <!-- Step 1: Speaker Name Strap (Aston) + Topic Bar -->\n  <section class=\"step-layer\" data-step=\"aston\">\n    <div class=\"lower-third\">\n      <div class=\"aston\">\n        <h1 class=\"aston-name\" data-field=\"speakerName\"></h1>\n        <p class=\"aston-role\" data-field=\"speakerRole\"></p>\n      </div>\n      <div class=\"topic-bar\">\n        <span class=\"topic-kicker\" data-field=\"topicKicker\"></span>\n        <span class=\"topic-headline\" data-field=\"topicHeadline\"></span>\n        <span class=\"topic-time\" data-field=\"clockText\"></span>\n      </div>\n    </div>\n  </section>\n\n  <!-- Step 2: Over-The-Shoulder (OTS) Context & Data Comparison -->\n  <section class=\"step-layer\" data-step=\"ots\">\n    <aside class=\"ots-card\" aria-label=\"배경 데이터 카드\">\n      <div class=\"ots-head\">\n        <span class=\"ots-kicker\" data-field=\"otsKicker\"></span>\n        <span class=\"ots-tag\" data-field=\"otsTag\"></span>\n      </div>\n      <h2 class=\"ots-title\" data-field=\"otsTitle\"></h2>\n      <div class=\"ots-bars\">\n        <div class=\"ots-row\">\n          <div class=\"ots-row-meta\">\n            <span data-field=\"metricALabel\"></span>\n            <strong data-field=\"metricAValue\"></strong>\n          </div>\n          <div class=\"ots-track\"><span class=\"ots-fill ots-fill-a\"></span></div>\n        </div>\n        <div class=\"ots-row\">\n          <div class=\"ots-row-meta\">\n            <span data-field=\"metricBLabel\"></span>\n            <strong class=\"ots-em\" data-field=\"metricBValue\"></strong>\n          </div>\n          <div class=\"ots-track\"><span class=\"ots-fill ots-fill-b\"></span></div>\n        </div>\n      </div>\n      <p class=\"ots-notes\" data-field=\"otsNotes\"></p>\n      <p class=\"ots-source\" data-field=\"otsSource\"></p>\n    </aside>\n    <div class=\"lower-third\">\n      <div class=\"topic-bar\">\n        <span class=\"topic-kicker\" data-field=\"otsBarKicker\"></span>\n        <span class=\"topic-headline\" data-field=\"otsBarHeadline\"></span>\n        <span class=\"topic-time\" data-field=\"clockText\"></span>\n      </div>\n    </div>\n  </section>\n\n  <!-- Step 3: Two-Shot Pull-Quote Graphic -->\n  <section class=\"step-layer\" data-step=\"quote\">\n    <div class=\"two-locators\">\n      <span class=\"mini-id\" data-field=\"locatorLeft\"></span>\n      <span class=\"mini-id\" data-field=\"locatorRight\"></span>\n    </div>\n    <div class=\"lower-third\">\n      <blockquote class=\"quote-plate\">\n        <p class=\"quote-text\" data-field=\"quoteText\"></p>\n        <footer class=\"quote-attr\" data-field=\"quoteAttr\"></footer>\n      </blockquote>\n    </div>\n  </section>\n\n  <!-- Step 4: Live Viewer Q&A Strap -->\n  <section class=\"step-layer\" data-step=\"qa\">\n    <div class=\"two-locators\">\n      <span class=\"mini-id\" data-field=\"locatorLeft\"></span>\n      <span class=\"mini-id\" data-field=\"locatorRight\"></span>\n    </div>\n    <div class=\"lower-third\">\n      <div class=\"qa-plate\">\n        <span class=\"qa-badge\" data-field=\"qaBadge\"></span>\n        <div class=\"qa-body\">\n          <p class=\"qa-question\" data-field=\"qaQuestion\"></p>\n          <span class=\"qa-from\" data-field=\"qaFrom\"></span>\n        </div>\n      </div>\n    </div>\n  </section>\n</main>",
+  "css": ":host {\n  --crimson: #b80000;\n  --obsidian: rgba(11, 14, 20, 0.96);\n  --charcoal: rgba(18, 22, 30, 0.94);\n  --paper: #f4f3ee;\n  --ink: #111316;\n  --gold: #d4a73d;\n  --rule: rgba(255, 255, 255, 0.14);\n  font-family: 'WebCG Preview', sans-serif;\n}\n* { box-sizing: border-box; margin: 0; padding: 0; }\nhtml, body { width: 100%; height: 100%; background: transparent; overflow: hidden; }\n.stage {\n  position: relative;\n  width: 100%;\n  height: 100%;\n  font-variant-numeric: tabular-nums;\n}\n.stage[data-palette=\"cobalt\"] { --crimson: #1d4ed8; }\n.stage[data-palette=\"amber\"] { --crimson: #b45309; }\n\n.bug-tl {\n  position: absolute;\n  top: 5.2%;\n  left: 4.8%;\n  display: inline-flex;\n  align-items: stretch;\n  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.36);\n}\n.bug-tl[hidden], .bug-tr[hidden] { display: none !important; }\n.bug-live {\n  background: var(--crimson);\n  color: #ffffff;\n  font-size: 20px;\n  font-weight: 800;\n  letter-spacing: 0.1em;\n  padding: 9px 18px;\n}\n.bug-loc {\n  background: var(--paper);\n  color: var(--ink);\n  font-size: 19px;\n  font-weight: 800;\n  letter-spacing: 0.06em;\n  padding: 9px 20px;\n}\n.bug-tr {\n  position: absolute;\n  top: 5.2%;\n  right: 4.8%;\n  background: var(--obsidian);\n  border-top: 3px solid var(--crimson);\n  color: #f8fafc;\n  font-size: 18px;\n  font-weight: 800;\n  letter-spacing: 0.12em;\n  padding: 9px 20px;\n  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.36);\n}\n\n.step-layer { position: absolute; inset: 0; pointer-events: none; }\n.step-layer[hidden] { display: none !important; }\n\n.lower-third {\n  position: absolute;\n  left: 4.8%;\n  right: 4.8%;\n  bottom: 5.8%;\n  display: flex;\n  flex-direction: column;\n  align-items: flex-start;\n  gap: 8px;\n}\n.aston {\n  background: var(--obsidian);\n  border-left: 8px solid var(--crimson);\n  padding: 16px 34px 18px 26px;\n  min-width: 640px;\n  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);\n}\n.aston-name {\n  color: #ffffff;\n  font-size: 46px;\n  font-weight: 800;\n  letter-spacing: -0.02em;\n  line-height: 1.12;\n}\n.aston-role {\n  margin-top: 6px;\n  color: #e2e8f0;\n  font-size: 24px;\n  font-weight: 500;\n  line-height: 1.25;\n}\n.topic-bar {\n  width: 100%;\n  display: flex;\n  align-items: stretch;\n  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);\n}\n.topic-kicker {\n  background: var(--crimson);\n  color: #ffffff;\n  font-size: 21px;\n  font-weight: 800;\n  letter-spacing: 0.08em;\n  padding: 14px 24px;\n  white-space: nowrap;\n  display: inline-flex;\n  align-items: center;\n}\n.topic-headline {\n  flex: 1;\n  background: var(--paper);\n  color: var(--ink);\n  font-size: 25px;\n  font-weight: 700;\n  padding: 14px 26px;\n  display: inline-flex;\n  align-items: center;\n}\n.topic-time {\n  background: var(--obsidian);\n  color: #f8fafc;\n  font-size: 22px;\n  font-weight: 700;\n  letter-spacing: 0.05em;\n  padding: 14px 22px;\n  white-space: nowrap;\n  display: inline-flex;\n  align-items: center;\n  border-left: 1px solid var(--rule);\n}\n\n.ots-card {\n  position: absolute;\n  top: 14.5%;\n  right: 4.8%;\n  width: 37%;\n  background: var(--obsidian);\n  border-top: 6px solid var(--crimson);\n  color: #f8fafc;\n  padding: 26px 28px;\n  display: flex;\n  flex-direction: column;\n  gap: 18px;\n  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);\n}\n.ots-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  padding-bottom: 12px;\n  border-bottom: 1px solid var(--rule);\n}\n.ots-kicker {\n  font-size: 17px;\n  font-weight: 800;\n  letter-spacing: 0.1em;\n  color: #cbd5e1;\n}\n.ots-tag {\n  background: var(--crimson);\n  color: #ffffff;\n  font-size: 16px;\n  font-weight: 800;\n  letter-spacing: 0.08em;\n  padding: 5px 12px;\n}\n.ots-title {\n  font-size: 32px;\n  font-weight: 800;\n  line-height: 1.2;\n  color: #ffffff;\n}\n.ots-bars {\n  display: flex;\n  flex-direction: column;\n  gap: 16px;\n}\n.ots-row { display: flex; flex-direction: column; gap: 7px; }\n.ots-row-meta {\n  display: flex;\n  justify-content: space-between;\n  align-items: baseline;\n  font-size: 20px;\n  color: #e2e8f0;\n}\n.ots-row-meta strong { font-size: 22px; font-weight: 800; color: #ffffff; }\n.ots-row-meta strong.ots-em { color: #fca5a5; }\n.ots-track {\n  width: 100%;\n  height: 14px;\n  background: rgba(255, 255, 255, 0.12);\n  overflow: hidden;\n}\n.ots-fill { display: block; height: 100%; transform-origin: left center; }\n.ots-fill-a { width: 44%; background: #64748b; }\n.ots-fill-b { width: 100%; background: var(--crimson); }\n.ots-notes {\n  font-size: 19px;\n  line-height: 1.48;\n  color: #e2e8f0;\n  white-space: pre-line;\n  padding-top: 10px;\n  border-top: 1px solid var(--rule);\n}\n.ots-source {\n  font-size: 16px;\n  color: #94a3b8;\n  letter-spacing: 0.02em;\n}\n\n.two-locators {\n  position: absolute;\n  left: 4.8%;\n  right: 4.8%;\n  bottom: 24.5%;\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n}\n.mini-id {\n  background: var(--obsidian);\n  border-left: 5px solid var(--crimson);\n  color: #f8fafc;\n  font-size: 19px;\n  font-weight: 800;\n  letter-spacing: 0.06em;\n  padding: 8px 18px;\n  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36);\n}\n.quote-plate {\n  width: 100%;\n  background: var(--paper);\n  border-left: 10px solid var(--crimson);\n  color: var(--ink);\n  padding: 22px 34px;\n  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);\n}\n.quote-text {\n  font-size: 36px;\n  font-weight: 800;\n  line-height: 1.24;\n  letter-spacing: -0.015em;\n}\n.quote-attr {\n  margin-top: 10px;\n  font-size: 20px;\n  font-weight: 700;\n  letter-spacing: 0.06em;\n  color: #475569;\n}\n\n.qa-plate {\n  width: 100%;\n  display: flex;\n  align-items: stretch;\n  background: var(--obsidian);\n  border-top: 4px solid var(--gold);\n  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.44);\n}\n.qa-badge {\n  background: var(--crimson);\n  color: #ffffff;\n  font-size: 22px;\n  font-weight: 800;\n  letter-spacing: 0.09em;\n  padding: 22px 30px;\n  display: inline-flex;\n  align-items: center;\n  white-space: nowrap;\n}\n.qa-body {\n  flex: 1;\n  padding: 18px 30px;\n  display: flex;\n  flex-direction: column;\n  justify-content: center;\n  gap: 8px;\n}\n.qa-question {\n  color: #ffffff;\n  font-size: 31px;\n  font-weight: 700;\n  line-height: 1.26;\n}\n.qa-from {\n  color: var(--gold);\n  font-size: 19px;\n  font-weight: 700;\n  letter-spacing: 0.06em;\n}\n@media (prefers-reduced-motion: reduce) {\n  * { animation: none !important; transition: none !important; }\n}",
+  "js": "export default (graphic) => {\n  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;\n  const applyState = ({ data }) => {\n    for (const { root } of graphic.targets) {\n      const stage = root.querySelector('.stage');\n      if (stage) stage.dataset.palette = String(data.palette || 'crimson');\n      const liveBug = root.querySelector('[data-bug=\"live\"]');\n      if (liveBug) liveBug.hidden = data.showLiveBug === false;\n      const netBug = root.querySelector('[data-bug=\"network\"]');\n      if (netBug) netBug.hidden = data.showNetworkBug === false;\n      const pctA = Math.max(5, Math.min(100, Number(data.metricAPercent) || 44));\n      const pctB = Math.max(5, Math.min(100, Number(data.metricBPercent) || 100));\n      const fillA = root.querySelector('.ots-fill-a');\n      const fillB = root.querySelector('.ots-fill-b');\n      if (fillA) fillA.style.width = pctA + '%';\n      if (fillB) fillB.style.width = pctB + '%';\n    }\n  };\n  const wipe = async ({ data, step, signal }, leaving = false) => {\n    applyState({ data });\n    if (reduced()) return;\n    const jobs = [];\n    for (const { root } of graphic.targets) {\n      const active = root.querySelector('[data-step=\"' + step + '\"]') || root.querySelector('.stage');\n      if (!active) continue;\n      const targets = active.querySelectorAll('.aston, .topic-bar, .ots-card, .quote-plate, .qa-plate');\n      for (const el of targets) {\n        const anim = el.animate(\n          leaving\n            ? [{ opacity: 1, clipPath: 'inset(0 0% 0 0)' }, { opacity: 0, clipPath: 'inset(0 0 0 100%)' }]\n            : [{ opacity: 0, clipPath: 'inset(0 100% 0 0)' }, { opacity: 1, clipPath: 'inset(0 0% 0 0)' }],\n          { duration: leaving ? 220 : 340, easing: leaving ? 'cubic-bezier(0.4, 0, 1, 1)' : 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'both' }\n        );\n        const onAbort = () => anim.cancel();\n        signal?.addEventListener('abort', onAbort, { once: true });\n        jobs.push(anim.finished.catch(() => {}).finally(() => signal?.removeEventListener('abort', onAbort)));\n      }\n    }\n    await Promise.all(jobs);\n  };\n  const cancelAll = () => {\n    for (const { root } of graphic.targets) {\n      for (const el of root.querySelectorAll('.aston, .topic-bar, .ots-card, .quote-plate, .qa-plate')) {\n        for (const a of el.getAnimations()) a.cancel();\n      }\n    }\n  };\n  return {\n    prepare: applyState,\n    settle(ctx) { cancelAll(); applyState(ctx); },\n    show: (ctx) => wipe(ctx, false),\n    goto: (ctx) => wipe(ctx, false),\n    update: applyState,\n    out: (ctx) => wipe(ctx, true),\n    dispose: cancelAll,\n  };\n};",
+  "fields": [
+    {
+      "id": "liveTag",
+      "key": "liveTag",
+      "label": "라이브 배지",
+      "type": "text"
+    },
+    {
+      "id": "location",
+      "key": "location",
+      "label": "현장 위치",
+      "type": "text"
+    },
+    {
+      "id": "networkBug",
+      "key": "networkBug",
+      "label": "채널 버그",
+      "type": "text"
+    },
+    {
+      "id": "speakerName",
+      "key": "speakerName",
+      "label": "출연자 이름",
+      "type": "text"
+    },
+    {
+      "id": "speakerRole",
+      "key": "speakerRole",
+      "label": "출연자 직함",
+      "type": "text"
+    },
+    {
+      "id": "topicKicker",
+      "key": "topicKicker",
+      "label": "주제 키커",
+      "type": "text"
+    },
+    {
+      "id": "topicHeadline",
+      "key": "topicHeadline",
+      "label": "주제 헤드라인",
+      "type": "text"
+    },
+    {
+      "id": "clockText",
+      "key": "clockText",
+      "label": "방송 시각",
+      "type": "text"
+    },
+    {
+      "id": "otsKicker",
+      "key": "otsKicker",
+      "label": "OTS 상단 라벨",
+      "type": "text"
+    },
+    {
+      "id": "otsTag",
+      "key": "otsTag",
+      "label": "OTS 태그",
+      "type": "text"
+    },
+    {
+      "id": "otsTitle",
+      "key": "otsTitle",
+      "label": "OTS 제목",
+      "type": "text"
+    },
+    {
+      "id": "metricALabel",
+      "key": "metricALabel",
+      "label": "지표 A 라벨",
+      "type": "text"
+    },
+    {
+      "id": "metricAValue",
+      "key": "metricAValue",
+      "label": "지표 A 값",
+      "type": "text"
+    },
+    {
+      "id": "metricAPercent",
+      "key": "metricAPercent",
+      "label": "지표 A 막대(%)",
+      "type": "number"
+    },
+    {
+      "id": "metricBLabel",
+      "key": "metricBLabel",
+      "label": "지표 B 라벨",
+      "type": "text"
+    },
+    {
+      "id": "metricBValue",
+      "key": "metricBValue",
+      "label": "지표 B 값",
+      "type": "text"
+    },
+    {
+      "id": "metricBPercent",
+      "key": "metricBPercent",
+      "label": "지표 B 막대(%)",
+      "type": "number"
+    },
+    {
+      "id": "otsNotes",
+      "key": "otsNotes",
+      "label": "OTS 요약",
+      "type": "multiline"
+    },
+    {
+      "id": "otsSource",
+      "key": "otsSource",
+      "label": "OTS 출처",
+      "type": "text"
+    },
+    {
+      "id": "otsBarKicker",
+      "key": "otsBarKicker",
+      "label": "OTS 하단 키커",
+      "type": "text"
+    },
+    {
+      "id": "otsBarHeadline",
+      "key": "otsBarHeadline",
+      "label": "OTS 하단 헤드라인",
+      "type": "text"
+    },
+    {
+      "id": "locatorLeft",
+      "key": "locatorLeft",
+      "label": "좌측 출연자 표기",
+      "type": "text"
+    },
+    {
+      "id": "locatorRight",
+      "key": "locatorRight",
+      "label": "우측 출연자 표기",
+      "type": "text"
+    },
+    {
+      "id": "quoteText",
+      "key": "quoteText",
+      "label": "핵심 인용구",
+      "type": "text"
+    },
+    {
+      "id": "quoteAttr",
+      "key": "quoteAttr",
+      "label": "인용 출처",
+      "type": "text"
+    },
+    {
+      "id": "qaBadge",
+      "key": "qaBadge",
+      "label": "Q&A 배지",
+      "type": "text"
+    },
+    {
+      "id": "qaQuestion",
+      "key": "qaQuestion",
+      "label": "시청자 질문",
+      "type": "text"
+    },
+    {
+      "id": "qaFrom",
+      "key": "qaFrom",
+      "label": "질문자 소속",
+      "type": "text"
+    },
+    {
+      "id": "palette",
+      "key": "palette",
+      "label": "시그널 컬러",
+      "type": "select",
+      "options": [
+        "crimson",
+        "cobalt",
+        "amber"
+      ]
+    },
+    {
+      "id": "showLiveBug",
+      "key": "showLiveBug",
+      "label": "좌상단 LIVE 버그",
+      "type": "boolean"
+    },
+    {
+      "id": "showNetworkBug",
+      "key": "showNetworkBug",
+      "label": "우상단 채널 버그",
+      "type": "boolean"
+    }
+  ],
+  "values": {
+    "liveTag": "LIVE",
+    "location": "LONDON · STUDIO A",
+    "networkBug": "GLOBAL FORUM",
+    "speakerName": "Dr. Elena Vance",
+    "speakerRole": "Chief Energy Economist, Oxford Institute",
+    "topicKicker": "SPECIAL DEBATE",
+    "topicHeadline": "Can National Power Grids Keep Up With 2030 AI Data Centers?",
+    "clockText": "19:04 GMT",
+    "otsKicker": "BACKGROUND · CONTEXT",
+    "otsTag": "IEA FORECAST",
+    "otsTitle": "Global Data Center Power Demand",
+    "metricALabel": "2024 Actual",
+    "metricAValue": "415 TWh",
+    "metricAPercent": 44,
+    "metricBLabel": "2030 Projected",
+    "metricBValue": "945 TWh (+128%)",
+    "metricBPercent": 100,
+    "otsNotes": "• Roughly equivalent to Japan's annual electricity consumption\n• Grid interconnection queues average 4–6 years in EU/US",
+    "otsSource": "Source: International Energy Agency (IEA)",
+    "otsBarKicker": "AI & POWER GRIDS",
+    "otsBarHeadline": "Power infrastructure investment lags behind hyperscale AI cluster buildouts",
+    "locatorLeft": "DR. ELENA VANCE · OXFORD",
+    "locatorRight": "MARCUS CHEN · NORTHGRID",
+    "quoteText": "“Grid transmission—not power generation—is the real 2027 bottleneck.”",
+    "quoteAttr": "DR. ELENA VANCE · CHIEF ENERGY ECONOMIST, OXFORD INSTITUTE",
+    "qaBadge": "VIEWER Q&A",
+    "qaQuestion": "“Will household tariffs end up subsidizing hyperscale AI campuses?”",
+    "qaFrom": "ASKED BY M. ALVAREZ · BERLIN, GERMANY",
+    "palette": "crimson",
+    "showLiveBug": true,
+    "showNetworkBug": true
+  },
+  "steps": [
+    {
+      "id": "aston",
+      "label": "01 출연자 애스턴"
+    },
+    {
+      "id": "ots",
+      "label": "02 OTS 데이터"
+    },
+    {
+      "id": "quote",
+      "label": "03 핵심 인용"
+    },
+    {
+      "id": "qa",
+      "label": "04 시청자 Q&A"
+    }
+  ],
+  "controls": [
+    {
+      "id": "palette-choice",
+      "label": "시그널 색",
+      "kind": "choice",
+      "fieldId": "palette"
+    },
+    {
+      "id": "showLiveBug-toggle",
+      "label": "LIVE 버그",
+      "kind": "toggle",
+      "fieldId": "showLiveBug"
+    },
+    {
+      "id": "showNetworkBug-toggle",
+      "label": "채널 버그",
+      "kind": "toggle",
+      "fieldId": "showNetworkBug"
+    }
+  ],
+  "playoutMotion": {
+    "in": true,
+    "out": true
+  }
+}

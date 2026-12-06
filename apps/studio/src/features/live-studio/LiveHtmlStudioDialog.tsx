@@ -2,14 +2,15 @@ import {
   applyLiveHtmlPatch,
   buildLiveHtmlMcpPrompt,
   defaultMotionStyleForKind,
-  LIVE_CAMERA_PRESETS,
   LIVE_HTML_MOTION_STYLES,
   type LiveCameraPreset,
+  type LiveCustomLayout,
   type LiveHtmlDocument,
   type LiveHtmlMotionStyle,
   type LiveHtmlSource,
   type LiveQueueItem,
   type LiveStyleTheme,
+  resolveLiveCameraLayout,
   synthesizeLiveHtmlDocument,
 } from "@webcg/contracts";
 import {
@@ -53,6 +54,7 @@ export function LiveHtmlStudioDialog({
   onOpenChange,
   item,
   cameraPreset,
+  customLayout,
   styleTheme,
   styleBrief,
   serverHtmlAiAvailable,
@@ -65,6 +67,7 @@ export function LiveHtmlStudioDialog({
   onOpenChange: (open: boolean) => void;
   item: LiveQueueItem | null;
   cameraPreset: LiveCameraPreset;
+  customLayout?: LiveCustomLayout | null;
   styleTheme: LiveStyleTheme;
   styleBrief: string;
   serverHtmlAiAvailable?: boolean;
@@ -122,6 +125,7 @@ export function LiveHtmlStudioDialog({
       setDraftDoc(
         synthesizeLiveHtmlDocument({
           cameraPreset,
+          customLayout,
           zone: item.zone,
           kind: item.kind,
           styleTheme,
@@ -134,12 +138,13 @@ export function LiveHtmlStudioDialog({
       );
       setSource("synthesized");
     }
-  }, [cameraPreset, item, open, styleTheme]);
+  }, [cameraPreset, customLayout, item, open, styleTheme]);
 
   const mcpPrompt = useMemo(() => {
     if (!item) return "";
     return buildLiveHtmlMcpPrompt({
       cameraPreset,
+      customLayout,
       zone: item.zone,
       styleTheme,
       styleBrief,
@@ -149,11 +154,11 @@ export function LiveHtmlStudioDialog({
       author: item.author,
       badge: item.badge,
     });
-  }, [cameraPreset, instruction, item, styleBrief, styleTheme]);
+  }, [cameraPreset, customLayout, instruction, item, styleBrief, styleTheme]);
 
   if (!item) return null;
 
-  const presetSpec = LIVE_CAMERA_PRESETS[cameraPreset];
+  const presetSpec = resolveLiveCameraLayout(cameraPreset, customLayout);
   const zoneSpec =
     presetSpec.zones.find((z) => z.zone === item.zone) ?? presetSpec.zones[0];
   const codeKb = draftDoc
@@ -167,6 +172,7 @@ export function LiveHtmlStudioDialog({
     setMotionStyle(nextStyle);
     const next = synthesizeLiveHtmlDocument({
       cameraPreset,
+      customLayout,
       zone: item.zone,
       kind: item.kind,
       styleTheme,
@@ -189,6 +195,7 @@ export function LiveHtmlStudioDialog({
       draftDoc ??
       synthesizeLiveHtmlDocument({
         cameraPreset,
+        customLayout,
         zone: item.zone,
         kind: item.kind,
         styleTheme,

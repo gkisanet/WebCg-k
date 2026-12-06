@@ -1,0 +1,47 @@
+<main class="stage" aria-label="농구 중계 스코어보드">
+  <section class="scorebar" data-bug>
+    <div class="team-block team-away">
+      <span class="kit kit-away" aria-hidden="true"></span>
+      <div class="team-meta">
+        <span class="code" data-field="awayCode"></span>
+        <span class="sub-line">
+          <span class="record" data-field="awayRecord"></span>
+          <span class="bonus" data-bonus="away" hidden>BONUS</span>
+        </span>
+      </div>
+      <strong class="pts" data-field="awayScore"></strong>
+    </div>
+
+    <div class="team-block team-home">
+      <span class="kit kit-home" aria-hidden="true"></span>
+      <div class="team-meta">
+        <span class="code" data-field="homeCode"></span>
+        <span class="sub-line">
+          <span class="record" data-field="homeRecord"></span>
+          <span class="bonus" data-bonus="home" hidden>BONUS</span>
+        </span>
+      </div>
+      <strong class="pts" data-field="homeScore"></strong>
+    </div>
+
+    <div class="clock-cluster">
+      <span class="quarter" data-field="quarter"></span>
+      <span class="game-clock" data-game-clock>04:18</span>
+      <span class="shot-clock" data-shot-clock>14</span>
+    </div>
+  </section>
+
+  <section class="stats-strap" data-step="stats">
+    <header class="stats-head">
+      <span class="st-team"><i class="sw sw-away"></i><b data-field="awayName"></b></span>
+      <span class="st-badge" data-field="statsTitle"></span>
+      <span class="st-team st-right"><b data-field="homeName"></b><i class="sw sw-home"></i></span>
+    </header>
+    <div class="st-rows">
+      <div class="st-row"><strong data-field="awayFg"></strong><span>FIELD GOALS</span><strong data-field="homeFg"></strong></div>
+      <div class="st-row"><strong data-field="awayThree"></strong><span>3-POINTERS</span><strong data-field="homeThree"></strong></div>
+      <div class="st-row"><strong data-field="awayReb"></strong><span>REBOUNDS</span><strong data-field="homeReb"></strong></div>
+      <div class="st-row"><strong data-field="awayAst"></strong><span>ASSISTS</span><strong data-field="homeAst"></strong></div>
+    </div>
+  </section>
+</main>

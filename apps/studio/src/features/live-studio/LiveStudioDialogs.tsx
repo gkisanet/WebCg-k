@@ -11,10 +11,16 @@ import {
   Copy,
   Download,
   ExternalLink,
+  Film,
+  Grid2X2,
+  Move,
+  Plus,
+  RotateCcw,
   Sparkles,
   Trash2,
   Tv,
   Upload,
+  Video,
 } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button } from "../../components/ui/button";
@@ -28,9 +34,12 @@ import {
 } from "../../components/ui/dialog";
 import { Input } from "../../components/ui/input";
 import { tr, useLocale } from "../../i18n";
+import type { ReferenceBackdropState } from "../preview-backdrop/useReferenceBackdropMedia";
 
 const ALLOWED_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
+const ALLOWED_VIDEO_TYPES = new Set(["video/mp4", "video/webm"]);
 const MAX_CAMERA_IMAGE_BYTES = 10 * 1024 * 1024;
+const MAX_CAMERA_VIDEO_BYTES = 50 * 1024 * 1024;
 
 export type ObsProjectOption = {
   id: string;
@@ -38,11 +47,24 @@ export type ObsProjectOption = {
   outlet?: string;
 };
 
+export type StudioGridOption = {
+  id: string;
+  title: string;
+};
+
 export function CameraSetupDialog({
   open,
   onOpenChange,
   cameraPreset,
   onCameraPresetChange,
+  hasCustomLayout,
+  editLayout,
+  onEditLayoutChange,
+  onAddSpeakerMask,
+  onResetCustomLayout,
+  availableGrids = [],
+  onImportGrid,
+  importingGrid = false,
   styleTheme,
   onStyleThemeChange,
   styleBrief,
@@ -50,7 +72,10 @@ export function CameraSetupDialog({
   showSafeZones,
   onShowSafeZonesChange,
   cameraImageName,
+  referenceMedia,
   onCameraImageSelect,
+  onVideoSelect,
+  onStartLiveCamera,
   onCameraImageClear,
   onSaveAsGrid,
   savingGrid,
@@ -59,6 +84,14 @@ export function CameraSetupDialog({
   onOpenChange: (open: boolean) => void;
   cameraPreset: LiveCameraPreset;
   onCameraPresetChange: (preset: LiveCameraPreset) => void;
+  hasCustomLayout?: boolean;
+  editLayout?: boolean;
+  onEditLayoutChange?: (editing: boolean) => void;
+  onAddSpeakerMask?: () => void;
+  onResetCustomLayout?: () => void;
+  availableGrids?: StudioGridOption[];
+  onImportGrid?: (gridId: string) => Promise<void> | void;
+  importingGrid?: boolean;
   styleTheme: LiveStyleTheme;
   onStyleThemeChange: (theme: LiveStyleTheme) => void;
   styleBrief: string;
@@ -66,14 +99,19 @@ export function CameraSetupDialog({
   showSafeZones: boolean;
   onShowSafeZonesChange: (show: boolean) => void;
   cameraImageName: string | null;
+  referenceMedia?: ReferenceBackdropState;
   onCameraImageSelect: (file: File) => void;
+  onVideoSelect?: (file: File) => void;
+  onStartLiveCamera?: (deviceId?: string) => Promise<boolean> | undefined;
   onCameraImageClear: () => void;
   onSaveAsGrid?: () => Promise<void> | void;
   savingGrid?: boolean;
 }) {
   useLocale();
   const fileRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLInputElement>(null);
   const [uploadError, setUploadError] = useState("");
+  const [selectedGridId, setSelectedGridId] = useState("");
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -91,9 +129,31 @@ export function CameraSetupDialog({
     onCameraImageSelect(file);
   };
 
+  const handleVideoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (!ALLOWED_VIDEO_TYPES.has(file.type)) {
+      setUploadError(tr("MP4 또는 WebM 동영상 파일만 업로드할 수 있습니다."));
+      return;
+    }
+    if (file.size > MAX_CAMERA_VIDEO_BYTES) {
+      setUploadError(tr("배경 동영상 파일은 50MB 이하만 지원합니다."));
+      return;
+    }
+    setUploadError("");
+    onVideoSelect?.(file);
+  };
+
+  const activeMediaLabel =
+    referenceMedia && referenceMedia.kind !== "none"
+      ? referenceMedia.label
+      : cameraImageName;
+  const effectiveError = uploadError || referenceMedia?.error || "";
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="ls-dialog">
+      <DialogContent className="ls-dialog ls-dialog-wide">
         <DialogHeader>
           <DialogTitle>
             <Camera size={16} aria-hidden="true" />
@@ -121,7 +181,7 @@ export function CameraSetupDialog({
                       key={id}
                       type="button"
                       className="ls-preset-card"
-                      aria-pressed={cameraPreset === id}
+                      aria-pressed={cameraPreset === id && !hasCustomLayout}
                       onClick={() => onCameraPresetChange(id)}
                     >
                       <strong>{tr(preset.name)}</strong>
@@ -135,12 +195,96 @@ export function CameraSetupDialog({
 
           <div className="ls-upload-row">
             <div>
-              <strong>{tr("스튜디오 카메라 캡처 참고 이미지")}</strong>
+              <strong>{tr("맞춤 안전 영역 · 작업공간 그리드 연동")}</strong>
               <p className="ls-muted">
-                {cameraImageName
-                  ? tr("적용 중: {{value0}}", { value0: cameraImageName })
+                {tr(
+                  "모니터에서 영역을 직접 드래그·크기 조절하거나 작업공간 그리드를 불러올 수 있습니다.",
+                )}
+              </p>
+            </div>
+            <div className="ls-upload-actions">
+              {onEditLayoutChange && (
+                <Button
+                  type="button"
+                  variant={editLayout ? "default" : "quiet"}
+                  className={editLayout ? undefined : "ui-tonal-action"}
+                  size="sm"
+                  aria-pressed={editLayout}
+                  onClick={() => {
+                    onEditLayoutChange(!editLayout);
+                    if (!editLayout) onShowSafeZonesChange(true);
+                  }}
+                >
+                  <Move size={14} aria-hidden="true" />
+                  {editLayout ? tr("모니터 편집 중") : tr("구역 직접 편집")}
+                </Button>
+              )}
+              {onAddSpeakerMask && (
+                <Button
+                  type="button"
+                  variant="quiet"
+                  size="sm"
+                  onClick={() => {
+                    onShowSafeZonesChange(true);
+                    onEditLayoutChange?.(true);
+                    onAddSpeakerMask();
+                  }}
+                >
+                  <Plus size={14} aria-hidden="true" />
+                  {tr("인물 영역 추가")}
+                </Button>
+              )}
+              {hasCustomLayout && onResetCustomLayout && (
+                <Button
+                  type="button"
+                  variant="quiet"
+                  size="sm"
+                  onClick={onResetCustomLayout}
+                >
+                  <RotateCcw size={14} aria-hidden="true" />
+                  {tr("구도 초기화")}
+                </Button>
+              )}
+            </div>
+            {availableGrids.length > 0 && onImportGrid && (
+              <div className="ls-grid-import-row">
+                <select
+                  aria-label={tr("작업공간 그리드 선택")}
+                  value={selectedGridId || availableGrids[0]?.id || ""}
+                  onChange={(e) => setSelectedGridId(e.target.value)}
+                >
+                  {availableGrids.map((g) => (
+                    <option key={g.id} value={g.id}>
+                      {g.title}
+                    </option>
+                  ))}
+                </select>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={importingGrid}
+                  onClick={() =>
+                    void onImportGrid(
+                      selectedGridId || availableGrids[0]?.id || "",
+                    )
+                  }
+                >
+                  <Grid2X2 size={14} aria-hidden="true" />
+                  {importingGrid ? tr("불러오는 중…") : tr("그리드 불러오기")}
+                </Button>
+              </div>
+            )}
+          </div>
+
+          <div className="ls-upload-row">
+            <div>
+              <strong>{tr("스튜디오 카메라 · 영상 참고 배경")}</strong>
+              <p className="ls-muted">
+                {activeMediaLabel
+                  ? tr("적용 중: {{value0}}", { value0: activeMediaLabel })
                   : tr(
-                      "실제 방송 화면 스크린샷을 올리면 자막이 출연자를 가리지 않는지 바로 확인할 수 있습니다. (브라우저 로컬 미리보기 전용)",
+                      "실제 방송 캡처 이미지, MP4/WebM 동영상 또는 실시간 카메라/OBS 가상 카메라를 배경으로 띄워 자막 배치를 검증합니다. (브라우저 로컬 미리보기 전용)",
                     )}
               </p>
             </div>
@@ -153,6 +297,14 @@ export function CameraSetupDialog({
                 aria-label={tr("카메라 캡처 파일 선택")}
                 onChange={handleFileChange}
               />
+              <input
+                ref={videoRef}
+                type="file"
+                accept="video/mp4,video/webm"
+                className="sr-only"
+                aria-label={tr("동영상 배경 파일 선택")}
+                onChange={handleVideoChange}
+              />
               <Button
                 type="button"
                 variant="quiet"
@@ -163,7 +315,31 @@ export function CameraSetupDialog({
                 <Upload size={14} aria-hidden="true" />
                 {tr("캡처 업로드")}
               </Button>
-              {cameraImageName && (
+              {onVideoSelect && (
+                <Button
+                  type="button"
+                  variant="quiet"
+                  size="sm"
+                  onClick={() => videoRef.current?.click()}
+                >
+                  <Film size={14} aria-hidden="true" />
+                  {tr("영상 루프")}
+                </Button>
+              )}
+              {onStartLiveCamera && (
+                <Button
+                  type="button"
+                  variant={
+                    referenceMedia?.kind === "camera" ? "default" : "quiet"
+                  }
+                  size="sm"
+                  onClick={() => void onStartLiveCamera()}
+                >
+                  <Video size={14} aria-hidden="true" />
+                  {tr("실시간 카메라")}
+                </Button>
+              )}
+              {activeMediaLabel && (
                 <Button
                   type="button"
                   variant="quiet"
@@ -176,9 +352,9 @@ export function CameraSetupDialog({
               )}
             </div>
           </div>
-          {uploadError && (
+          {effectiveError && (
             <p role="alert" className="ls-alert">
-              {uploadError}
+              {effectiveError}
             </p>
           )}
 

@@ -9,7 +9,7 @@ await mkdir(out, { recursive: true });
 const browser = await chromium.launch({ headless: true, args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const results = [];
 try {
-  for (const [name, entry] of [["news7-logo", "news7-grid-fit.html"], ["nuri-flight", "index.html"], ["guryong-fire", "preview.html"], ["cheongju-flood", "preview.html"]]) {
+  for (const [name, entry] of [["news7-logo", "news7-grid-fit.html"], ["nuri-flight", "index.html"]]) {
     const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
     const errors = [], external = [];
     page.on("pageerror", e => errors.push(e.message));
@@ -18,30 +18,16 @@ try {
     let stages = 1;
     if (name !== "news7-logo") {
       await page.waitForFunction(() => document.body.dataset.ready === "true", { timeout: 45_000 });
-      if (name === "guryong-fire") {
-        for (const stage of ["overview", "wind", "response"]) {
-          await page.evaluate(stage => window.guryongGraphic.stage(stage), stage);
-          await page.waitForTimeout(250);
-        }
-        stages = 3;
-      } else if (name === "cheongju-flood") {
-        for (let index = 0; index < 5; index++) {
-          await page.evaluate(index => window.cheongjuFilm.stage(index), index);
-          await page.waitForTimeout(250);
-        }
-        stages = 5;
-      } else {
-        const doc = JSON.parse(await readFile(`${root}examples/broadcast/nuri-flight/document.json`, "utf8"));
-        for (const step of doc.steps) {
-          await page.evaluate(async ({ values, step }) => {
-            const ctx = { data: { ...values, sceneStage: step.label }, step: step.id, signal: new AbortController().signal };
-            await window.nuriHooks.goto(ctx);
-            await window.nuriHooks.settle(ctx);
-          }, { values: doc.values, step });
-          await page.waitForTimeout(100);
-        }
-        stages = doc.steps.length;
+      const doc = JSON.parse(await readFile(`${root}examples/broadcast/nuri-flight/document.json`, "utf8"));
+      for (const step of doc.steps) {
+        await page.evaluate(async ({ values, step }) => {
+          const ctx = { data: { ...values, sceneStage: step.label }, step: step.id, signal: new AbortController().signal };
+          await window.nuriHooks.goto(ctx);
+          await window.nuriHooks.settle(ctx);
+        }, { values: doc.values, step });
+        await page.waitForTimeout(100);
       }
+      stages = doc.steps.length;
       const canvas = page.locator("canvas").first();
       await canvas.waitFor({ state: "visible" });
       assert(await canvas.evaluate(c => c.width > 0 && c.height > 0));

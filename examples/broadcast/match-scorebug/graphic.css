@@ -1,0 +1,179 @@
+:host {
+  --obsidian: #0b0f17;
+  --slate: #141c2b;
+  --ivory: #f4f3ee;
+  --home-kit: #c8102e;
+  --away-kit: #1d4ed8;
+  --gold: #eab308;
+  font-family: 'WebCG Preview', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; background: transparent; overflow: hidden; }
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+.scorebug {
+  position: absolute;
+  top: 5%;
+  left: 4.8%;
+  display: inline-flex;
+  align-items: stretch;
+  height: 56px;
+  border-radius: 2px;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.46);
+}
+.comp {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 14px;
+  background: var(--slate);
+  color: #cbd5e1;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+}
+.team {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 104px;
+  background: var(--ivory);
+  color: #0f172a;
+}
+.team-home { padding-right: 14px; }
+.team-away { padding-left: 14px; justify-content: flex-end; }
+.kit { width: 7px; height: 100%; flex-shrink: 0; }
+.kit-home { background: var(--home-kit); }
+.kit-away { background: var(--away-kit); }
+.code {
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+}
+.red-card {
+  width: 9px;
+  height: 14px;
+  background: #dc2626;
+  border: 1px solid #7f1d1d;
+  flex-shrink: 0;
+}
+.red-card[hidden] { display: none !important; }
+.score-core {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px;
+  background: var(--obsidian);
+  color: #ffffff;
+  font-size: 32px;
+  font-weight: 900;
+}
+.dash { color: rgba(255, 255, 255, 0.42); font-size: 22px; }
+.clock-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  background: #182133;
+  color: #ffffff;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+}
+.period {
+  font-size: 14px;
+  font-weight: 800;
+  color: #94a3b8;
+  letter-spacing: 0.06em;
+}
+.clock {
+  font-size: 23px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+.stoppage {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 14px;
+  background: var(--gold);
+  color: #0f172a;
+  font-size: 20px;
+  font-weight: 900;
+}
+.stoppage[hidden] { display: none !important; }
+
+.stats-strap {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 6.4%;
+  background: rgba(11, 15, 23, 0.96);
+  border-top: 4px solid var(--home-kit);
+  color: #f8fafc;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+}
+.stats-strap[hidden] { display: none !important; }
+.stats-head {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 12px 24px;
+  background: var(--slate);
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.st-team { display: inline-flex; align-items: center; gap: 10px; }
+.st-right { justify-content: flex-end; }
+.sw { display: inline-block; width: 6px; height: 22px; }
+.sw-home { background: var(--home-kit); }
+.sw-away { background: var(--away-kit); }
+.stats-title {
+  padding: 3px 12px;
+  background: var(--home-kit);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+.stat-row {
+  display: grid;
+  grid-template-columns: 120px 1fr 120px;
+  align-items: center;
+  padding: 11px 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 22px;
+}
+.stat-mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.stat-row span {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 800;
+  color: #94a3b8;
+  letter-spacing: 0.08em;
+}
+.dual-bar {
+  width: 240px;
+  height: 5px;
+  background: var(--away-kit);
+  overflow: hidden;
+}
+.fill-home {
+  display: block;
+  height: 100%;
+  width: 54%;
+  background: var(--home-kit);
+}
+.stat-row strong:last-child { text-align: right; }
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

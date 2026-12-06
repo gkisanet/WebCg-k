@@ -1,0 +1,374 @@
+{
+  "revision": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2",
+  "layout": {
+    "sourceId": null,
+    "sourceTitle": "전체 화면",
+    "sourceSignature": "",
+    "sourceDraft": false,
+    "grid": {
+      "width": 1920,
+      "height": 1080,
+      "root": {
+        "kind": "layout",
+        "cells": [
+          {
+            "id": "root",
+            "name": "전체 화면",
+            "kind": "area",
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1
+          }
+        ]
+      },
+      "safe": 5,
+      "showSafe": true,
+      "guide": 0,
+      "reference": null
+    },
+    "selectedIds": [
+      "root"
+    ],
+    "mode": "combined"
+  },
+  "html": "<main class=\"stage\" aria-label=\"탁구 중계 스코어보드\">\n  <section class=\"bug\" data-bug>\n    <header class=\"bug-head\">\n      <span class=\"league\" data-field=\"tournament\"></span>\n      <span class=\"meta\">\n        <span class=\"format\" data-field=\"matchFormat\"></span>\n        <span class=\"status-tag\" data-status-tag hidden></span>\n      </span>\n    </header>\n    <div class=\"row row-a\" data-player=\"a\">\n      <span class=\"rail rail-a\" aria-hidden=\"true\"></span>\n      <span class=\"nat\" data-field=\"playerACountry\"></span>\n      <span class=\"name\" data-field=\"playerAName\"></span>\n      <span class=\"serve\" data-serve=\"a\" aria-label=\"서브권\"></span>\n      <span class=\"games\" data-field=\"playerAGames\"></span>\n      <strong class=\"points\" data-field=\"playerAPoints\"></strong>\n    </div>\n    <div class=\"row row-b\" data-player=\"b\">\n      <span class=\"rail rail-b\" aria-hidden=\"true\"></span>\n      <span class=\"nat\" data-field=\"playerBCountry\"></span>\n      <span class=\"name\" data-field=\"playerBName\"></span>\n      <span class=\"serve\" data-serve=\"b\" aria-label=\"서브권\"></span>\n      <span class=\"games\" data-field=\"playerBGames\"></span>\n      <strong class=\"points\" data-field=\"playerBPoints\"></strong>\n    </div>\n  </section>\n\n  <section class=\"summary-strap\" data-step=\"summary\">\n    <div class=\"summary-head\">\n      <span class=\"summary-kicker\" data-field=\"summaryTitle\"></span>\n      <span class=\"summary-match\">\n        <span data-field=\"playerAName\"></span>\n        <em>VS</em>\n        <span data-field=\"playerBName\"></span>\n      </span>\n      <span class=\"summary-round\" data-field=\"tournament\"></span>\n    </div>\n    <div class=\"summary-grid\">\n      <div class=\"g-col g-head\"><span>PLAYER</span><span>G1</span><span>G2</span><span>G3</span><span>G4</span><span>G5</span><span class=\"g-tot\">GAMES</span></div>\n      <div class=\"g-col g-row\">\n        <span class=\"g-player\"><i class=\"dot dot-a\"></i><b data-field=\"playerACountry\"></b> <span data-field=\"playerAName\"></span></span>\n        <span data-field=\"aG1\"></span><span data-field=\"aG2\"></span><span data-field=\"aG3\"></span><span data-field=\"aG4\"></span><span data-field=\"aG5\"></span>\n        <strong class=\"g-tot\" data-field=\"playerAGames\"></strong>\n      </div>\n      <div class=\"g-col g-row\">\n        <span class=\"g-player\"><i class=\"dot dot-b\"></i><b data-field=\"playerBCountry\"></b> <span data-field=\"playerBName\"></span></span>\n        <span data-field=\"bG1\"></span><span data-field=\"bG2\"></span><span data-field=\"bG3\"></span><span data-field=\"bG4\"></span><span data-field=\"bG5\"></span>\n        <strong class=\"g-tot\" data-field=\"playerBGames\"></strong>\n      </div>\n    </div>\n  </section>\n</main>",
+  "css": ":host {\n  --obsidian: #0b0f17;\n  --slate: #141c2b;\n  --ivory: #f4f3ee;\n  --color-a: #e11d48;\n  --color-b: #0284c7;\n  --signal: #f59e0b;\n  font-family: 'WebCG Preview', sans-serif;\n}\n* { box-sizing: border-box; margin: 0; padding: 0; }\nhtml, body { width: 100%; height: 100%; background: transparent; overflow: hidden; }\n.stage {\n  position: relative;\n  width: 100%;\n  height: 100%;\n  font-variant-numeric: tabular-nums;\n  -webkit-font-smoothing: antialiased;\n}\n.bug {\n  position: absolute;\n  left: 4.8%;\n  bottom: 6.4%;\n  width: 528px;\n  border-radius: 2px;\n  overflow: hidden;\n  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);\n}\n.bug-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  height: 30px;\n  padding: 0 12px;\n  background: var(--obsidian);\n  border-bottom: 1px solid rgba(255, 255, 255, 0.12);\n}\n.league {\n  font-size: 13px;\n  font-weight: 800;\n  letter-spacing: 0.1em;\n  color: #e2e8f0;\n  text-transform: uppercase;\n}\n.meta {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n}\n.format {\n  font-size: 12px;\n  font-weight: 700;\n  letter-spacing: 0.08em;\n  color: #94a3b8;\n}\n.status-tag {\n  padding: 2px 8px;\n  background: var(--signal);\n  color: #0b0f17;\n  font-size: 11px;\n  font-weight: 900;\n  letter-spacing: 0.08em;\n}\n.status-tag[hidden] { display: none !important; }\n.row {\n  display: grid;\n  grid-template-columns: 7px 62px 1fr 28px 60px 72px;\n  align-items: stretch;\n  height: 48px;\n  background: var(--ivory);\n  color: #0f172a;\n}\n.row + .row {\n  border-top: 1px solid rgba(15, 23, 42, 0.16);\n}\n.rail-a { background: var(--color-a); }\n.rail-b { background: var(--color-b); }\n.nat {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: #e6e4dc;\n  font-size: 14px;\n  font-weight: 800;\n  letter-spacing: 0.08em;\n  color: #334155;\n}\n.name {\n  display: flex;\n  align-items: center;\n  padding: 0 14px;\n  font-size: 21px;\n  font-weight: 800;\n  letter-spacing: -0.01em;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.serve {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}\n.serve::after {\n  content: \"\";\n  width: 11px;\n  height: 11px;\n  border-radius: 50%;\n  background: var(--signal);\n  opacity: 0;\n  transform: scale(0.5);\n  transition: opacity 150ms ease, transform 150ms ease;\n}\n.serve[data-active=\"true\"]::after {\n  opacity: 1;\n  transform: scale(1);\n}\n.games {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: var(--slate);\n  color: #e2e8f0;\n  font-size: 24px;\n  font-weight: 800;\n  border-left: 1px solid rgba(255, 255, 255, 0.12);\n}\n.points {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: var(--obsidian);\n  color: #ffffff;\n  font-size: 30px;\n  font-weight: 900;\n  border-left: 2px solid var(--signal);\n}\n.row[data-serving=\"false\"] .points {\n  border-left-color: rgba(255, 255, 255, 0.14);\n}\n.summary-strap {\n  position: absolute;\n  left: 18%;\n  right: 18%;\n  bottom: 6.4%;\n  background: rgba(11, 15, 23, 0.96);\n  border-top: 4px solid var(--color-a);\n  color: #f8fafc;\n  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);\n}\n.summary-strap[hidden] { display: none !important; }\n.summary-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 10px 22px;\n  background: var(--slate);\n  border-bottom: 1px solid rgba(255, 255, 255, 0.12);\n}\n.summary-kicker {\n  padding: 3px 10px;\n  background: var(--color-a);\n  color: #ffffff;\n  font-size: 13px;\n  font-weight: 800;\n  letter-spacing: 0.08em;\n}\n.summary-match {\n  font-size: 18px;\n  font-weight: 800;\n  letter-spacing: 0.02em;\n}\n.summary-match em {\n  font-style: normal;\n  color: #94a3b8;\n  margin: 0 10px;\n  font-size: 14px;\n}\n.summary-round {\n  font-size: 13px;\n  font-weight: 700;\n  letter-spacing: 0.08em;\n  color: #94a3b8;\n}\n.summary-grid { display: flex; flex-direction: column; }\n.g-col {\n  display: grid;\n  grid-template-columns: 1.9fr repeat(5, 72px) 92px;\n  align-items: center;\n  padding: 0 22px;\n}\n.g-head {\n  height: 32px;\n  font-size: 12px;\n  font-weight: 700;\n  letter-spacing: 0.08em;\n  color: #94a3b8;\n  border-bottom: 1px solid rgba(255, 255, 255, 0.1);\n}\n.g-head > span:not(:first-child) { text-align: center; }\n.g-row {\n  height: 46px;\n  font-size: 21px;\n  font-weight: 700;\n  border-top: 1px solid rgba(255, 255, 255, 0.08);\n}\n.g-row > :not(:first-child) { text-align: center; }\n.g-player {\n  display: inline-flex;\n  align-items: center;\n  gap: 10px;\n  font-size: 19px;\n}\n.g-player b { color: #94a3b8; font-size: 14px; letter-spacing: 0.06em; }\n.dot { display: inline-block; width: 6px; height: 22px; }\n.dot-a { background: var(--color-a); }\n.dot-b { background: var(--color-b); }\n.g-tot {\n  color: var(--signal);\n  font-weight: 900;\n  font-size: 24px;\n}\n@media (prefers-reduced-motion: reduce) {\n  * { animation: none !important; transition: none !important; }\n}",
+  "js": "export default (graphic) => {\n  const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;\n  const apply = ({ data, step }) => {\n    for (const { root } of graphic.targets) {\n      const host = root.host;\n      if (host && typeof data.colorA === 'string') host.style.setProperty('--color-a', data.colorA);\n      if (host && typeof data.colorB === 'string') host.style.setProperty('--color-b', data.colorB);\n      const bug = root.querySelector('[data-bug]');\n      if (bug) bug.hidden = step === 'summary';\n      const serve = String(data.server || 'A');\n      for (const side of ['a', 'b']) {\n        const active = serve.toLowerCase() === side;\n        const row = root.querySelector('[data-player=\"' + side + '\"]');\n        if (row) row.dataset.serving = active ? 'true' : 'false';\n        const ind = root.querySelector('[data-serve=\"' + side + '\"]');\n        if (ind) ind.dataset.active = active ? 'true' : 'false';\n      }\n      const tag = root.querySelector('[data-status-tag]');\n      if (tag) {\n        const situation = String(data.situation || 'NONE');\n        tag.hidden = !data.showStatus || situation === 'NONE';\n        tag.textContent = situation;\n      }\n    }\n  };\n  const wipe = async ({ data, step, signal }, leaving = false) => {\n    apply({ data, step });\n    if (reduced()) return;\n    const jobs = [];\n    for (const { root } of graphic.targets) {\n      const target = root.querySelector(step === 'summary' ? '.summary-strap' : '.bug');\n      if (!target) continue;\n      const anim = target.animate(\n        leaving\n          ? [{ opacity: 1, clipPath: 'inset(0 0% 0 0)' }, { opacity: 0, clipPath: 'inset(0 100% 0 0)' }]\n          : [{ opacity: 0, clipPath: 'inset(0 100% 0 0)' }, { opacity: 1, clipPath: 'inset(0 0% 0 0)' }],\n        { duration: leaving ? 210 : 320, easing: leaving ? 'cubic-bezier(0.4, 0, 1, 1)' : 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'both' }\n      );\n      const abort = () => anim.cancel();\n      signal?.addEventListener('abort', abort, { once: true });\n      jobs.push(anim.finished.catch(() => {}).finally(() => signal?.removeEventListener('abort', abort)));\n    }\n    await Promise.all(jobs);\n  };\n  const cancelAll = () => {\n    for (const { root } of graphic.targets) {\n      for (const el of root.querySelectorAll('.bug, .summary-strap')) {\n        for (const a of el.getAnimations()) a.cancel();\n      }\n    }\n  };\n  return {\n    prepare: apply,\n    settle(ctx) { cancelAll(); apply(ctx); },\n    show: (ctx) => wipe(ctx, false),\n    goto: (ctx) => wipe(ctx, false),\n    update: apply,\n    out: (ctx) => wipe(ctx, true),\n    dispose: cancelAll,\n  };\n};",
+  "fields": [
+    {
+      "id": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:tournament",
+      "key": "tournament",
+      "label": "대회·라운드",
+      "type": "text"
+    },
+    {
+      "id": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:matchFormat",
+      "key": "matchFormat",
+      "label": "경기 방식",
+      "type": "text"
+    },
+    {
+      "id": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:playerACountry",
+      "key": "playerACountry",
+      "label": "선수 A 국가",
+      "type": "text"
+    },
+    {
+      "id": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:playerAName",
+      "key": "playerAName",
+      "label": "선수 A 이름",
+      "type": "text"
+    },
+    {
+      "id": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:colorA",
+      "key": "colorA",
+      "label": "선수 A 컬러",
+      "type": "color"
+    },
+    {
+      "id": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:playerAGames",
+      "key": "playerAGames",
+      "label": "선수 A 게임",
+      "type": "number"
+    },
+    {
+      "id": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:playerAPoints",
+      "key": "playerAPoints",
+      "label": "선수 A 점수",
+      "type": "number"
+    },
+    {
+      "id": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:playerBCountry",
+      "key": "playerBCountry",
+      "label": "선수 B 국가",
+      "type": "text"
+    },
+    {
+      "id": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:playerBName",
+      "key": "playerBName",
+      "label": "선수 B 이름",
+      "type": "text"
+    },
+    {
+      "id": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:colorB",
+      "key": "colorB",
+      "label": "선수 B 컬러",
+      "type": "color"
+    },
+    {
+      "id": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:playerBGames",
+      "key": "playerBGames",
+      "label": "선수 B 게임",
+      "type": "number"
+    },
+    {
+      "id": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:playerBPoints",
+      "key": "playerBPoints",
+      "label": "선수 B 점수",
+      "type": "number"
+    },
+    {
+      "id": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:server",
+      "key": "server",
+      "label": "서브권",
+      "type": "select",
+      "options": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "id": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:situation",
+      "key": "situation",
+      "label": "경기 상황",
+      "type": "select",
+      "options": [
+        "NONE",
+        "DEUCE",
+        "GAME POINT",
+        "MATCH POINT"
+      ]
+    },
+    {
+      "id": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:showStatus",
+      "key": "showStatus",
+      "label": "상황 배지 표시",
+      "type": "boolean"
+    },
+    {
+      "id": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:summaryTitle",
+      "key": "summaryTitle",
+      "label": "요약 제목",
+      "type": "text"
+    },
+    {
+      "id": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:aG1",
+      "key": "aG1",
+      "label": "A 1게임",
+      "type": "text"
+    },
+    {
+      "id": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:aG2",
+      "key": "aG2",
+      "label": "A 2게임",
+      "type": "text"
+    },
+    {
+      "id": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:aG3",
+      "key": "aG3",
+      "label": "A 3게임",
+      "type": "text"
+    },
+    {
+      "id": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:aG4",
+      "key": "aG4",
+      "label": "A 4게임",
+      "type": "text"
+    },
+    {
+      "id": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:aG5",
+      "key": "aG5",
+      "label": "A 5게임",
+      "type": "text"
+    },
+    {
+      "id": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:bG1",
+      "key": "bG1",
+      "label": "B 1게임",
+      "type": "text"
+    },
+    {
+      "id": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:bG2",
+      "key": "bG2",
+      "label": "B 2게임",
+      "type": "text"
+    },
+    {
+      "id": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:bG3",
+      "key": "bG3",
+      "label": "B 3게임",
+      "type": "text"
+    },
+    {
+      "id": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:bG4",
+      "key": "bG4",
+      "label": "B 4게임",
+      "type": "text"
+    },
+    {
+      "id": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:bG5",
+      "key": "bG5",
+      "label": "B 5게임",
+      "type": "text"
+    }
+  ],
+  "values": {
+    "tournament": "WTT CHAMPIONS · FINAL",
+    "matchFormat": "BO5",
+    "playerACountry": "KOR",
+    "playerAName": "SHIN YUBIN",
+    "colorA": "#e11d48",
+    "playerAGames": 2,
+    "playerAPoints": 10,
+    "playerBCountry": "JPN",
+    "playerBName": "HAYATA H.",
+    "colorB": "#0284c7",
+    "playerBGames": 1,
+    "playerBPoints": 9,
+    "server": "A",
+    "situation": "MATCH POINT",
+    "showStatus": true,
+    "summaryTitle": "GAME SUMMARY",
+    "aG1": "11",
+    "aG2": "9",
+    "aG3": "11",
+    "aG4": "10",
+    "aG5": "—",
+    "bG1": "8",
+    "bG2": "11",
+    "bG3": "7",
+    "bG4": "9",
+    "bG5": "—"
+  },
+  "steps": [
+    {
+      "id": "bug",
+      "label": "스코어버그"
+    },
+    {
+      "id": "summary",
+      "label": "게임별 요약"
+    }
+  ],
+  "controls": [
+    {
+      "id": "server-choice",
+      "label": "서브권",
+      "kind": "choice",
+      "fieldId": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:server"
+    },
+    {
+      "id": "situation-choice",
+      "label": "상황 배지",
+      "kind": "choice",
+      "fieldId": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:situation"
+    },
+    {
+      "id": "showStatus-toggle",
+      "label": "상황 표시",
+      "kind": "toggle",
+      "fieldId": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:showStatus"
+    },
+    {
+      "id": "playerAPoints-1",
+      "label": "A +1",
+      "kind": "action",
+      "effects": [
+        {
+          "op": "increment",
+          "fieldId": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:playerAPoints",
+          "amount": 1,
+          "min": 0,
+          "max": 99
+        }
+      ]
+    },
+    {
+      "id": "playerAPoints--1",
+      "label": "A −1",
+      "kind": "action",
+      "effects": [
+        {
+          "op": "increment",
+          "fieldId": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:playerAPoints",
+          "amount": -1,
+          "min": 0,
+          "max": 99
+        }
+      ]
+    },
+    {
+      "id": "playerBPoints-1",
+      "label": "B +1",
+      "kind": "action",
+      "effects": [
+        {
+          "op": "increment",
+          "fieldId": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:playerBPoints",
+          "amount": 1,
+          "min": 0,
+          "max": 99
+        }
+      ]
+    },
+    {
+      "id": "playerBPoints--1",
+      "label": "B −1",
+      "kind": "action",
+      "effects": [
+        {
+          "op": "increment",
+          "fieldId": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:playerBPoints",
+          "amount": -1,
+          "min": 0,
+          "max": 99
+        }
+      ]
+    },
+    {
+      "id": "playerAGames-1",
+      "label": "A 게임 +1",
+      "kind": "action",
+      "effects": [
+        {
+          "op": "increment",
+          "fieldId": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:playerAGames",
+          "amount": 1,
+          "min": 0,
+          "max": 7
+        }
+      ]
+    },
+    {
+      "id": "playerBGames-1",
+      "label": "B 게임 +1",
+      "kind": "action",
+      "effects": [
+        {
+          "op": "increment",
+          "fieldId": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:playerBGames",
+          "amount": 1,
+          "min": 0,
+          "max": 7
+        }
+      ]
+    },
+    {
+      "id": "reset-game-points",
+      "label": "현재 게임 점수 초기화",
+      "kind": "action",
+      "effects": [
+        {
+          "op": "set",
+          "fieldId": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:playerAPoints",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "fieldId": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:playerBPoints",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "fieldId": "ac41a5fe-ae51-47c7-a49d-2cd2a3e3f8e2:situation",
+          "value": "NONE"
+        }
+      ]
+    }
+  ],
+  "playoutMotion": {
+    "in": true,
+    "out": true
+  }
+}
