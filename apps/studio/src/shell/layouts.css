@@ -7,7 +7,8 @@
   min-width: 0;
 }
 .app-shell[data-layout="work"] .main-content > .graphic-editor-page,
-.app-shell[data-layout="work"] .main-content > .live-studio-page {
+.app-shell[data-layout="work"] .main-content > .live-studio-page,
+.app-shell[data-layout="work"] .main-content > .sb-shell {
   padding: 0;
 }
 .app-shell .sidebar-edge-toggle {

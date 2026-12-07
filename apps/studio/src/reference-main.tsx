@@ -41,6 +41,11 @@ const ReferenceLiveStudio = lazy(() =>
     default: m.ReferenceLiveStudio,
   })),
 );
+const ReferenceShowBuilder = lazy(() =>
+  import("./features/show-builder/ReferenceShowBuilder").then((m) => ({
+    default: m.ReferenceShowBuilder,
+  })),
+);
 
 const ProgramDetail = lazy(() =>
   import("./features/program/ProgramDetail").then((module) => ({
@@ -147,7 +152,12 @@ const editorRoute = createRoute({
   ),
 });
 const routes = pages
-  .filter((page) => page.id !== "ai-cuesheets" && page.id !== "live-studio")
+  .filter(
+    (page) =>
+      page.id !== "ai-cuesheets" &&
+      page.id !== "live-studio" &&
+      page.id !== "show-builder",
+  )
   .map((page) =>
     createRoute({
       getParentRoute: () => managementRoute,
@@ -170,6 +180,22 @@ const liveStudioRoute = createRoute({
       }
     >
       <ReferenceLiveStudio />
+    </Suspense>
+  ),
+});
+const showBuilderRoute = createRoute({
+  getParentRoute: () => workRoute,
+  path: "/show-builder/",
+  validateSearch: readSearch,
+  component: () => (
+    <Suspense
+      fallback={
+        <p className="page" role="status">
+          {tr("AI 쇼 빌더를 여는 중입니다.")}
+        </p>
+      }
+    >
+      <ReferenceShowBuilder />
     </Suspense>
   ),
 });
@@ -279,6 +305,7 @@ const router = createRouter({
       cueRoute,
       aiCueRoute,
       liveStudioRoute,
+      showBuilderRoute,
       htmlEditorRoute,
       workspacePreviewRoute,
     ]),

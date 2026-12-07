@@ -91,6 +91,7 @@ export * from "./resource-lifecycle-api";
 export * from "./resource-provenance";
 export * from "./scene";
 export * from "./scene-motion";
+export * from "./show-builder";
 export * from "./static-appearance";
 export * from "./static-editor";
 export * from "./static-editor-compile";

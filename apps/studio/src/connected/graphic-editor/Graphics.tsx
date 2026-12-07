@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-router";
 import type { PaginationState, SortingState } from "@tanstack/react-table";
 import {
+  isShowPackageAssetId,
   type NotificationItem,
   type ProgramDesignCatalog,
   type ProgramDesignVersion,
@@ -97,6 +98,7 @@ type View = {
   query: string;
   program: string;
   status: string;
+  libraryTier: "manual" | "show-package";
   view: "grid" | "list";
   sorting: SortingState;
   pagination: PaginationState;
@@ -142,6 +144,7 @@ export function Graphics() {
         query: "",
         program: "all",
         status: "all",
+        libraryTier: "manual",
         view: "grid",
         sorting: [],
         pagination: { pageIndex: 0, pageSize: 10 },
@@ -260,7 +263,7 @@ export function Graphics() {
     window.addEventListener("focus", refresh);
     return () => window.removeEventListener("focus", refresh);
   }, []);
-  const rows: Row[] = useMemo(
+  const allRows: Row[] = useMemo(
     () =>
       data?.drafts.map((summary) => {
         const publication = data.publications.find(
@@ -295,7 +298,21 @@ export function Graphics() {
       }) ?? [],
     [data],
   );
-  const selected = rows.find((row) => row.id === selectedId);
+  const packageRowCount = useMemo(
+    () => allRows.filter((row) => isShowPackageAssetId(row.id)).length,
+    [allRows],
+  );
+  const manualRowCount = allRows.length - packageRowCount;
+  const rows = useMemo(
+    () =>
+      allRows.filter((row) =>
+        filter.libraryTier === "show-package"
+          ? isShowPackageAssetId(row.id)
+          : !isShowPackageAssetId(row.id),
+      ),
+    [allRows, filter.libraryTier],
+  );
+  const selected = allRows.find((row) => row.id === selectedId);
   const select = (id = "") =>
     void navigate({
       to: "/graphics/",
@@ -328,10 +345,12 @@ export function Graphics() {
     !!filter.query || filter.program !== "all" || filter.status !== "all";
   const revealedFilter = useRef("");
   useEffect(() => {
-    const item = rows.find((row) => row.id === selectedId);
+    const item = allRows.find((row) => row.id === selectedId);
     if (!item || revealedFilter.current === selectedId) return;
     revealedFilter.current = selectedId;
+    const itemTier = isShowPackageAssetId(item.id) ? "show-package" : "manual";
     setFilter((before) =>
+      before.libraryTier !== itemTier ||
       (before.query &&
         !`${item.title} ${item.program} ${item.owner}`
           .toLowerCase()
@@ -340,6 +359,7 @@ export function Graphics() {
       (before.status !== "all" && before.status !== item.status)
         ? {
             ...before,
+            libraryTier: itemTier,
             query: "",
             program: "all",
             status: "all",
@@ -347,7 +367,7 @@ export function Graphics() {
           }
         : before,
     );
-  }, [selectedId, rows]);
+  }, [selectedId, allRows]);
   const columns: Column[] = [
     {
       id: "archive",
@@ -605,6 +625,36 @@ export function Graphics() {
         kind="graphic"
         changed={() => setAttempt((a) => a + 1)}
       />
+      {(packageRowCount > 0 || filter.libraryTier === "show-package") && (
+        <div
+          className="collection-tier-tabs"
+          role="tablist"
+          aria-label={tr("자산 계층 구분")}
+        >
+          <Button
+            type="button"
+            variant={filter.libraryTier === "manual" ? "default" : "outline"}
+            size="sm"
+            role="tab"
+            aria-selected={filter.libraryTier === "manual"}
+            onClick={() => update({ libraryTier: "manual" })}
+          >
+            {tr("직접 만든 그래픽")} ({manualRowCount})
+          </Button>
+          <Button
+            type="button"
+            variant={
+              filter.libraryTier === "show-package" ? "default" : "outline"
+            }
+            size="sm"
+            role="tab"
+            aria-selected={filter.libraryTier === "show-package"}
+            onClick={() => update({ libraryTier: "show-package" })}
+          >
+            {tr("쇼 빌더 패키지")} ({packageRowCount})
+          </Button>
+        </div>
+      )}
       <div className="collection-toolbar">
         <div className="search-field">
           <Search size={17} />

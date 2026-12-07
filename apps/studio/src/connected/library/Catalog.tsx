@@ -5,6 +5,7 @@ import {
   useParams,
 } from "@tanstack/react-router";
 import {
+  buildPromotedAssetId,
   type CatalogRecord,
   type CatalogSummary,
   gridDocumentSchema,
@@ -12,9 +13,11 @@ import {
   htmlDocumentSchema,
   htmlPluginSchema,
   htmlPublicationSchema,
+  isShowPackageAssetId,
 } from "@webcg/contracts";
 import {
   ArrowUpRight,
+  BookmarkPlus,
   ChevronRight,
   LayoutGrid,
   List,
@@ -173,7 +176,12 @@ export function CatalogCollection({ kind }: { kind: Kind }) {
     [attempt, setAttempt] = useState(0);
   const [query, setQuery] = useState(""),
     [program, setProgram] = useState(params.get("program") || "all"),
-    [view, setView] = useState<"grid" | "list">("grid");
+    [view, setView] = useState<"grid" | "list">("grid"),
+    [libraryTier, setLibraryTier] = useState<"manual" | "show-package">(
+      "manual",
+    ),
+    [promoting, setPromoting] = useState(false),
+    [promoteNotice, setPromoteNotice] = useState("");
   const createCommand = useRef<{
     signature: string;
     id: string;
@@ -228,16 +236,74 @@ export function CatalogCollection({ kind }: { kind: Kind }) {
     });
   };
   const selected = records.find((r) => r.id === params.get("item"));
+  useEffect(() => {
+    if (kind !== "html" || !selected) return;
+    if (isShowPackageAssetId(selected.id)) {
+      setLibraryTier("show-package");
+    }
+  }, [kind, selected]);
   const updated = (record: CatalogRecord) =>
     setRecords((old) => [
       ...old.filter((r) => r.id !== record.id),
       validateCatalog(api, record, kind),
     ]);
-  const rows = records.filter(
+  const packageCount =
+    kind === "html"
+      ? records.filter((r) => isShowPackageAssetId(r.id)).length
+      : 0;
+  const manualCount = records.length - packageCount;
+  const tierRecords =
+    kind === "html"
+      ? records.filter((r) =>
+          libraryTier === "show-package"
+            ? isShowPackageAssetId(r.id)
+            : !isShowPackageAssetId(r.id),
+        )
+      : records;
+  const rows = tierRecords.filter(
     (r) =>
       r.value.title.toLowerCase().includes(query.trim().toLowerCase()) &&
       (program === "all" || r.value.programId === program),
   );
+  const promoteHtmlRecord = async (record: CatalogRecord) => {
+    if (kind !== "html" || promoting || !api.allowed("draft.edit")) return;
+    setPromoting(true);
+    setPromoteNotice("");
+    try {
+      const promotedId = buildPromotedAssetId(
+        record.id,
+        crypto.randomUUID().slice(0, 6),
+      );
+      const cleanedTitle =
+        record.value.title.replace(/^\[[^\]]+\]\s*/, "").trim() ||
+        record.value.title;
+      const actual = validateCatalog(
+        api,
+        await api.json<CatalogRecord>(
+          "/catalog/html",
+          "POST",
+          {
+            id: promotedId,
+            scope: "private",
+            value: {
+              ...structuredClone(record.value),
+              title: cleanedTitle,
+            },
+          },
+          crypto.randomUUID(),
+        ),
+        "html",
+      );
+      setRecords((old) => [...old, actual]);
+      setLibraryTier("manual");
+      setPromoteNotice(tr("공용 HTML 그래픽 라이브러리로 승격했습니다."));
+      search({ item: actual.id });
+    } catch (reason) {
+      setPromoteNotice(messageFor(reason));
+    } finally {
+      setPromoting(false);
+    }
+  };
   const programKnown =
     program === "all" || programs.some((p) => p.id === program);
   const create = async (draft: Readonly<CreationDraft>) => {
@@ -311,6 +377,35 @@ export function CatalogCollection({ kind }: { kind: Kind }) {
         )}
       </div>
       <ArchiveNavigation kind={kind} changed={() => setAttempt((a) => a + 1)} />
+      {kind === "html" &&
+        (packageCount > 0 || libraryTier === "show-package") && (
+          <div
+            className="collection-tier-tabs"
+            role="tablist"
+            aria-label={tr("자산 계층 구분")}
+          >
+            <Button
+              type="button"
+              variant={libraryTier === "manual" ? "default" : "outline"}
+              size="sm"
+              role="tab"
+              aria-selected={libraryTier === "manual"}
+              onClick={() => setLibraryTier("manual")}
+            >
+              {tr("직접 만든 HTML 그래픽")} ({manualCount})
+            </Button>
+            <Button
+              type="button"
+              variant={libraryTier === "show-package" ? "default" : "outline"}
+              size="sm"
+              role="tab"
+              aria-selected={libraryTier === "show-package"}
+              onClick={() => setLibraryTier("show-package")}
+            >
+              {tr("쇼 빌더 패키지")} ({packageCount})
+            </Button>
+          </div>
+        )}
       <div className="collection-toolbar">
         <Input
           aria-label={tr("{{value0}} 검색", { value0: labelFor(kind) })}
@@ -542,6 +637,38 @@ export function CatalogCollection({ kind }: { kind: Kind }) {
                     />
                   )}
                 </section>
+                {kind === "html" &&
+                  isShowPackageAssetId(selected.id) &&
+                  api.allowed("draft.edit") && (
+                    <section className="resource-detail-section show-pkg-promote-card">
+                      <strong>
+                        {tr("쇼 빌더 패키지 자산 (격리 보관 중)")}
+                      </strong>
+                      <p>
+                        {tr(
+                          "이 HTML 그래픽은 쇼 빌더에서 자동 생성되어 직접 만든 그래픽 목록과 분리되어 있습니다. 다른 방송에서도 재사용하려면 공용 라이브러리로 승격하세요.",
+                        )}
+                      </p>
+                      <div className="show-pkg-promote-actions">
+                        <Button
+                          type="button"
+                          size="sm"
+                          disabled={promoting}
+                          onClick={() => void promoteHtmlRecord(selected)}
+                        >
+                          <BookmarkPlus size={15} />
+                          {promoting
+                            ? tr("승격하는 중…")
+                            : tr("공용 라이브러리로 승격")}
+                        </Button>
+                      </div>
+                      {promoteNotice && (
+                        <p role="status" className="show-pkg-promote-status">
+                          {promoteNotice}
+                        </p>
+                      )}
+                    </section>
+                  )}
                 <CatalogMetadata
                   key={`${api.owner}:${api.workspace}:${selected.id}`}
                   record={selected}

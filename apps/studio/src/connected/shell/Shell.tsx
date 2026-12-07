@@ -89,6 +89,7 @@ export function ConnectedShell() {
   const playoutWorking = /^\/playout\/[^/]+\/?$/.test(path);
   const working =
     /^\/live-studio\/?$/.test(path) ||
+    /^\/show-builder\/?$/.test(path) ||
     /^\/tools\/ai-cuesheets\/?$/.test(path) ||
     /^\/(?:playout|cuesheets)\/[^/]+\/?$/.test(path) ||
     /^\/(?:graphics|grids|html-graphics)\/[^/]+\/edit\/?$/.test(path);

@@ -368,6 +368,23 @@ export const pages: PageDef[] = [
     p: "P11B",
   },
   {
+    id: "show-builder",
+    get title() {
+      return tr("AI 쇼 빌더");
+    },
+    path: "/show-builder/",
+    group: "제작 도구",
+    icon: Workflow,
+    roles: ["production", "editorial", "design", "playout", "admin"],
+    primary: [],
+    get description() {
+      return tr(
+        "대본 분할·테마 랜덤·지능형 레이아웃 기반 4단계 쇼 패키지 빌더",
+      );
+    },
+    p: "P11C",
+  },
+  {
     id: "tagging",
     get title() {
       return tr("그래픽 태깅");

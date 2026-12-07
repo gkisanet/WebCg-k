@@ -1,7 +1,14 @@
 import { Link } from "@tanstack/react-router";
-import type { NotificationItem, ThreadSummary } from "@webcg/contracts";
+import {
+  buildPromotedAssetId,
+  isShowPackageAssetId,
+  type NotificationItem,
+  parseGraphicDraft,
+  type ThreadSummary,
+} from "@webcg/contracts";
 import {
   ArrowUpRight,
+  BookmarkPlus,
   MessageSquare,
   PanelRight,
   Users,
@@ -296,7 +303,64 @@ function SelectedGraphicResourceDetail({
     return () => abort.abort();
   }, [api, summary.graphicId, readable]);
 
+  const [promoting, setPromoting] = useState(false);
+  const [promoteFeedback, setPromoteFeedback] = useState<{
+    id?: string;
+    message: string;
+    isError?: boolean;
+  } | null>(null);
   const title = current?.record.draft.metadata.title ?? summary.metadata.title;
+  const isShowPackage = isShowPackageAssetId(summary.id);
+  const promoteToLibrary = async () => {
+    if (!current || promoting || !api.allowed("draft.edit")) return;
+    setPromoting(true);
+    setPromoteFeedback(null);
+    try {
+      const promotedId = buildPromotedAssetId(
+        summary.id,
+        crypto.randomUUID().slice(0, 6),
+      );
+      const nextGraphicId = crypto.randomUUID();
+      const cleanedTitle = title.replace(/^\[[^\]]+\]\s*/, "").trim() || title;
+      const promotedDraft = parseGraphicDraft({
+        ...structuredClone(current.record.draft),
+        id: promotedId,
+        graphicId: nextGraphicId,
+        revision: 1,
+        basePublication: null,
+        metadata: {
+          ...current.record.draft.metadata,
+          title: cleanedTitle,
+        },
+        scene: {
+          ...structuredClone(current.record.draft.scene),
+          id: nextGraphicId,
+          revision: 1,
+        },
+      });
+      await api.json<DraftRecord>(
+        "/drafts",
+        "POST",
+        {
+          draft: promotedDraft,
+          access: { scope: "workspace" },
+        },
+        crypto.randomUUID(),
+      );
+      setPromoteFeedback({
+        id: promotedId,
+        message: tr("공용 그래픽 라이브러리로 승격했습니다."),
+      });
+      onChanged();
+    } catch (reason) {
+      setPromoteFeedback({
+        message: messageFor(reason),
+        isError: true,
+      });
+    } finally {
+      setPromoting(false);
+    }
+  };
   const text = readable ? description.description : "";
   const threads =
     readable &&
@@ -374,6 +438,46 @@ function SelectedGraphicResourceDetail({
             aria-label={tr("미리보기")}
           >
             {preview}
+          </section>
+        )}
+        {isShowPackage && current && api.allowed("draft.edit") && (
+          <section className="resource-detail-section show-pkg-promote-card">
+            <strong>{tr("쇼 빌더 패키지 자산 (격리 보관 중)")}</strong>
+            <p>
+              {tr(
+                "이 그래픽은 쇼 빌더에서 자동 생성되어 직접 만든 그래픽 목록과 분리되어 있습니다. 다른 방송에서도 계속 재사용하려면 공용 라이브러리로 승격하세요.",
+              )}
+            </p>
+            <div className="show-pkg-promote-actions">
+              <Button
+                type="button"
+                size="sm"
+                disabled={promoting}
+                onClick={() => void promoteToLibrary()}
+              >
+                <BookmarkPlus size={15} />
+                {promoting ? tr("승격하는 중…") : tr("공용 라이브러리로 승격")}
+              </Button>
+              {promoteFeedback?.id && (
+                <Link
+                  to="/graphics/$graphicId/edit"
+                  params={{ graphicId: promoteFeedback.id }}
+                  search={{ workspace: api.workspace }}
+                  className="ui-link-inline"
+                >
+                  {tr("승격본 열기")}
+                  <ArrowUpRight size={14} />
+                </Link>
+              )}
+            </div>
+            {promoteFeedback && (
+              <p
+                role={promoteFeedback.isError ? "alert" : "status"}
+                className="show-pkg-promote-status"
+              >
+                {promoteFeedback.message}
+              </p>
+            )}
           </section>
         )}
         {publication ? (

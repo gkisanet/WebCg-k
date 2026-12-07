@@ -1,0 +1,825 @@
+/* ==========================================================================
+   WebCG AI Show Builder — 4-Stage Progressive Broadcast Package Workbench
+   Follows webcg-ui-harness: Anti-Cage tonal separation, semantic tokens only,
+   calc(Npx * var(--ui-font-scale, 1)), tabular-nums, explicit transitions.
+   ========================================================================== */
+
+.sb-shell {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  min-height: 100%;
+  background: var(--background);
+  color: var(--foreground);
+  word-break: keep-all;
+}
+
+/* 4-Stage Stepper Bar */
+.sb-stepper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 24px;
+  background: var(--subtle);
+  border-bottom: 1px solid var(--border);
+}
+
+.sb-stepper-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sb-step-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: calc(13px * var(--ui-font-scale, 1));
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.14s ease,
+    color 0.14s ease,
+    border-color 0.14s ease;
+}
+
+.sb-step-btn:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.sb-step-btn[data-active="true"] {
+  background: var(--card);
+  border-color: var(--border);
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.sb-step-num {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-size: calc(11px * var(--ui-font-scale, 1));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.sb-step-btn[data-active="true"] .sb-step-num {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.sb-step-btn[data-done="true"] .sb-step-num {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.sb-stepper-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: calc(12px * var(--ui-font-scale, 1));
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Main Content Frame */
+.sb-body {
+  padding: 24px;
+  max-width: 1480px;
+  width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+
+.sb-stage-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sb-stage-header h2 {
+  margin: 0 0 4px;
+  font-size: calc(20px * var(--ui-font-scale, 1));
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.sb-stage-header p {
+  margin: 0;
+  font-size: calc(13px * var(--ui-font-scale, 1));
+  color: var(--muted-foreground);
+}
+
+.sb-stage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Two-Column Balanced Layouts */
+.sb-grid-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.sb-grid-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(290px, 0.72fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.sb-grid-preview {
+  display: grid;
+  grid-template-columns: minmax(310px, 0.78fr) minmax(0, 1.45fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.sb-panel {
+  display: grid;
+  gap: 16px;
+  padding: 18px 20px;
+  background: var(--subtle);
+  border-radius: 8px;
+  min-width: 0;
+}
+
+.sb-panel-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sb-panel-title h3 {
+  margin: 0;
+  font-size: calc(14px * var(--ui-font-scale, 1));
+  font-weight: 700;
+}
+
+.sb-panel-title span {
+  font-size: calc(12px * var(--ui-font-scale, 1));
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.sb-fieldset-reset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+/* Stage 1: Format Cards & Plugin Toggles */
+.sb-format-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.sb-format-card {
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  text-align: left;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  cursor: pointer;
+  transition:
+    border-color 0.14s ease,
+    background-color 0.14s ease;
+}
+
+.sb-format-card:hover {
+  border-color: var(--foreground);
+}
+
+.sb-format-card[data-selected="true"] {
+  border-color: var(--primary);
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+
+.sb-format-card strong {
+  font-size: calc(14px * var(--ui-font-scale, 1));
+  font-weight: 700;
+}
+
+.sb-format-card small {
+  font-size: calc(12px * var(--ui-font-scale, 1));
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.sb-format-card p {
+  margin: 0;
+  font-size: calc(12px * var(--ui-font-scale, 1));
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+
+.sb-plugin-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+}
+
+.sb-plugin-chip {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.14s ease,
+    background-color 0.14s ease;
+}
+
+.sb-plugin-chip[data-selected="true"] {
+  border-color: var(--primary);
+  background: var(--subtle);
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+
+.sb-plugin-chip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.sb-plugin-chip strong {
+  font-size: calc(13px * var(--ui-font-scale, 1));
+  color: var(--foreground);
+}
+
+.sb-plugin-tag {
+  font-size: calc(10px * var(--ui-font-scale, 1));
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.sb-plugin-tag[data-recommended="true"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.sb-plugin-chip span {
+  font-size: calc(11.5px * var(--ui-font-scale, 1));
+  line-height: 1.4;
+  color: var(--muted-foreground);
+}
+
+/* Form Fields */
+.sb-field {
+  display: grid;
+  gap: 6px;
+}
+
+.sb-field label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: calc(12.5px * var(--ui-font-scale, 1));
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.sb-textarea {
+  width: 100%;
+  min-height: 185px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  font-family: inherit;
+  font-size: calc(13px * var(--ui-font-scale, 1));
+  line-height: 1.55;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.sb-textarea--research {
+  min-height: 120px;
+}
+
+.sb-select {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  font-size: calc(13px * var(--ui-font-scale, 1));
+}
+
+/* Stage 2: Scene & Cue Pre-Edit Gate */
+.sb-scene-stack {
+  display: grid;
+  gap: 18px;
+}
+
+.sb-scene-card {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--subtle);
+}
+
+.sb-scene-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sb-scene-index {
+  font-size: calc(11px * var(--ui-font-scale, 1));
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--muted);
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.sb-scene-title-input {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.sb-cue-list {
+  display: grid;
+  gap: 10px;
+}
+
+.sb-cue-row {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: var(--card);
+  border-left: 3px solid var(--border);
+}
+
+.sb-cue-row-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sb-cue-row-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.sb-cue-fields {
+  display: grid;
+  grid-template-columns: minmax(120px, 0.36fr) minmax(0, 1fr);
+  gap: 8px;
+}
+
+.sb-cue-fields-full {
+  grid-column: 1 / -1;
+}
+
+.sb-cue-source-quote {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 4px;
+  background: var(--subtle);
+  font-size: calc(11.5px * var(--ui-font-scale, 1));
+  color: var(--muted-foreground);
+  line-height: 1.4;
+}
+
+/* Role Deduplication Sticky Summary */
+.sb-sticky-panel {
+  position: sticky;
+  top: 16px;
+}
+
+.sb-role-summary-list {
+  display: grid;
+  gap: 8px;
+}
+
+.sb-role-summary-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--card);
+}
+
+.sb-role-summary-item strong {
+  display: block;
+  font-size: calc(13px * var(--ui-font-scale, 1));
+}
+
+.sb-role-summary-item small {
+  font-size: calc(11.5px * var(--ui-font-scale, 1));
+  color: var(--muted-foreground);
+}
+
+.sb-count-pill {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: calc(11.5px * var(--ui-font-scale, 1));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Stage 3: Theme Mood & Randomizer */
+.sb-mood-grid {
+  display: grid;
+  gap: 8px;
+}
+
+.sb-mood-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s ease;
+}
+
+.sb-mood-btn[data-selected="true"] {
+  border-color: var(--primary);
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+
+.sb-mood-btn strong {
+  display: block;
+  font-size: calc(13px * var(--ui-font-scale, 1));
+}
+
+.sb-mood-btn span {
+  display: block;
+  font-size: calc(11.5px * var(--ui-font-scale, 1));
+  color: var(--muted-foreground);
+}
+
+.sb-swatch-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sb-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+
+.sb-segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sb-token-telemetry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: calc(12px * var(--ui-font-scale, 1));
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.sb-telemetry-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--foreground);
+  font-size: calc(12px * var(--ui-font-scale, 1));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Broadcast 16:9 Stage (Stage 3 & Stage 4) */
+.sb-stage-wrap {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sb-stage-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sb-stage-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse 44% 55% at 72% 38%,
+      rgba(56, 189, 248, 0.34) 0%,
+      transparent 68%
+    ),
+    radial-gradient(
+      ellipse 38% 48% at 24% 68%,
+      rgba(168, 85, 247, 0.28) 0%,
+      transparent 66%
+    ),
+    repeating-linear-gradient(
+      -35deg,
+      rgba(255, 255, 255, 0.03) 0px,
+      rgba(255, 255, 255, 0.03) 2px,
+      transparent 2px,
+      transparent 22px
+    ),
+    linear-gradient(155deg, #0d1322 0%, #18233a 50%, #0b101b 100%);
+  border: 1px solid var(--border);
+  user-select: none;
+  container-type: inline-size;
+}
+
+.sb-stage-backdrop-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.sb-stage-safe-guide {
+  position: absolute;
+  inset: 5%;
+  border: 1px dashed rgba(255, 255, 255, 0.24);
+  pointer-events: none;
+}
+
+.sb-stage-safe-label {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+}
+
+/* Ghost boxes for non-selected roles on Stage 4 */
+.sb-ghost-zone {
+  position: absolute;
+  border: 1px dashed rgba(255, 255, 255, 0.34);
+  background: rgba(15, 23, 42, 0.22);
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  padding: 4px 6px;
+  box-sizing: border-box;
+  transition: background-color 0.14s ease;
+}
+
+.sb-ghost-zone:hover {
+  background: rgba(15, 23, 42, 0.44);
+}
+
+.sb-ghost-zone span {
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.78);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Active Draggable/Resizable Zone Container */
+.sb-active-zone {
+  position: absolute;
+  box-sizing: border-box;
+  cursor: move;
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  z-index: 4;
+}
+
+.sb-resize-handle {
+  position: absolute;
+  background: var(--primary);
+  border: 2px solid var(--background);
+  z-index: 6;
+}
+
+.sb-resize-handle--e {
+  right: -6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 10px;
+  height: 28px;
+  border-radius: 4px;
+  cursor: ew-resize;
+}
+
+.sb-resize-handle--s {
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 28px;
+  height: 10px;
+  border-radius: 4px;
+  cursor: ns-resize;
+}
+
+.sb-resize-handle--se {
+  right: -7px;
+  bottom: -7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  cursor: nwse-resize;
+}
+
+/* Precision Zone Sliders (accessible drag alternative) */
+.sb-zone-sliders {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: var(--subtle);
+}
+
+.sb-slider-item {
+  display: grid;
+  gap: 4px;
+}
+
+.sb-slider-item label {
+  display: flex;
+  justify-content: space-between;
+  font-size: calc(11.5px * var(--ui-font-scale, 1));
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.sb-slider-item input[type="range"] {
+  width: 100%;
+  accent-color: var(--primary);
+}
+
+/* Stage 4 Compilation & Result Cards */
+.sb-master-list {
+  display: grid;
+  gap: 8px;
+}
+
+.sb-master-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--card);
+}
+
+.sb-master-row-info {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sb-master-row-info strong {
+  font-size: calc(13px * var(--ui-font-scale, 1));
+}
+
+.sb-master-row-info small {
+  font-size: calc(11.5px * var(--ui-font-scale, 1));
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.sb-hygiene-note {
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: var(--card);
+  border-left: 3px solid var(--primary);
+  font-size: calc(12px * var(--ui-font-scale, 1));
+  line-height: 1.5;
+  color: var(--muted-foreground);
+}
+
+.sb-hygiene-note strong {
+  color: var(--foreground);
+}
+
+.sb-built-banner {
+  display: grid;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 8px;
+  background: var(--card);
+  border: 1px solid var(--primary);
+}
+
+.sb-built-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.sb-field > label > small {
+  font-weight: 500;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1020px) {
+  .sb-grid-2,
+  .sb-grid-editor,
+  .sb-grid-preview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sb-sticky-panel {
+    position: static;
+  }
+  .sb-zone-sliders {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-step-btn,
+  .sb-format-card,
+  .sb-plugin-chip,
+  .sb-mood-btn,
+  .sb-ghost-zone {
+    transition: none;
+  }
+}

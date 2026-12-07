@@ -627,6 +627,41 @@
   color: var(--muted-foreground);
   background: var(--background);
 }
+.collection-tier-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.show-pkg-promote-card {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: var(--subtle);
+  border-left: 3px solid var(--primary);
+}
+.show-pkg-promote-card strong {
+  font-size: calc(13px * var(--ui-font-scale, 1));
+  color: var(--foreground);
+}
+.show-pkg-promote-card p {
+  margin: 0;
+  font-size: calc(12px * var(--ui-font-scale, 1));
+  line-height: 1.5;
+  color: var(--muted-foreground);
+}
+.show-pkg-promote-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.show-pkg-promote-status {
+  font-size: calc(12px * var(--ui-font-scale, 1));
+  color: var(--foreground);
+}
 @media (prefers-reduced-motion: reduce) {
   .connected-workspace-settings-summary,
   .connected-summary-chevron {

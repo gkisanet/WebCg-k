@@ -33,6 +33,7 @@ import { Route as PlayoutRouteImport } from "./routes/playout";
 import { Route as PreferencesRouteImport } from "./routes/preferences";
 import { Route as ProgramsRouteImport } from "./routes/programs";
 import { Route as ReviewsRouteImport } from "./routes/reviews";
+import { Route as ShowBuilderRouteImport } from "./routes/show-builder";
 import { Route as WhiteboardsRouteImport } from "./routes/whiteboards";
 import { Route as WorkspacesRouteImport } from "./routes/workspaces";
 import { Route as CuesheetsCueIdRouteImport } from "./routes/cuesheets_.$cueId";
@@ -173,6 +174,11 @@ const ReviewsRoute = ReviewsRouteImport.update({
   path: "/reviews",
   getParentRoute: () => rootRouteImport,
 } as any);
+const ShowBuilderRoute = ShowBuilderRouteImport.update({
+  id: "/show-builder",
+  path: "/show-builder",
+  getParentRoute: () => rootRouteImport,
+} as any);
 const WhiteboardsRoute = WhiteboardsRouteImport.update({
   id: "/whiteboards",
   path: "/whiteboards",
@@ -294,6 +300,7 @@ export interface FileRoutesByFullPath {
   "/preferences": typeof PreferencesRoute;
   "/programs": typeof ProgramsRoute;
   "/reviews": typeof ReviewsRoute;
+  "/show-builder": typeof ShowBuilderRoute;
   "/whiteboards": typeof WhiteboardsRoute;
   "/workspaces": typeof WorkspacesRoute;
   "/cuesheets/$cueId": typeof CuesheetsCueIdRoute;
@@ -339,6 +346,7 @@ export interface FileRoutesByTo {
   "/preferences": typeof PreferencesRoute;
   "/programs": typeof ProgramsRoute;
   "/reviews": typeof ReviewsRoute;
+  "/show-builder": typeof ShowBuilderRoute;
   "/whiteboards": typeof WhiteboardsRoute;
   "/workspaces": typeof WorkspacesRoute;
   "/cuesheets/$cueId": typeof CuesheetsCueIdRoute;
@@ -385,6 +393,7 @@ export interface FileRoutesById {
   "/preferences": typeof PreferencesRoute;
   "/programs": typeof ProgramsRoute;
   "/reviews": typeof ReviewsRoute;
+  "/show-builder": typeof ShowBuilderRoute;
   "/whiteboards": typeof WhiteboardsRoute;
   "/workspaces": typeof WorkspacesRoute;
   "/cuesheets_/$cueId": typeof CuesheetsCueIdRoute;
@@ -432,6 +441,7 @@ export interface FileRouteTypes {
     | "/preferences"
     | "/programs"
     | "/reviews"
+    | "/show-builder"
     | "/whiteboards"
     | "/workspaces"
     | "/cuesheets/$cueId"
@@ -477,6 +487,7 @@ export interface FileRouteTypes {
     | "/preferences"
     | "/programs"
     | "/reviews"
+    | "/show-builder"
     | "/whiteboards"
     | "/workspaces"
     | "/cuesheets/$cueId"
@@ -522,6 +533,7 @@ export interface FileRouteTypes {
     | "/preferences"
     | "/programs"
     | "/reviews"
+    | "/show-builder"
     | "/whiteboards"
     | "/workspaces"
     | "/cuesheets_/$cueId"
@@ -568,6 +580,7 @@ export interface RootRouteChildren {
   PreferencesRoute: typeof PreferencesRoute;
   ProgramsRoute: typeof ProgramsRoute;
   ReviewsRoute: typeof ReviewsRoute;
+  ShowBuilderRoute: typeof ShowBuilderRoute;
   WhiteboardsRoute: typeof WhiteboardsRoute;
   WorkspacesRoute: typeof WorkspacesRoute;
   CuesheetsCueIdRoute: typeof CuesheetsCueIdRoute;
@@ -759,6 +772,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof ReviewsRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    "/show-builder": {
+      id: "/show-builder";
+      path: "/show-builder";
+      fullPath: "/show-builder";
+      preLoaderRoute: typeof ShowBuilderRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     "/whiteboards": {
       id: "/whiteboards";
       path: "/whiteboards";
@@ -920,6 +940,7 @@ const rootRouteChildren: RootRouteChildren = {
   PreferencesRoute: PreferencesRoute,
   ProgramsRoute: ProgramsRoute,
   ReviewsRoute: ReviewsRoute,
+  ShowBuilderRoute: ShowBuilderRoute,
   WhiteboardsRoute: WhiteboardsRoute,
   WorkspacesRoute: WorkspacesRoute,
   CuesheetsCueIdRoute: CuesheetsCueIdRoute,

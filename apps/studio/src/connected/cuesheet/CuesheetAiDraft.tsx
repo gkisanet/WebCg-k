@@ -650,6 +650,12 @@ export function CuesheetAiDraft() {
         ]}
         title={tr("AI 큐시트 초안")}
       >
+        <Button asChild size="sm" variant="outline">
+          <Link to="/show-builder" search={{ workspace: api.workspace }}>
+            <Sparkles size={14} />
+            {tr("4단계 쇼 빌더")}
+          </Link>
+        </Button>
         {(session.source || draft) && (
           <span
             className="work-revision"
