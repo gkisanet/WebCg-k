@@ -2,105 +2,97 @@
 
 [English (README.md)](README.md) · **한국어**
 
-웹에서 방송 안전 영역 그리드를 설계하고, **Figma 스타일의 비주얼 그래픽 에디터**(및 인터랙티브 HTML/CSS/JS 에디터)로 방송 그래픽을 제작한 뒤, **큐시트**와 **Adobe 프리미어/애프터이펙트 스타일의 타임라인 송출 콘솔**로 **OBS Studio**에 바로 연결해 라이브 방송에 송출할 수 있는 오픈소스 방송 그래픽 플랫폼(**Apache-2.0**)입니다.
+**OBS Studio와 라이브 방송에 바로 연결해 쓰는 무료 오픈소스 웹 방송 그래픽 스튜디오입니다.**
 
-완성된 수동 방송 스튜디오 워크플로우 위에 **MCP(Model Context Protocol)**와 **AI 라이브 퀵 스튜디오**를 접목하면, 템플릿 이미지와 원자료만으로 HTML 그래픽 제작·샌드박스 검증·큐시트 편성·송출 프로젝트 생성까지 훨씬 간편하게 자동화할 수 있습니다.
+**Figma처럼** 방송 그래픽을 한 번만 그려 두고, **큐시트**에서 글자만 바꿔가며 여러 장을 쌓은 뒤, **Adobe 프리미어 스타일의 송출 타임라인**으로 **OBS Studio**에 투명 자막을 실시간 송출할 수 있습니다. 크로마키(초록 배경)도, 매번 PNG 이미지를 수십 장씩 뽑을 필요도 없습니다.
 
-**Apache-2.0**으로 제공합니다. 외부 폰트와 구성요소에는 각 원래 라이선스가 적용됩니다. [LICENSE](LICENSE) · [제3자 고지](THIRD_PARTY_NOTICES.md)
+여기에 **AI(MCP)**나 **AI 라이브 퀵 스튜디오**를 연결하면, 대본이나 참고 이미지만 넘겨도 방송 그래픽 제작부터 큐시트·송출 준비까지 훨씬 간편하게 자동화할 수 있습니다.
 
-![WebCg-k 방송 그래픽 스튜디오 및 MCP 자동화 워크플로우](docs/assets/workflow-overview.gif)
+**Apache-2.0** 라이선스로 제공합니다. 동봉 폰트와 외부 구성요소에는 각 원래 라이선스가 적용됩니다([LICENSE](LICENSE) · [제3자 고지](THIRD_PARTY_NOTICES.md)).
 
----
-
-## 핵심 플랫폼: 그리드 설계부터 OBS 라이브 송출까지
-
-WebCg-k는 특정 방송 포맷 하나에 묶인 도구가 아니라, AI나 MCP 없이도 일반 라이브 방송 전 과정을 완결할 수 있는 범용 웹 방송 그래픽 스튜디오입니다.
-
-| 단계 | 스튜디오 화면 | 제공하는 기능 |
-| --- | --- | --- |
-| **1. 방송 그리드 설계** | `/grids/` | `1920×1080`(HD)·`3840×2160`(UHD) 방송 안전 영역(Title-Safe)과 재사용 가능한 화면 구역을 직접 설계합니다. |
-| **2. Figma 스타일 그래픽 · HTML 에디터** | `/graphics/` · `/html-graphics/` | **Figma처럼 직관적인 캔버스 에디터**로 벡터·텍스트·사진 방송 템플릿을 디자인하거나, 스코어보드·티커·차트 같은 **인터랙티브 HTML/CSS/JS 그래픽**을 제작하고 `data-field` 입력과 불변 게시본(`r1`, `r2`…)으로 관리합니다. |
-| **3. 편집용 큐시트** | `/cuesheets/` | PD·기자가 방송 순서대로 그래픽을 배치하고 문구·사진을 수정·검수합니다. 라이브 송출 타임라인과 분리되어 방송 중에도 안전하게 편집할 수 있습니다. |
-| **4. Adobe 스타일 타임라인 송출 → OBS** | `/playout/` → `apps/renderer` | **멀티 트랙 타임라인과 듀얼 `PVW`/`PGM` 모니터**, 로컬 스튜디오 카메라 참고 배경, `TAKE`/`NEXT`/`OUT`/`CUT` 제어를 제공하며, 크로마키 없는 **투명 알파 OBS 브라우저 소스(`apps/renderer`)**로 즉시 송출합니다. |
-
-| 편집용 큐시트 (실제 연결 모드 영문 UI) | Adobe 스타일 타임라인 송출 콘솔 (실제 연결 모드 영문 UI) |
-| :---: | :---: |
-| ![WebCG Studio Cue Sheet 영문 UI](docs/assets/ui-cuesheet-en.webp) | ![WebCG Studio Playout Console 영문 UI](docs/assets/ui-playout-console-en.webp) |
-| *방송 항목 구성, 행별 텍스트·데이터 입력 수정, 송출 전 그래픽 미리보기* | *로컬 카메라 배경을 얹은 듀얼 `PVW`/`PGM` 모니터, 멀티 트랙 타임라인, 독립 OBS 렌더러 실시간 연동* |
-
-| HTML 그래픽 에디터 & 실시간 샌드박스 미리보기 (실제 연결 모드 영문 UI) |
-| :---: |
-| ![WebCG Studio HTML Graphic Editor 영문 UI](docs/assets/ui-html-editor-en.webp) |
-| *실제 카메라·영상 참고 배경(`camera-a.webp`) 위에서 인터랙티브 HTML/CSS/JS 방송 그래픽과 `data-field` 컨트롤을 즉시 검증* |
-
-> **검증 범위 안내:** 이 공개본은 **브라우저·소프트웨어 웹 렌더러(OBS 브라우저 소스 포함) 및 동일 PC 로컬 출력 클라이언트** 연결 기준입니다. CasparCG·DeckLink 매핑과 물리 SDI Key/Fill 장비 출력은 별도 현장 검증 영역이며 포함된 완성 기능으로 보장하지 않습니다.
+![WebCg-k 크리에이터 방송 그래픽 워크플로우](docs/assets/workflow-overview.gif)
 
 ---
 
-## MCP & AI 자동화 접목: 반복 방송 준비를 한 번에
+## 화면으로 보는 핵심 기능 — 한 번 그려서 방송 내내 재사용하기
 
-그리드, 그래픽, 큐시트, 송출 타임라인이 모두 일관된 타입 스키마로 연결되어 있기 때문에, **WebCG MCP(`apps/mcp`)**나 **AI 라이브 퀵 스튜디오(`/live-studio/`)**를 얹으면 반복 작업을 극적으로 줄일 수 있습니다.
+예를 들어 **물리학·역사·지식 설명 채널**을 운영하면서 방송 중 부가 설명 팁 카드를 여러 번 띄운다고 가정해 보겠습니다.
 
-### 1. WebCG MCP로 자동화하는 방송 그래픽 파이프라인 (`apps/mcp`)
+### 1. 화면 배치 틀 잡기 (레이아웃 그리드)
 
-AI / MCP 클라이언트(Claude, Antigravity 등)에 **원하는 템플릿 이미지 + 방송 자료**를 전달하면 아래 과정이 자동으로 이어집니다.
+`1920×1080` 방송 화면에서 진행자 얼굴을 가리지 않고 자막과 팁 카드가 들어갈 안전 영역을 미리 잡아 둡니다.
 
-1. **작업공간 그리드 조회 (`webcg_list_grids`, `webcg_get_grid_context`):** 작업공간의 안전 영역 좌표와 버전을 읽어옵니다.
-2. **HTML 그래픽 자동 생성·샌드박스 검증·게시 (`webcg_start_graphics_workflow` / `webcg_validate_html_draft`):** `data-field`가 바인딩된 HTML/CSS/JS 그래픽을 생성하고, 불투명 오리진 격리 브라우저(`sandbox="allow-scripts"`)에서 자동 검증한 뒤 불변 버전(`r1`)으로 게시합니다.
-3. **큐시트와 송출 프로젝트 동시 자동 생성 (역할 분별):**
-   - **큐시트 (편집·검수 단위):** 입력 자료 행을 게시 그래픽의 `data-field`에 매핑해 PD·기자가 송출 전 문구를 자유롭게 교정할 수 있게 합니다.
-   - **송출 프로젝트 (타임라인·실행 단위):** 큐시트 항목을 타임라인 블록·단계 전환·반복 계획(`sequence.time-plan`)으로 자동 컴파일하고 `studioPath`와 `rendererUrl`을 반환합니다.
-4. **수동 송출 또는 자동 리허설:** Studio 송출 콘솔(`studioPath`)에서 직접 `TAKE`하거나, `rendererUrl`을 열어 자동 `TAKE → NEXT → OUT` 리허설을 실행할 수 있습니다.
+![WebCG 레이아웃 그리드 디자이너](docs/assets/ui-grid-editor-en.webp)
 
-### 2. 1~2인 라이브를 위한 AI 라이브 퀵 스튜디오 (`/live-studio/`)
+### 2. Figma처럼 재사용 그래픽 1개만 그리기 (그래픽 에디터)
 
-토크·해설·크리에이터 라이브에서는 **AI 라이브 퀵 스튜디오**를 열어 **OBS 브라우저 소스**에 바로 연결할 수 있습니다.
+도형·포인트 바·글꼴·그림자를 배치해 **물리학 팁 카드(Physics Fact Tip Card)** 디자인을 **딱 한 번** 만듭니다. 나중에 글자만 바꿀 항목(카테고리 배지, 개념 제목, 설명 문구, 하단 출처)을 지정하고 게시합니다.
 
-- 대본·유튜브 Q&A·실시간 데이터·마이크 STT 입력 → **AI 자막 제안함** → **인간 승인(Confirm Gate)** → **상단·사이드·하단 3레이어 동시 ON AIR 송출** (드래그 안전영역 편집, `/catalog/grid` 양방향 연동, 웹캠·영상 참고 배경 지원).
+![WebCG Figma 스타일 그래픽 에디터](docs/assets/ui-graphic-editor-en.webp)
 
-| AI 라이브 퀵 스튜디오 (실제 연결 모드 영문 UI) |
-| :---: |
-| ![WebCG Studio Live Quick Studio 영문 UI](docs/assets/ui-live-studio-en.webp) |
-| *연결 모드 AI 라이브 퀵 스튜디오 (`/live-studio/`): 카메라 참고 배경, 편집 가능한 안전영역 및 출연자 보호 마스크, 실제 발급된 OBS HTTP Long-Poll URL, 3레이어 동시 ON AIR 송출* |
+### 3. 같은 그래픽을 여러 번 불러와 글자만 다르게 수정하기 (큐시트)
 
----
+큐시트에서 방금 만든 **똑같은 그래픽 1개를 4번 불러와 쌓고**, 각 줄의 글자만 다르게 입력합니다(**Tip 01 사건의 지평선**, **Tip 02 중력 시간 지연**, **Tip 03 호킹 복사**, **Tip 04 중력 렌즈**). 디자인을 다시 그릴 필요 없이 오른쪽 미리보기에서 바뀐 화면을 즉시 확인합니다.
 
-## 무엇을 만들 수 있나요? — 장르별 방송 그래픽 패키지 예시
+![WebCG 큐시트에서 동일 그래픽 4회 재사용](docs/assets/ui-cuesheet-en.webp)
 
-뉴스·대담·스포츠 중계·선거·e스포츠·크리에이터 라이브까지 동일한 엔진으로 제작할 수 있습니다. 아래 두 패키지는 스튜디오 HTML 쇼케이스와 `examples/broadcast/`에 기본 포함된 예시이며, 모두 독립 `apps/renderer`에서 `1920×1080` 투명 알파로 직접 렌더링된 결과물입니다.
+### 4. Adobe 스타일 송출 화면에서 미리 보고 라이브 전환하기 (송출 콘솔)
 
-### A. 5대 스포츠 라이브 스코어보드 패키지 (탁구 · 야구 · 축구 · 농구 · 배구)
+**미리보기(PVW)**와 **방송 출력(PGM)** 두 모니터 뒤에 실제 스튜디오 카메라 화면을 띄워 구도를 확인합니다. 방송에는 **Tip 01(사건의 지평선)**을 띄워 둔 채로, 미리보기에서 **Tip 02(시간 지연)**를 확인하고 `Space` 키 하나로 매끄럽게 전환합니다.
 
-종목별 중계 문법과 전용 오퍼레이터 컨트롤(탁구 서브 볼·매치포인트, 야구 SVG 주자 다이아몬드·B-S-O 카운트, 축구 동기화 경기 시계·추가시간, 농구 `+1/+2/+3` 득점·24초 샷클락, 배구 작전타임 핍·세트 요약)을 갖춘 2단계(라이브 버그 + 통계/라인스코어) 패키지입니다.
+![WebCG Adobe 스타일 송출 타임라인 콘솔](docs/assets/ui-playout-console-en.webp)
 
-![WebCg-k 5대 스포츠 방송 스코어보드 HTML 패키지](docs/assets/sports-scoreboard-package.webp)
+### 5. 최종 투명 출력 주소를 OBS Studio에 바로 연결하기
 
-### B. 라이브 뉴스 · 스튜디오 대담 패키지 (BBC / CNN 문법)
+송출 화면에서 **출력 주소**를 한 번 복사해 **OBS Studio의 브라우저(Browser) 소스**에 붙여넣고 카메라 위 레이어에 올리면 끝입니다. 별도 크로마키 없이 투명 배경 그대로 라이브 화면 위에 깔끔하게 얹히며, 송출 화면에서 `TAKE`를 누를 때마다 실시간으로 바뀝니다.
 
-카메라 컷에 맞춰 전환하는 4단계 투명 오버레이 패키지(**LIVE/위치 버그 + 출연자 애스턴**, **우측 1/3 배경설명 OTS**, **2인 대담 핵심 인용**, **시청자 Q&A 스트랩**)이며, 이 외에도 하단 뉴스 티커·지역별 투표 그래프·사진 스토리·축구 전술 분석 쇼케이스가 기본 탑재되어 있습니다.
-
-![글로벌 AI 및 에너지 라이브 대담 방송 자막 패키지](docs/assets/broadcast-package-onair.webp)
-
-*참고: 위 방송 그래픽은 모두 `examples/broadcast/`의 실제 HTML 문서를 독립 `apps/renderer`(`@webcg/scene` 샌드박스)로 렌더링한 결과입니다. `docs/assets/studio-ref/`의 스튜디오 인물 배경은 문서용으로 제작한 합성 이미지입니다.*
+![WebCG 최종 투명 렌더러 출력 및 OBS 적용 화면](docs/assets/ui-obs-renderer-en.webp)
 
 ---
 
-## 구성
+## AI · MCP를 접목하면 훨씬 간편해집니다
 
-| 경로 | 역할 |
-| --- | --- |
-| `apps/studio` | 그리드 설계, Figma 스타일 네이티브 그래픽 에디터, HTML 그래픽 에디터, 큐시트, Adobe 스타일 타임라인 송출 콘솔, AI 라이브 퀵 스튜디오(`/live-studio/`), 한/영 UI 전환 |
-| `apps/api` | 인증·권한 검사, 데이터와 자산 관리, 송출 명령 및 결과 기록, 실시간 OBS 투명 출력 릴레이 |
-| `apps/renderer` | 독립 HTML/Scene 투명 알파 출력 화면(OBS 브라우저 소스 및 `?output=live-studio` 지원) |
-| `apps/output-client` | 출력 PC의 자산 동기화·캐시(SQLite)·로컬 재생 연결 |
-| `apps/mcp` | 허용된 계정·작업공간으로 접속하는 stdio MCP 서버 |
-| `packages/contracts`, `packages/scene` | 데이터 규격, 검증, 격리 HTML 샌드박스 및 공통 그래픽 실행 코드 |
+직접 디자인해서 쓰는 것만으로도 충분하지만, AI를 함께 쓰면 방송 준비 시간을 크게 줄일 수 있습니다.
 
-자세한 구조는 [구조 설명](docs/ARCHITECTURE.md)을 참고하세요.
+- **AI 어시스턴트(MCP) 자동 제작:** Claude, Antigravity 같은 AI에 원하는 템플릿 참고 이미지와 방송 자료를 넘기면, AI가 HTML 방송 그래픽을 만들고 큐시트 채우기와 송출 타임라인 구성까지 자동으로 처리해 줍니다.
+- **1~2인 방송용 AI 라이브 퀵 스튜디오:** 생방송 중 대본·시청자 Q&A·메모를 붙여넣으면 AI가 자막 카드를 제안하고, 내가 승인한 항목만 골라 **상단·사이드·하단 최대 3개 레이어를 동시에 OBS로 송출**할 수 있습니다.
 
-## 처음 실행하기
+![WebCG AI 라이브 퀵 스튜디오](docs/assets/ui-live-studio-en.webp)
 
-필수: **Node 22.23.4 이상 23 미만**, **Corepack / pnpm 10.34.9**, **Docker Engine + Compose v2**. Linux/WSL2 개발 환경 기준입니다.
+---
+
+## 스포츠 중계부터 대담·뉴스까지 — 기본 포함 그래픽 예시
+
+지식 채널뿐 아니라 **스포츠 중계, 뉴스, 토크쇼, 팟캐스트, 크리에이터 라이브** 등 어떤 장르에도 그대로 쓸 수 있습니다. 스튜디오 예시 카탈로그와 [examples/broadcast](examples/broadcast/README.md)에 아래 패키지들이 기본 포함되어 있습니다.
+
+### 5대 스포츠 라이브 스코어보드 패키지 (탁구 · 야구 · 축구 · 농구 · 배구)
+
+종목별 전용 조작 버튼(탁구 서브 볼·매치포인트, 야구 주자 다이아몬드·볼카운트, 축구 경기 시계·추가시간, 농구 `+1/+2/+3` 득점·24초 샷클락, 배구 작전타임·세트)과 2단계 경기 통계 화면까지 바로 사용할 수 있습니다.
+
+![WebCg-k 5대 스포츠 방송 스코어보드 패키지](docs/assets/sports-scoreboard-package.webp)
+
+### 라이브 대담 · 뉴스 자막 패키지 (4단계 오버레이)
+
+LIVE·위치 버그, 출연자 이름 자막, 우측 배경 설명 데이터 카드, 핵심 인용구, 시청자 Q&A 자막을 비롯해 뉴스 하단 스크롤 자막과 투표 그래프 예시도 함께 제공합니다.
+
+![WebCg-k 라이브 대담 방송 자막 패키지](docs/assets/broadcast-package-onair.webp)
+
+*참고: 스튜디오 배경 인물 사진(`docs/assets/studio-ref/`)은 문서 설명용 합성 이미지입니다. 이 공개본은 브라우저·OBS 투명 오버레이 송출 기준으로 검증되었으며, 물리 방송국 SDI 장비 출력은 별도 현장 검증 영역입니다.*
+
+---
+
+## 설치 및 시작하기
+
+> **터미널이나 개발 지식이 없어도 괜찮습니다!**
+> 이 프로젝트 폴더를 AI 어시스턴트(**Antigravity**, **Claude Code**, **Cursor** 등)로 열고 이렇게 한 마디만 부탁해 보세요:
+>
+> **“WebCg-k 설치하고 실행해 줘.”**
+>
+> 필요한 프로그램 확인부터 의존성 설치, 서버 실행까지 AI가 알아서 처리해 줍니다.
+
+### 직접 실행하는 경우
+
+**Node.js 22**, **pnpm (Corepack)**, **Docker Desktop(또는 Docker Engine)**이 필요합니다.
 
 ```sh
 corepack pnpm install --frozen-lockfile
@@ -108,57 +100,22 @@ corepack pnpm exec playwright install chromium
 corepack pnpm dev
 ```
 
-`dev`는 새 개발용 DB/Auth를 준비하고 API·Studio·렌더러를 함께 시작합니다. Linux에서 Chromium 실행에 시스템 라이브러리가 부족하면 `corepack pnpm exec playwright install --with-deps chromium`을 실행하세요.
+실행이 끝나면 브라우저에서 <http://127.0.0.1:5278/login/> 을 열어 로그인하세요(자동 생성된 로컬 계정은 `.local/v2/login.txt`에 저장됩니다). 화면 언어는 한국어·영어 모두 자유롭게 전환할 수 있습니다.
 
-- Studio: <http://127.0.0.1:5278/login/>
-- API: <http://127.0.0.1:4280>
-- 렌더러 (OBS 브라우저 소스): <http://127.0.0.1:5277/>
-- 처음 생성한 로컬 계정: `.local/v2/login.txt` (설치마다 무작위 비밀번호)
-
-기본 `dev`는 빈 로컬 작업공간과 개발 전용 계정으로 시작합니다. 뉴스7·누리호 시연 자료를 함께 시작하려면 아래의 `./start-seed.sh`를 사용하세요. 시연 데이터에는 기존 비밀번호·토큰·출력 연결을 포함하지 않습니다.
-
-`Ctrl+C`로 앱을 종료해도 DB/Auth와 데이터는 유지됩니다. `corepack pnpm local:stop`으로 이 공개본의 DB/Auth를 정지할 수 있습니다. [설치와 설정](docs/SETUP.md)에서 포트, 빌드, 외부 Auth 설정을 설명합니다.
-
-서비스를 백그라운드에서 실행하고 점검하려면 `./start-dev.sh`와 `./scripts/check-services.sh`를 사용하세요([서비스 관리 안내](scripts/README-SERVICES.md)).
-
-## MCP 로컬 연결
-
-API/Auth를 시작한 뒤 루트에서 실행합니다.
+AI 어시스턴트와 **WebCG MCP**를 연결하려면 아래 명령을 실행하면 됩니다.
 
 ```sh
 bash scripts/setup-mcp.sh --local-dev
 ```
 
-자세한 설정과 도구 범위(`read`, `basic`, `full`) 및 방송 미술 스킬(`webcg-author`, `webcg-broadcast-craft`)은 [MCP 연결 안내](apps/mcp/README.md)를 참고하세요.
+`Ctrl+C`로 종료해도 작업한 데이터는 보존됩니다. Docker 컨테이너까지 멈추려면 `corepack pnpm local:stop`, 로컬 데이터를 깨끗이 초기화하려면 `./reset-local.sh --confirm WebCg-k`를 실행하세요.
 
-## 로컬 출력 클라이언트
+---
 
-중앙 렌더러 경로가 기본입니다. 출력 클라이언트 등록·키 발급·프로젝트 할당 후 별도로 실행합니다. [출력 클라이언트 설정](apps/output-client/README.md)을 참고하세요.
+## 개발자 · 기여자를 위한 상세 문서
 
-## 뉴스7·누리호 시연 환경
+내부 아키텍처, API 규격, 로컬 출력 캐시, 테스트 실행 방법은 아래 기술 문서에 따로 정리해 두었습니다.
 
-최신 KBS 뉴스7 자료와 좌하단 3D 로고, 누리호 HTML 예제는 [통합 start-seed](infra/start-seed/README.md)로 설치합니다. CNN·BBC 자료와 민감할 수 있는 재난 예제는 제외했습니다.
-
-```sh
-./start-seed.sh
-./scripts/check-services.sh
-```
-
-로그인은 `.local/v2/login.txt`를 확인하세요. `./reset-local.sh`는 삭제 대상을 미리 보여주며, `./reset-local.sh --confirm WebCg-k`는 이 폴더의 로컬 계정·DB·자산을 전체 초기화합니다(소스·시드·예제는 보존).
-
-## 개발과 검증
-
-```sh
-corepack pnpm check             # 공개 파일 검사, 타입, 코드 스타일, OpenAPI 일치
-corepack pnpm test              # 단위 테스트
-corepack pnpm build             # Studio와 렌더러 빌드
-corepack pnpm test:db:up        # 별도 테스트 DB
-corepack pnpm test:api          # API 통합 테스트
-corepack pnpm test:db:stop
-```
-
-개발 서버를 실행한 상태에서 `corepack pnpm smoke:local`로 로컬 로그인·대시보드·독립 렌더러와 API 프록시를 확인할 수 있습니다. 실제 연결 모드(PostgreSQL + API + Connected Studio + Standalone Renderer) 기반 영문 UI 캡처, 방송 패키지 시트, 워크플로우 GIF 재생성은 테스트 DB를 켠 뒤 `WEBCG_V2_TEST_DATABASE_URL=... node scripts/generate-readme-visuals.mjs`로 실행합니다.
-
-- 프로덕션 방송 HTML 패키지 예제: [examples/broadcast/README.md](examples/broadcast/README.md) (5대 스포츠 스코어보드 · 라이브 대담 패키지 · 스튜디오 HTML 에디터 쇼케이스 연동)
-
-[English README](README.md) · [기여 안내](CONTRIBUTING.md) · [보안 보고](SECURITY.md) · [API 계약](apps/api/README.md) · [MCP 연결](apps/mcp/README.md) · [검증 범위](docs/VALIDATION.md) · [에디터·워크플로우 ADR](docs/EDITOR-WORKFLOW-ADR.md) · [라이브 퀵 스튜디오 ADR](docs/CREATOR-LIVE-ADR.md) · [SOURCE.json](docs/SOURCE.json)
+- [English README](README.md) · [아키텍처 설명](docs/ARCHITECTURE.md) · [상세 설치·포트 설정](docs/SETUP.md) · [MCP 서버 안내](apps/mcp/README.md)
+- [방송 HTML 패키지 예제](examples/broadcast/README.md) · [로컬 출력 클라이언트](apps/output-client/README.md) · [서비스 관리 도구](scripts/README-SERVICES.md)
+- [기여 안내](CONTRIBUTING.md) · [보안 보고](SECURITY.md) · [검증 범위](docs/VALIDATION.md) · [라이브 퀵 스튜디오 ADR](docs/CREATOR-LIVE-ADR.md)

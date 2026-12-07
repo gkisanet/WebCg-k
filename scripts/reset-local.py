@@ -113,7 +113,7 @@ def main():
     print("삭제: 모든 로컬 계정·작업공간·큐시트·업로드 자산·비밀값과 아래 생성 파일")
     for path in GENERATED:
         print(f"  {path}")
-    print("소스 코드·infra/start-seed·examples·다른 프로젝트 DB는 유지합니다.")
+    print("소스 코드·examples·다른 프로젝트 DB는 유지합니다.")
     if args.confirm is None:
         print("미리보기입니다. 실제 삭제: corepack pnpm reset-local --confirm WebCg-k")
         return
@@ -123,7 +123,7 @@ def main():
     manager = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(manager)
     erase(ROOT, stop_apps=lambda: manager.stop_services(stop_docker=False))
-    print("초기화 완료. corepack pnpm start-seed로 시작 환경을 다시 설치할 수 있습니다.")
+    print("초기화 완료. corepack pnpm dev로 새 로컬 환경을 다시 시작할 수 있습니다.")
 
 
 if __name__ == "__main__":

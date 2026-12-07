@@ -50,9 +50,7 @@ API는 인증 없이 `/api/v2/session`에 요청했을 때의 정상 거절 응�
 [별도 등록·설정](../apps/output-client/README.md) 후 실행하며, 자산 준비·실제 TAKE·
 CasparCG/DeckLink 출력은 이 상태 표시만으로 검증되지 않습니다.
 
-## 시연 자료 설치·전체 초기화
+## 로컬 데이터 전체 초기화
 
-뉴스7과 최신 HTML 예제는 `./start-seed.sh`로 설치합니다.
 `./reset-local.sh`는 대상 확인만 하고, `./reset-local.sh --confirm WebCg-k`는
 현재 공개본의 로컬 자료 전체를 삭제합니다. `services:stop`은 데이터를 보존합니다.
-상세 범위와 계정 안내: [통합 시드](../infra/start-seed/README.md).

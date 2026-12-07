@@ -91,7 +91,7 @@ def integration():
         (root/"compose.v2-dev.yaml").write_text(f"name: {project}\nservices:\n  db:\n    image: {image}\n    command: [sleep, infinity]\n    volumes: [database:/var/lib/postgresql/data]\nvolumes:\n  database:\n")
         compose=["docker","compose","-f",str(root/"compose.v2-dev.yaml")]
         run=lambda *args:subprocess.run(args,cwd=root,check=True,stdout=subprocess.DEVNULL)
-        (root/"infra/start-seed").mkdir(parents=True);(root/"infra/start-seed/seed.json").write_text("preserve source")
+        (root/"examples/broadcast").mkdir(parents=True);(root/"examples/broadcast/sample.json").write_text("preserve source")
         (root/".local/v2/assets").mkdir(parents=True);(root/".local/v2/assets/sample").write_text("delete runtime")
         (root/"apps/studio").mkdir(parents=True);(root/"apps/studio/.env.local").write_text("delete runtime")
         (root/"unrelated.txt").write_text("preserve user file")
@@ -103,7 +103,7 @@ def integration():
             reset.erase(root,project,stop_apps=lambda:True)
             assert not (root/".local/v2").exists()
             assert not (root/"apps/studio/.env.local").exists()
-            assert (root/"infra/start-seed/seed.json").read_text()=="preserve source"
+            assert (root/"examples/broadcast/sample.json").read_text()=="preserve source"
             assert (root/"unrelated.txt").read_text()=="preserve user file"
             assert reset.owned_resources(root,project)==([],[])
             reset.erase(root,project,stop_apps=lambda:True)

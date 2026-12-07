@@ -19,7 +19,6 @@ const secretPatterns = [
 for (const path of paths) {
   const file = join(root, path);
   if (/^(?:FinalDoc|archive|\.local|\.codex|\.claude|node_modules)\//.test(path) ||
-      /^infra\/start-seed/.test(path) && !/^infra\/start-seed\/(?:seed\.json|manifest\.json|fonts\.json|README\.md|assets\/[a-f0-9]{64})$/.test(path) ||
       /(?:^|\/)(?:node_modules|dist|coverage|test-results|playwright-report)\//.test(path) ||
       /(?:^|\/)\.env(?:$|\.)/.test(path) && !path.endsWith(".env.example") ||
       /(?:^|\/)(?:secrets\.json|login\.txt|mcp_config\.json)$/.test(path) ||

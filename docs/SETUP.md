@@ -74,14 +74,9 @@ DB 마이그레이션·초기 작업공간은 `db:v2:migrate`와 API bootstrap C
 바인딩됩니다. TLS와 접근 제어가 있는 리버스 프록시를 별도로 구성해야 합니다.
 이 저장소는 서버 자동 배포나 CasparCG/DeckLink 설치 프로그램을 제공하지 않습니다.
 
-## 통합 시작 환경과 초기화
-
-[통합 start-seed 안내](../infra/start-seed/README.md)를 따라 `./start-seed.sh`로
-뉴스7과 HTML 그래픽 예제를 설치할 수 있습니다. 기존 단순 개발 계정과 별도로
-시연 계정이 생성되고 비밀번호는 `.local/v2/login.txt`에 저장됩니다.
-동일한 명령을 다시 실행해도 편집 내용과 비밀번호는 보존됩니다.
+## 로컬 환경 초기화
 
 `./reset-local.sh`는 삭제 미리보기이며 실제 삭제는
-`./reset-local.sh --confirm WebCg-k`입니다. 새 공개본의 로컬 DB/Auth·계정·자산·키를
-모두 지우며 시드 설치 후의 사용자 편집도 없어집니다. 소스와 시드는 유지하므로
-초기화 후 `./start-seed.sh`로 다시 설치할 수 있습니다.
+`./reset-local.sh --confirm WebCg-k`입니다. 이 폴더의 로컬 DB/Auth·계정·자산·키를
+모두 지우며 소스와 `examples/`는 유지하므로, 초기화 후 `corepack pnpm dev`로
+깨끗한 로컬 환경을 다시 시작할 수 있습니다.

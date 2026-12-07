@@ -1,45 +1,59 @@
 /**
  * True-dogfooding visual capture & verification pipeline for WebCg-k README assets.
  *
- * Unlike Mockup/Reference captures, this script runs the REAL Connected WebCg-k stack
- * against a disposable local PostgreSQL container:
- *   - Real Fastify API (`apps/api/src/app.ts`) with PostgreSQL persistence & Live Studio relay
- *   - Real Connected Studio (`apps/studio`, NO `--mode reference`, NO Mockup pill, NO DOM string hacks)
- *   - Real Standalone Renderer (`apps/renderer`) over HTTP Long-Poll
- *   - Production Broadcast HTML Showcases (`liveDebatePackageShowcase`, `matchScorebugShowcase`)
+ * Runs the REAL Connected WebCg-k stack against a disposable local PostgreSQL container:
+ *   - Real Fastify API (`apps/api/src/app.ts`) with PostgreSQL persistence, registered fonts & Live Studio relay
+ *   - Real Connected Studio (`apps/studio`, NO Mockup pill, NO fake DOM text hacks)
+ *   - Real Standalone Renderer (`apps/renderer`) rendering native & HTML graphics at 1920x1080 RGBA
  *
- * Outputs:
- *   1. `docs/assets/ui-html-editor-en.webp`     (Real Connected HTML Editor + camera-a backdrop)
- *   2. `docs/assets/ui-cuesheet-en.webp`        (Real Connected Cue Sheet + live HTML debate preview)
- *   3. `docs/assets/ui-playout-console-en.webp` (Real Connected Playout Console + PVW/PGM camera backdrops + connected standalone renderer)
- *   4. `docs/assets/ui-live-studio-en.webp`     (Real Connected Live Quick Studio + real OBS URL + 3 simultaneous ON AIR layers verified in standalone renderer)
- *   5. `docs/assets/broadcast-package-onair.webp` (4 genuine 1920x1080 transparent RGBA renders from standalone `apps/renderer` alpha-keyed onto camera-a / camera-b)
- *   6. `docs/assets/workflow-overview.gif`      (Animated 4-stage workflow built from real Connected screenshots & real rendered alpha-key frames)
+ * Creator Walkthrough Story ("COSMOS LAB · Inside a Black Hole"):
+ *   1. `docs/assets/ui-grid-editor-en.webp`     — Safe-area Layout Grid Designer
+ *   2. `docs/assets/ui-graphic-editor-en.webp`  — Figma-like Native Graphic Editor (design 1 Physics Tip template)
+ *   3. `docs/assets/ui-cuesheet-en.webp`        — Cue Sheet reusing that SAME template 4x with 4 different Physics Tips
+ *   4. `docs/assets/ui-playout-console-en.webp` — Adobe-like Timeline Playout Console (PVW=Tip 2, PGM=Tip 1 over camera)
+ *   5. `docs/assets/ui-obs-renderer-en.webp`    — Final Standalone Renderer URL + Live OBS Studio Alpha Composite
+ *   6. `docs/assets/ui-html-editor-en.webp`     — HTML Graphic Editor (live-debate-package + camera-a backdrop)
+ *   7. `docs/assets/ui-live-studio-en.webp`     — AI Live Quick Studio (3 simultaneous ON AIR layers verified in renderer)
+ *   8. `docs/assets/broadcast-package-onair.webp` — 4-step BBC/CNN Debate Package rendered by standalone apps/renderer
+ *   9. `docs/assets/workflow-overview.gif`      — Creator-friendly 5-step animated overview GIF
  *
  * Requires disposable test DB (`corepack pnpm test:db:up`) on 127.0.0.1:56437.
- * Never touches production/local user workspaces or real credentials.
  */
 import assert from "node:assert/strict";
 import { type ChildProcess, spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type Browser, chromium, expect, type Page } from "@playwright/test";
 import {
+  compileStaticEditor,
+  type GraphicDraft,
+  type GraphicPublication,
   type HtmlDocument,
   type HtmlGraphicPublication,
   LIVE_CAMERA_PRESETS,
   liveLayoutToGridDocument,
   type PlayoutExecutionSession,
   type PlayoutProject,
+  parseGraphicDraft,
+  type StaticEditorSource,
+  staticEditorSourceSchema,
 } from "@webcg/contracts";
 import sharp from "sharp";
 import { createApi } from "../apps/api/src/app";
+import { LocalAssetFiles } from "../apps/api/src/asset-files";
 import { bootstrapWorkspace } from "../apps/api/src/bootstrap-workspace";
 import { createPool, migrate } from "../apps/api/src/db";
+import {
+  type GraphicDocument,
+  type GraphicElement,
+  newGraphicElement,
+} from "../apps/studio/src/features/graphic-editor/graphic-document";
 import { liveDebatePackageShowcase } from "../apps/studio/src/features/html-editor/showcases/live-debate-package";
-import { matchScorebugShowcase } from "../apps/studio/src/features/html-editor/showcases/match-scorebug";
+import { newUsage } from "../apps/studio/src/services/usage";
+import { approvedFonts } from "../tests/v2/api/asset-fixtures";
 import {
   fixtureDatabaseUrl,
   fixtureHtmlValidator,
@@ -61,8 +75,42 @@ const RENDERER_ORIGIN = `http://127.0.0.1:${RENDERER_PORT}`;
 const GIF_WIDTH = 1040;
 const GIF_HEIGHT = 585;
 
-// English field/step metadata for the seeded English workspace publication.
-// Uses the exact production HTML/CSS/JS/values from `liveDebatePackageShowcase()`.
+// 4 different Physics Fact Tips created from ONE single native template!
+const PHYSICS_TIPS = [
+  {
+    id: "cue-tip-01",
+    cueTitle: "Tip 01 · Event Horizon",
+    badge: "PHYSICS TIP 01 · RELATIVITY",
+    title: "Event Horizon",
+    body: "Beyond the Schwarzschild radius,\nescape velocity exceeds light speed\n(c = 299,792 km/s).",
+    source: "COSMOS LAB · BLACK HOLE BASICS",
+  },
+  {
+    id: "cue-tip-02",
+    cueTitle: "Tip 02 · Gravitational Time Dilation",
+    badge: "PHYSICS TIP 02 · GRAVITY",
+    title: "Time Dilation",
+    body: "Stronger gravity slows clocks —\n1 hour near a supermassive horizon\ncan equal years far away.",
+    source: "COSMOS LAB · EINSTEIN 1915",
+  },
+  {
+    id: "cue-tip-03",
+    cueTitle: "Tip 03 · Hawking Radiation",
+    badge: "PHYSICS TIP 03 · QUANTUM",
+    title: "Hawking Radiation",
+    body: "Quantum fluctuations near the edge\nallow black holes to slowly lose\nmass over cosmic eons.",
+    source: "COSMOS LAB · QUANTUM GRAVITY",
+  },
+  {
+    id: "cue-tip-04",
+    cueTitle: "Tip 04 · Gravitational Lensing",
+    badge: "PHYSICS TIP 04 · OPTICS",
+    title: "Gravitational Lensing",
+    body: "Curved spacetime bends distant\nstarlight into a bright Einstein\nring around the shadow.",
+    source: "COSMOS LAB · EHT OBSERVATION",
+  },
+] as const;
+
 const DEBATE_FIELD_LABELS_EN: Record<string, string> = {
   liveTag: "Live Badge",
   location: "Location Locator",
@@ -147,6 +195,283 @@ function rotateStepFirst(doc: HtmlDocument, stepId: string): HtmlDocument {
   return copy;
 }
 
+type FontDescriptor = {
+  id: string;
+  revision: number;
+  url: string;
+  weight: number;
+  style: "normal" | "italic";
+};
+
+/**
+ * Builds ONE reusable native broadcast GraphicDraft ("Physics Fact Tip Card")
+ * designed in the right-third OTS safe area (1120..1820 x 170..590) with 4 editable text fields
+ * so creators draw it ONCE in the Figma-like Graphic Editor and reuse it endlessly in Cue Sheets.
+ */
+function buildPhysicsTipDraft(
+  workspaceId: string,
+  programId: string,
+  regularFont: FontDescriptor,
+  boldFont: FontDescriptor,
+): GraphicDraft {
+  const make = (
+    id: string,
+    type: GraphicElement["type"],
+    patch: Partial<GraphicElement>,
+  ): GraphicElement => ({ ...newGraphicElement(type), id, ...patch });
+
+  const tip01 = PHYSICS_TIPS[0];
+  const groupId = "physics-tip-group";
+
+  const editorDoc: GraphicDocument = {
+    width: 1920,
+    height: 1080,
+    background: "#00000000",
+    groups: [{ id: groupId, name: "Physics Tip Card" }],
+    fields: [
+      {
+        id: "tip-badge",
+        label: "Tip Category Badge",
+        type: "text",
+        required: false,
+        default: tip01.badge,
+      },
+      {
+        id: "tip-title",
+        label: "Concept Title",
+        type: "text",
+        required: false,
+        default: tip01.title,
+      },
+      {
+        id: "tip-body",
+        label: "Explanation Copy",
+        type: "text",
+        required: false,
+        default: tip01.body,
+      },
+      {
+        id: "tip-source",
+        label: "Channel / Source Footer",
+        type: "text",
+        required: false,
+        default: tip01.source,
+      },
+    ],
+    elements: [
+      make("card-bg", "rect", {
+        name: "Card Base (Obsidian)",
+        groupId,
+        x: 1120,
+        y: 170,
+        width: 700,
+        height: 430,
+        color: "#0b0f17",
+        opacity: 95,
+        shadow: {
+          enabled: true,
+          color: "#000000",
+          opacity: 45,
+          x: 0,
+          y: 14,
+          blur: 32,
+        },
+      }),
+      make("accent-top", "rect", {
+        name: "Top Cyan Rail",
+        groupId,
+        x: 1120,
+        y: 170,
+        width: 700,
+        height: 8,
+        color: "#0284c7",
+      }),
+      make("header-band", "rect", {
+        name: "Header Band",
+        groupId,
+        x: 1120,
+        y: 178,
+        width: 700,
+        height: 66,
+        color: "#141e30",
+      }),
+      make("badge-notch", "rect", {
+        name: "Signal Notch",
+        groupId,
+        x: 1152,
+        y: 196,
+        width: 8,
+        height: 30,
+        color: "#f59e0b",
+      }),
+      make("tip-badge", "text", {
+        name: "Tip Category Badge",
+        groupId,
+        fieldId: "tip-badge",
+        contentDefault: "field",
+        x: 1176,
+        y: 192,
+        width: 616,
+        height: 38,
+        text: tip01.badge,
+        fontFamily: "suit",
+        fontWeight: 700,
+        bold: true,
+        fontSize: 22,
+        lineHeight: 130,
+        letterSpacing: 6,
+        color: "#facc15",
+        align: "left",
+        verticalAlign: "middle",
+        wrap: "none",
+      }),
+      make("tip-title", "text", {
+        name: "Concept Title",
+        groupId,
+        fieldId: "tip-title",
+        contentDefault: "field",
+        x: 1152,
+        y: 266,
+        width: 636,
+        height: 70,
+        text: tip01.title,
+        fontFamily: "suit",
+        fontWeight: 700,
+        bold: true,
+        fontSize: 48,
+        lineHeight: 120,
+        letterSpacing: -1,
+        color: "#f8fafc",
+        align: "left",
+        verticalAlign: "middle",
+        wrap: "grapheme",
+      }),
+      make("divider-rule", "rect", {
+        name: "Divider Hairline",
+        groupId,
+        x: 1152,
+        y: 348,
+        width: 636,
+        height: 2,
+        color: "#334155",
+      }),
+      make("tip-body", "text", {
+        name: "Explanation Copy",
+        groupId,
+        fieldId: "tip-body",
+        contentDefault: "field",
+        x: 1152,
+        y: 368,
+        width: 636,
+        height: 158,
+        text: tip01.body,
+        fontFamily: "suit",
+        fontWeight: 400,
+        bold: false,
+        fontSize: 28,
+        lineHeight: 146,
+        letterSpacing: 0,
+        color: "#e2e8f0",
+        align: "left",
+        verticalAlign: "top",
+        wrap: "grapheme",
+        textFit: "wrap",
+        maxLines: 3,
+      }),
+      make("footer-band", "rect", {
+        name: "Footer Paper Bar",
+        groupId,
+        x: 1120,
+        y: 542,
+        width: 700,
+        height: 58,
+        color: "#f4f3ee",
+      }),
+      make("tip-source", "text", {
+        name: "Channel / Source Footer",
+        groupId,
+        fieldId: "tip-source",
+        contentDefault: "field",
+        x: 1152,
+        y: 552,
+        width: 636,
+        height: 38,
+        text: tip01.source,
+        fontFamily: "suit",
+        fontWeight: 700,
+        bold: true,
+        fontSize: 20,
+        lineHeight: 130,
+        letterSpacing: 5,
+        color: "#0f172a",
+        align: "left",
+        verticalAlign: "middle",
+        wrap: "none",
+      }),
+    ],
+  };
+
+  const baseScene = {
+    schemaVersion: 5 as const,
+    id: "physics-tip-scene",
+    revision: 1,
+    width: 1920,
+    height: 1080,
+    background: "#00000000",
+    fonts: [regularFont, boldFont],
+    assets: [],
+    fields: [],
+    assetFamilies: [],
+    elements: [],
+  };
+
+  const source: StaticEditorSource = staticEditorSourceSchema.parse({
+    schemaVersion: 1,
+    document: editorDoc,
+    fonts: [
+      {
+        family: "suit",
+        weight: 400,
+        font: { id: regularFont.id, revision: regularFont.revision },
+      },
+      {
+        family: "suit",
+        weight: 700,
+        font: { id: boldFont.id, revision: boldFont.revision },
+      },
+    ],
+  });
+
+  const compiledScene = compileStaticEditor(source, baseScene);
+
+  return parseGraphicDraft({
+    schemaVersion: 1,
+    workspaceId,
+    id: "physics-tip-card",
+    revision: 1,
+    graphicId: "physics-tip-card",
+    basePublication: null,
+    metadata: {
+      title: "Physics Fact Tip Card",
+      programIds: [programId],
+      purposeRef: null,
+    },
+    editorSource: source,
+    scene: compiledScene,
+    form: compiledScene.fields.map((f) => ({
+      fieldId: f.id,
+      help: "",
+      semanticId: null,
+    })),
+    elementMetadata: editorDoc.elements.map((n) => ({
+      nodeId: n.id,
+      label: n.name,
+      locked: n.locked,
+    })),
+    exposedProperties: [],
+  });
+}
+
 async function waitForServer(url: string, label: string, timeoutMs = 45_000) {
   const end = Date.now() + timeoutMs;
   while (Date.now() < end) {
@@ -154,7 +479,7 @@ async function waitForServer(url: string, label: string, timeoutMs = 45_000) {
       const response = await fetch(url);
       if (response.ok) return;
     } catch {
-      // Wait for Vite dev server startup.
+      // Wait for Vite startup.
     }
     await new Promise((resolve) => setTimeout(resolve, 250));
   }
@@ -199,13 +524,14 @@ async function saveWebp(pngBuffer: Buffer, filename: string, quality = 90) {
   const webp = await sharp(pngBuffer).webp({ quality }).toBuffer();
   const target = join(assetsDir, filename);
   await writeFile(target, webp);
-  return { path: `docs/assets/${filename}`, sizeKB: Math.round(webp.length / 1024) };
+  return {
+    path: `docs/assets/${filename}`,
+    sizeKB: Math.round(webp.length / 1024),
+  };
 }
 
 async function assertNoMockupBadge(page: Page, screenName: string) {
-  const mockupCount = await page
-    .locator("text=/^Mockup$|^예시 화면$/")
-    .count();
+  const mockupCount = await page.locator("text=/^Mockup$|^예시 화면$/").count();
   assert.equal(
     mockupCount,
     0,
@@ -213,10 +539,6 @@ async function assertNoMockupBadge(page: Page, screenName: string) {
   );
 }
 
-/**
- * Composites a genuine 1920x1080 transparent RGBA PNG rendered by standalone
- * `apps/renderer` over a 1920x1080 studio reference camera backdrop.
- */
 async function compositeAlphaOverBackdrop(
   backdropPath: string,
   overlayRgbaPng: Buffer,
@@ -243,8 +565,164 @@ async function compositeAlphaOverBackdrop(
 }
 
 /**
- * Generates the 2x2 broadcast monitor contact sheet (`broadcast-package-onair.webp`)
- * from 4 REAL alpha-composited `apps/renderer` frames (aston, ots, quote, qa).
+ * Generates `docs/assets/ui-obs-renderer-en.webp`:
+ * Shows BOTH the final standalone Renderer URL (`apps/renderer`) transparent alpha canvas
+ * AND how that EXACT transparent output keys straight over your live camera in OBS Studio!
+ */
+async function generateObsRendererShowcase(
+  browser: Browser,
+  fonts: Record<string, string>,
+  tip01RgbaPng: Buffer,
+  tip01CompositePng: Buffer,
+  tip02CompositePng: Buffer,
+) {
+  const toPngUri = async (buf: Buffer, width: number) => {
+    const resized = await sharp(buf).resize({ width }).png().toBuffer();
+    return `data:image/png;base64,${resized.toString("base64")}`;
+  };
+  const toWebpUri = async (buf: Buffer, width: number) => {
+    const resized = await sharp(buf)
+      .resize({ width })
+      .webp({ quality: 92 })
+      .toBuffer();
+    return `data:image/webp;base64,${resized.toString("base64")}`;
+  };
+
+  const alphaUri = await toPngUri(tip01RgbaPng, 760);
+  const obs1Uri = await toWebpUri(tip01CompositePng, 760);
+  const obs2Uri = await toWebpUri(tip02CompositePng, 760);
+
+  const page = await browser.newPage({
+    viewport: { width: 1520, height: 860 },
+    deviceScaleFactor: 1,
+  });
+
+  await page.setContent(
+    `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: "Plex"; font-weight: 400; src: url("data:font/woff2;base64,${fonts.plexRegular}") format("woff2"); }
+  @font-face { font-family: "Plex"; font-weight: 700; src: url("data:font/woff2;base64,${fonts.plexBold}") format("woff2"); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1520px; height: 860px; background: #0c0f15; color: #f3f5f8;
+    font-family: "Plex", sans-serif; padding: 24px 28px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .top {
+    display: flex; align-items: baseline; justify-content: space-between;
+    border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 12px;
+  }
+  .top h1 { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
+  .top p { font-size: 13px; color: #94a3b8; margin-top: 3px; }
+  .pill { background: #0284c7; color: #fff; font-size: 11px; font-weight: 700; padding: 5px 11px; letter-spacing: 0.08em; }
+  .grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; min-height: 0; }
+  .left-col { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+  .card {
+    background: #131823; border: 1px solid rgba(255,255,255,0.13);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .card.grow { flex: 1; min-height: 0; }
+  .bar {
+    height: 34px; padding: 0 14px; background: #0f141e;
+    border-bottom: 1px solid rgba(255,255,255,0.09);
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; font-weight: 700; color: #e2e8f0;
+  }
+  .bar span:last-child { font-weight: 400; color: #94a3b8; }
+  .url-bar {
+    padding: 9px 14px; background: #0b0f17; border-bottom: 1px solid rgba(255,255,255,0.08);
+    display: flex; align-items: center; gap: 10px; font-size: 12px;
+  }
+  .url-tag { background: #1e293b; color: #38bdf8; padding: 3px 8px; font-weight: 700; font-size: 10.5px; letter-spacing: 0.06em; }
+  .url-text { font-family: monospace; color: #cbd5e1; font-size: 12px; }
+  .checker {
+    flex: 1; position: relative; display: flex; align-items: center; justify-content: center;
+    background-color: #1a202c;
+    background-image:
+      linear-gradient(45deg, #242c3b 25%, transparent 25%),
+      linear-gradient(-45deg, #242c3b 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #242c3b 75%),
+      linear-gradient(-45deg, transparent 75%, #242c3b 75%);
+    background-size: 24px 24px;
+    background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+  }
+  .checker img, .obs-stage img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .checker img { object-fit: contain; }
+  .obs-steps {
+    padding: 13px 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    background: #101520; border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .step-box { background: #161d2c; border-left: 3px solid #0284c7; padding: 9px 11px; }
+  .step-box b { display: block; font-size: 12px; color: #f8fafc; margin-bottom: 2px; }
+  .step-box span { font-size: 11px; color: #94a3b8; line-height: 1.4; }
+  .right-col { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+  .obs-stage { flex: 1; position: relative; background: #000; overflow: hidden; }
+  .live-chip {
+    position: absolute; top: 12px; left: 12px;
+    background: #c8102e; color: #fff; font-size: 11px; font-weight: 700;
+    padding: 4px 9px; letter-spacing: 0.08em;
+  }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div>
+      <h1>Final Rendered Output URL → Live in OBS Studio (Zero Chroma Key Needed)</h1>
+      <p>The exact same Physics Tip template rendered natively by standalone apps/renderer at 1920×1080 Transparent Alpha and layered above your camera in OBS.</p>
+    </div>
+    <div class="pill">OBS BROWSER SOURCE · TRANSPARENT ALPHA</div>
+  </div>
+  <div class="grid">
+    <div class="left-col">
+      <div class="card grow">
+        <div class="bar"><span>1. Standalone Transparent Renderer Window</span><span>1920 × 1080 · True RGBA Alpha</span></div>
+        <div class="url-bar">
+          <span class="url-tag">BROWSER SOURCE URL</span>
+          <span class="url-text">http://127.0.0.1:5277/?output=playout&amp;project=physics-playout</span>
+        </div>
+        <div class="checker"><img src="${alphaUri}" alt="Transparent Renderer Output" /></div>
+      </div>
+      <div class="card">
+        <div class="obs-steps">
+          <div class="step-box"><b>1. Copy Output URL</b><span>Click “Copy HD URL” inside the Playout Console.</span></div>
+          <div class="step-box"><b>2. Add OBS Browser Source</b><span>Paste URL · Set 1920 × 1080 · Put above your Camera.</span></div>
+          <div class="step-box"><b>3. Press Space to TAKE</b><span>Tip 01 → Tip 02 switches live on your stream instantly!</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="right-col">
+      <div class="card grow">
+        <div class="bar"><span>2. Live in OBS — Cue 01 ON AIR (Event Horizon)</span><span>Same Template · Row 01 Text</span></div>
+        <div class="obs-stage">
+          <img src="${obs1Uri}" alt="OBS Composite Tip 01" />
+          <span class="live-chip">ON AIR · CUE 01</span>
+        </div>
+      </div>
+      <div class="card grow">
+        <div class="bar"><span>3. Press TAKE Again — Cue 02 ON AIR (Time Dilation)</span><span>Same Template · Row 02 Text</span></div>
+        <div class="obs-stage">
+          <img src="${obs2Uri}" alt="OBS Composite Tip 02" />
+          <span class="live-chip">ON AIR · CUE 02</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>`,
+    { waitUntil: "load" },
+  );
+  await page.evaluate(() => document.fonts.ready);
+  const png = await page.screenshot({ type: "png" });
+  await page.close();
+  return saveWebp(png, "ui-obs-renderer-en.webp", 91);
+}
+
+/**
+ * Generates `docs/assets/broadcast-package-onair.webp` from 4 genuine RGBA renders
+ * of `liveDebatePackageShowcase()` via standalone `apps/renderer`.
  */
 async function generateContactSheet(
   browser: Browser,
@@ -273,12 +751,12 @@ async function generateContactSheet(
 <head>
 <meta charset="utf-8" />
 <style>
-  @font-face { font-family: "IBM Plex Sans"; font-weight: 400; src: url("data:font/woff2;base64,${fonts.plexRegular}") format("woff2"); }
-  @font-face { font-family: "IBM Plex Sans"; font-weight: 700; src: url("data:font/woff2;base64,${fonts.plexBold}") format("woff2"); }
+  @font-face { font-family: "Plex"; font-weight: 400; src: url("data:font/woff2;base64,${fonts.plexRegular}") format("woff2"); }
+  @font-face { font-family: "Plex"; font-weight: 700; src: url("data:font/woff2;base64,${fonts.plexBold}") format("woff2"); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     width: 1600px; height: 1000px; background: #0c0e13; color: #f3f5f8;
-    font-family: "IBM Plex Sans", sans-serif; padding: 24px 28px 22px;
+    font-family: "Plex", sans-serif; padding: 24px 28px 22px;
     display: flex; flex-direction: column; gap: 16px;
   }
   .header {
@@ -287,18 +765,9 @@ async function generateContactSheet(
   }
   .title { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
   .subtitle { font-size: 13px; color: rgba(243,245,248,0.68); margin-top: 3px; }
-  .badge {
-    font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
-    background: #b80000; color: #fff; padding: 5px 10px;
-  }
-  .grid {
-    flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
-    gap: 16px; min-height: 0;
-  }
-  .cell {
-    display: flex; flex-direction: column; background: #141820;
-    border: 1px solid rgba(255,255,255,0.12); overflow: hidden;
-  }
+  .badge { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; background: #b80000; color: #fff; padding: 5px 10px; }
+  .grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 16px; min-height: 0; }
+  .cell { display: flex; flex-direction: column; background: #141820; border: 1px solid rgba(255,255,255,0.12); overflow: hidden; }
   .cell-bar {
     height: 30px; padding: 0 12px; background: #10141c;
     border-bottom: 1px solid rgba(255,255,255,0.09);
@@ -313,28 +782,16 @@ async function generateContactSheet(
 <body>
   <div class="header">
     <div>
-      <div class="title">Live Debate Broadcast Package · 4-Step Real Renderer Output (1920×1080 Alpha Key)</div>
-      <div class="subtitle">Rendered via standalone apps/renderer (@webcg/scene sandbox) from examples/broadcast/live-debate-package and alpha-composited onto studio cameras.</div>
+      <div class="title">Live Debate Broadcast Package · 4-Step Transparent Alpha Output</div>
+      <div class="subtitle">Rendered by standalone apps/renderer and keyed over studio cameras — Speaker Aston, Context OTS, Pull-Quote, and Viewer Q&amp;A.</div>
     </div>
-    <div class="badge">LIVE · REC. 709 TITLE-SAFE</div>
+    <div class="badge">LIVE · 1920×1080 ALPHA</div>
   </div>
   <div class="grid">
-    <div class="cell">
-      <div class="cell-bar"><span>STEP 1 · SPEAKER NAME STRAP (ASTON)</span><span>data-step="aston" · Camera A</span></div>
-      <div class="frame"><img src="${uris.aston}" alt="Step 1 Aston" /></div>
-    </div>
-    <div class="cell">
-      <div class="cell-bar"><span>STEP 2 · BACKGROUND CONTEXT OTS (IEA 2030 DATA)</span><span>data-step="ots" · Camera A</span></div>
-      <div class="frame"><img src="${uris.ots}" alt="Step 2 OTS" /></div>
-    </div>
-    <div class="cell">
-      <div class="cell-bar"><span>STEP 3 · EDITORIAL PULL-QUOTE (TWO-SHOT)</span><span>data-step="quote" · Camera B</span></div>
-      <div class="frame"><img src="${uris.quote}" alt="Step 3 Pull-Quote" /></div>
-    </div>
-    <div class="cell">
-      <div class="cell-bar"><span>STEP 4 · VIEWER Q&amp;A LOWER STRAP (TWO-SHOT)</span><span>data-step="qa" · Camera B</span></div>
-      <div class="frame"><img src="${uris.qa}" alt="Step 4 Viewer Q&A" /></div>
-    </div>
+    <div class="cell"><div class="cell-bar"><span>STEP 1 · SPEAKER NAME STRAP (ASTON)</span><span>Camera A</span></div><div class="frame"><img src="${uris.aston}" alt="Aston" /></div></div>
+    <div class="cell"><div class="cell-bar"><span>STEP 2 · BACKGROUND CONTEXT OTS (DATA)</span><span>Camera A</span></div><div class="frame"><img src="${uris.ots}" alt="OTS" /></div></div>
+    <div class="cell"><div class="cell-bar"><span>STEP 3 · EDITORIAL PULL-QUOTE</span><span>Camera B</span></div><div class="frame"><img src="${uris.quote}" alt="Quote" /></div></div>
+    <div class="cell"><div class="cell-bar"><span>STEP 4 · VIEWER Q&amp;A STRAP</span><span>Camera B</span></div><div class="frame"><img src="${uris.qa}" alt="QA" /></div></div>
   </div>
 </body>
 </html>`,
@@ -347,34 +804,43 @@ async function generateContactSheet(
 }
 
 /**
- * Generates `docs/assets/workflow-overview.gif` using ONLY real Connected Studio
- * captures and real alpha-composited standalone `apps/renderer` outputs.
+ * Generates `docs/assets/workflow-overview.gif`:
+ * A super clear, jargon-free 5-step creator tour built from REAL Connected captures:
+ *   1. Draw Safe-Area Grid -> 2. Design 1 Graphic like Figma -> 3. Reuse it 4x in Cue Sheet
+ *   -> 4. Run Adobe-like Playout Timeline -> 5. Live in OBS Studio (Tip 01 -> Tip 02!)
  */
 async function generateWorkflowGif(
   browser: Browser,
   fonts: Record<string, string>,
-  captures: { cuesheet: Buffer; playout: Buffer },
-  compositedPanels: Record<"aston" | "ots" | "quote" | "qa", Buffer>,
-  rawBackdrops: { camA: Buffer; camB: Buffer },
-  rawOverlays: Record<"aston" | "ots" | "quote" | "qa", Buffer>,
+  shots: {
+    grid: Buffer;
+    graphic: Buffer;
+    cuesheet: Buffer;
+    playout: Buffer;
+  },
+  obsFrames: {
+    camA: Buffer;
+    tip01Overlay: Buffer;
+    tip02Overlay: Buffer;
+  },
 ) {
-  const toDataUri = async (buf: Buffer, width: number, lossless = false) => {
-    const img = sharp(buf).resize({ width });
-    const out = lossless
-      ? await img.png().toBuffer()
-      : await img.webp({ quality: 90 }).toBuffer();
-    return `data:image/${lossless ? "png" : "webp"};base64,${out.toString("base64")}`;
+  const toWebpUri = async (buf: Buffer, width: number) => {
+    const out = await sharp(buf).resize({ width }).webp({ quality: 90 }).toBuffer();
+    return `data:image/webp;base64,${out.toString("base64")}`;
+  };
+  const toPngUri = async (buf: Buffer, width: number) => {
+    const out = await sharp(buf).resize({ width }).png().toBuffer();
+    return `data:image/png;base64,${out.toString("base64")}`;
   };
 
   const assets = {
-    cuesheet: await toDataUri(captures.cuesheet, 760),
-    playout: await toDataUri(captures.playout, 760),
-    camA: await toDataUri(rawBackdrops.camA, GIF_WIDTH),
-    camB: await toDataUri(rawBackdrops.camB, GIF_WIDTH),
-    ovAston: await toDataUri(rawOverlays.aston, GIF_WIDTH, true),
-    ovOts: await toDataUri(rawOverlays.ots, GIF_WIDTH, true),
-    panelQuote: await toDataUri(compositedPanels.quote, GIF_WIDTH),
-    panelQa: await toDataUri(compositedPanels.qa, GIF_WIDTH),
+    grid: await toWebpUri(shots.grid, 760),
+    graphic: await toWebpUri(shots.graphic, 760),
+    cuesheet: await toWebpUri(shots.cuesheet, 760),
+    playout: await toWebpUri(shots.playout, 760),
+    camA: await toWebpUri(obsFrames.camA, GIF_WIDTH),
+    tip01: await toPngUri(obsFrames.tip01Overlay, GIF_WIDTH),
+    tip02: await toPngUri(obsFrames.tip02Overlay, GIF_WIDTH),
   };
 
   const stageHtml = `<!doctype html>
@@ -382,147 +848,62 @@ async function generateWorkflowGif(
 <head>
 <meta charset="utf-8" />
 <style>
-  @font-face { font-family: "IBM Plex Sans"; font-weight: 400; src: url("data:font/woff2;base64,${fonts.plexRegular}") format("woff2"); }
-  @font-face { font-family: "IBM Plex Sans"; font-weight: 700; src: url("data:font/woff2;base64,${fonts.plexBold}") format("woff2"); }
+  @font-face { font-family: "Plex"; font-weight: 400; src: url("data:font/woff2;base64,${fonts.plexRegular}") format("woff2"); }
+  @font-face { font-family: "Plex"; font-weight: 700; src: url("data:font/woff2;base64,${fonts.plexBold}") format("woff2"); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body {
-    width: ${GIF_WIDTH}px; height: ${GIF_HEIGHT}px; overflow: hidden;
-    background: #0d1016; color: #f3f5f8; font-family: "IBM Plex Sans", sans-serif;
-  }
+  html, body { width: ${GIF_WIDTH}px; height: ${GIF_HEIGHT}px; overflow: hidden; background: #0c0f16; color: #f3f5f8; font-family: "Plex", sans-serif; }
   #root { width: 100%; height: 100%; display: flex; flex-direction: column; }
   .strip {
-    height: 44px; padding: 0 18px; background: #10141c;
+    height: 44px; padding: 0 16px; background: #10141c;
     border-bottom: 1px solid rgba(255,255,255,0.12);
     display: flex; align-items: center; justify-content: space-between;
   }
-  .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 14px; letter-spacing: 0.02em; }
-  .brand-bars { display: inline-flex; gap: 3px; }
-  .brand-bars span { width: 4px; height: 14px; background: #b80000; display: block; }
-  .brand-bars span:nth-child(2) { background: #1d4ed8; }
-  .brand-bars span:nth-child(3) { background: #f3f5f8; }
-  .tabs { display: flex; gap: 6px; }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+  .bars { display: inline-flex; gap: 3px; }
+  .bars span { width: 4px; height: 14px; background: #0284c7; display: block; }
+  .bars span:nth-child(2) { background: #f59e0b; }
+  .bars span:nth-child(3) { background: #f3f5f8; }
+  .tabs { display: flex; gap: 5px; }
   .tab {
-    font-size: 11px; font-weight: 700; padding: 5px 10px;
-    background: rgba(255,255,255,0.05); color: rgba(243,245,248,0.58);
+    font-size: 10.5px; font-weight: 700; padding: 5px 9px;
+    background: rgba(255,255,255,0.05); color: rgba(243,245,248,0.56);
     border: 1px solid rgba(255,255,255,0.08);
   }
   .tab.done { color: #cbd5e1; border-color: rgba(255,255,255,0.2); }
-  .tab.active { background: #b80000; color: #fff; border-color: #b80000; }
+  .tab.active { background: #0284c7; color: #fff; border-color: #0284c7; }
   .stage { flex: 1; position: relative; overflow: hidden; min-height: 0; }
 
-  .beat-input {
-    height: 100%; padding: 20px 24px; display: flex; flex-direction: column; gap: 14px;
-    background: linear-gradient(180deg, #111622 0%, #0b0e14 100%);
-  }
-  .ed-head { display: flex; justify-content: space-between; align-items: baseline; }
-  .ed-head h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
-  .ed-head span { font-size: 12px; color: #94a3b8; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
-  .ed-cols { flex: 1; display: grid; grid-template-columns: 1.04fr 1fr; gap: 16px; min-height: 0; }
-  .ed-box {
-    background: #141925; border: 1px solid rgba(255,255,255,0.12);
-    padding: 14px; display: flex; flex-direction: column; gap: 10px;
-  }
-  .ed-label {
-    display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700;
-    color: #e2e8f0; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 7px;
-  }
-  .ed-label span:last-child { color: #94a3b8; font-weight: 400; }
-  .wireframe {
-    flex: 1; position: relative; background: #0c111b;
-    border: 1px solid rgba(255,255,255,0.14); overflow: hidden;
-  }
-  .wf-safe {
-    position: absolute; inset: 8% 6%; border: 1px dashed rgba(148,163,184,0.4);
-  }
-  .wf-safe-tag {
-    position: absolute; top: 4px; right: 6px; font-size: 9px; color: #94a3b8; letter-spacing: 0.08em;
-  }
-  .wf-bug {
-    position: absolute; left: 8%; top: 10%; display: flex; font-size: 9.5px; font-weight: 700;
-  }
-  .wf-bug b { background: #b80000; color: #fff; padding: 3px 6px; }
-  .wf-bug span { background: #141a24; color: #f3f5f8; padding: 3px 7px; border: 1px solid rgba(255,255,255,0.14); }
-  .wf-ots {
-    position: absolute; right: 8%; top: 21%; width: 32%; background: #161d2b;
-    border-top: 3px solid #b80000; padding: 8px; display: flex; flex-direction: column; gap: 6px;
-  }
-  .wf-ots strong { font-size: 9px; letter-spacing: 0.08em; color: #cbd5e1; }
-  .wf-ots div { height: 7px; background: #475569; width: 52%; }
-  .wf-ots .red { background: #b80000; width: 88%; }
-  .wf-l3 {
-    position: absolute; left: 8%; right: 8%; bottom: 10%; display: flex; flex-direction: column;
-  }
-  .wf-aston {
-    width: 58%; background: #f3f5f8; color: #111827; padding: 6px 10px;
-    border-left: 4px solid #b80000; font-size: 10px; line-height: 1.3;
-  }
-  .wf-aston b { display: block; font-size: 11px; }
-  .wf-strap {
-    background: #141a24; border-top: 2px solid #b80000; padding: 5px 10px;
-    font-size: 9.5px; display: flex; gap: 8px; align-items: center;
-  }
-  .wf-strap b { color: #f87171; }
-  .brief-list { display: flex; flex-direction: column; gap: 9px; flex: 1; justify-content: center; }
-  .brief-row {
-    background: #0f141f; border-left: 3px solid #b80000; padding: 8px 11px;
-    display: flex; flex-direction: column; gap: 2px;
-  }
-  .brief-row b { font-size: 11px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; }
-  .brief-row span { font-size: 13px; font-weight: 700; color: #f3f5f8; }
-  .brief-row small { font-size: 11px; color: #cbd5e1; }
-  .ed-foot {
-    display: flex; justify-content: space-between; align-items: center;
-    background: #141925; border: 1px solid rgba(255,255,255,0.12); padding: 9px 14px;
-    font-size: 12px;
-  }
-  .ed-foot code { color: #93c5fd; font-family: monospace; font-size: 12px; }
-
-  .beat-studio {
-    height: 100%; display: grid; grid-template-columns: 1.9fr 1fr; background: #0c0f16;
-  }
-  .studio-shot {
-    padding: 14px 12px 14px 16px; display: flex; flex-direction: column; gap: 8px; min-height: 0;
-  }
-  .studio-chrome {
-    display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700;
-    color: #cbd5e1;
-  }
-  .studio-chrome span:last-child { color: #93c5fd; }
-  .studio-img {
-    flex: 1; border: 1px solid rgba(255,255,255,0.16); background: #000;
-    overflow: hidden; display: flex; align-items: center; justify-content: center;
-  }
-  .studio-img img { width: 100%; height: 100%; object-fit: cover; object-position: top left; }
-  .studio-aside {
+  .split { height: 100%; display: grid; grid-template-columns: 1.92fr 1fr; background: #0c0f16; }
+  .shot-col { padding: 14px 12px 14px 16px; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+  .chrome { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; color: #cbd5e1; }
+  .chrome span:last-child { color: #38bdf8; }
+  .shot-box { flex: 1; border: 1px solid rgba(255,255,255,0.16); background: #000; overflow: hidden; }
+  .shot-box img { width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block; }
+  .aside {
     border-left: 1px solid rgba(255,255,255,0.12); background: #121722;
     padding: 18px 16px; display: flex; flex-direction: column; justify-content: space-between;
   }
-  .aside-tag { font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #f87171; }
-  .aside-title { font-size: 20px; font-weight: 700; line-height: 1.22; margin: 6px 0 14px; }
-  .aside-list { display: flex; flex-direction: column; gap: 10px; }
-  .aside-item {
-    background: #0d121b; border-left: 3px solid #334155; padding: 9px 11px;
-    font-size: 11.5px; line-height: 1.45; color: #cbd5e1;
-  }
-  .aside-item.hi { border-left-color: #b80000; }
-  .aside-item b { display: block; color: #f3f5f8; margin-bottom: 2px; font-size: 12px; }
-  .aside-foot {
-    border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px;
-    font-size: 11px; color: #94a3b8; line-height: 1.45;
-  }
-  .aside-foot code { display: block; color: #93c5fd; font-family: monospace; margin-bottom: 4px; }
+  .tag { font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #38bdf8; }
+  .headline { font-size: 20px; font-weight: 700; line-height: 1.24; margin: 6px 0 14px; }
+  .items { display: flex; flex-direction: column; gap: 9px; }
+  .item { background: #0d121b; border-left: 3px solid #334155; padding: 9px 11px; font-size: 11.5px; line-height: 1.45; color: #cbd5e1; }
+  .item.hi { border-left-color: #0284c7; }
+  .item b { display: block; color: #f8fafc; margin-bottom: 2px; font-size: 12px; }
+  .foot { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px; font-size: 11px; color: #94a3b8; line-height: 1.45; }
+  .foot strong { color: #facc15; display: block; margin-bottom: 2px; }
 
-  .beat-onair {
-    position: relative; width: 100%; height: 100%; background: #000; overflow: hidden;
+  .onair { position: relative; width: 100%; height: 100%; background: #000; overflow: hidden; }
+  .onair img.bg, .onair img.ov { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .onair-badge {
+    position: absolute; top: 14px; left: 16px; z-index: 5;
+    background: #c8102e; color: #fff; padding: 5px 10px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em;
   }
-  .beat-onair img.bg, .beat-onair img.ov {
-    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
+  .onair-note {
+    position: absolute; left: 16px; bottom: 14px; z-index: 5;
+    background: rgba(11,15,23,0.9); border-left: 4px solid #0284c7;
+    padding: 8px 13px; font-size: 12px; color: #e2e8f0;
   }
-  .onair-caption {
-    position: absolute; right: 14px; bottom: 10px; z-index: 5;
-    background: rgba(12,16,24,0.86); border: 1px solid rgba(255,255,255,0.18);
-    padding: 4px 9px; font-size: 10.5px; font-weight: 700; color: #e2e8f0; letter-spacing: 0.04em;
-  }
+  .onair-note b { color: #facc15; }
 </style>
 </head>
 <body>
@@ -530,160 +911,129 @@ async function generateWorkflowGif(
   <script>
     const A = ${JSON.stringify(assets)};
     window.renderFrame = function(state) {
-      const { beat, phase, wipePct, variant } = state;
-      const tabCls = (n) => phase === n ? "tab active" : phase > n ? "tab done" : "tab";
+      const { step, wipePct, tip } = state;
+      const tabCls = (n) => step === n ? "tab active" : step > n ? "tab done" : "tab";
       let body = "";
-      if (beat === 1) {
+
+      if (step === 1) {
         body = \`
-          <div class="beat-input">
-            <div class="ed-head">
-              <h1>1. Feed Broadcast Reference &amp; Debate Brief to MCP</h1>
-              <span>Input → Safe-Area Contract</span>
+          <div class="split">
+            <div class="shot-col">
+              <div class="chrome"><span>1. Broadcast Layout Grid</span><span>Safe-Area Zones</span></div>
+              <div class="shot-box"><img src="\${A.grid}" alt="Grid" /></div>
             </div>
-            <div class="ed-cols">
-              <div class="ed-box">
-                <div class="ed-label"><span>Broadcast Style &amp; Grid Reference</span><span>1920 × 1080 Title-Safe</span></div>
-                <div class="wireframe">
-                  <div class="wf-safe"><span class="wf-safe-tag">90% TITLE-SAFE</span></div>
-                  <div class="wf-bug"><b>LIVE</b><span>LONDON · STUDIO A</span></div>
-                  <div class="wf-ots"><strong>IEA DATA OTS</strong><div class="red"></div><div></div></div>
-                  <div class="wf-l3">
-                    <div class="wf-aston"><b>Dr. Elena Vance</b>Chief Energy Economist, Oxford Institute</div>
-                    <div class="wf-strap"><b>SPECIAL DEBATE</b><span>Global AI &amp; Power Grids · 20:14 BST</span></div>
-                  </div>
-                </div>
-              </div>
-              <div class="ed-box">
-                <div class="ed-label"><span>Live Debate Material</span><span>4 Broadcast Steps</span></div>
-                <div class="brief-list">
-                  <div class="brief-row"><b>Step 1 · Speaker Name Strap</b><span>Dr. Elena Vance · Oxford Institute</span></div>
-                  <div class="brief-row"><b>Step 2 · Background Context OTS</b><span>IEA Forecast: 415 TWh (2024) → 945 TWh (2030)</span><small>Right-third matte plate aligned to Camera A</small></div>
-                  <div class="brief-row"><b>Step 3 · Editorial Pull-Quote</b><span>“Grid transmission is the real 2027 bottleneck.”</span></div>
-                  <div class="brief-row"><b>Step 4 · Viewer Q&amp;A Strap</b><span>M. Alvarez (Berlin) · Two-shot Camera B locators</span></div>
-                </div>
-              </div>
-            </div>
-            <div class="ed-foot">
-              <code>webcg_get_grid_context → webcg_start_graphics_workflow</code>
-              <strong>Publishes sandbox-validated HTML r1 into PostgreSQL</strong>
-            </div>
-          </div>
-        \`;
-      } else if (beat === 2) {
-        body = \`
-          <div class="beat-studio">
-            <div class="studio-shot">
-              <div class="studio-chrome"><span>Connected WebCG Studio · Cue Sheet (Live DB)</span><span>Editorial Layer</span></div>
-              <div class="studio-img"><img src="\${A.cuesheet}" alt="Connected Cue Sheet" /></div>
-            </div>
-            <div class="studio-aside">
+            <div class="aside">
               <div>
-                <div class="aside-tag">Step 2 · MCP Auto-Creates</div>
-                <div class="aside-title">Cue Sheet<br/>(Editorial Rundown)</div>
-                <div class="aside-list">
-                  <div class="aside-item hi"><b>1. Real Published HTML r1</b>Stored in PostgreSQL &amp; verified in opaque-origin sandbox.</div>
-                  <div class="aside-item"><b>2. Typed data-field Binding</b>4 debate steps bound directly to live-debate-package.</div>
-                  <div class="aside-item"><b>3. Producer Editable</b>Copy edits stay isolated from on-air execution timeline.</div>
+                <div class="tag">Step 1 · Plan Your Frame</div>
+                <div class="headline">Set Up Safe<br/>Screen Zones</div>
+                <div class="items">
+                  <div class="item hi"><b>Never Cover Faces</b>Mark open screen pockets so tip cards sit cleanly beside the presenter.</div>
+                  <div class="item"><b>Reuse Every Episode</b>Save your 16:9 layout once and reuse it across your whole channel.</div>
                 </div>
               </div>
-              <div class="aside-foot">
-                <code>/cuesheets/debate-rundown</code>
-                Real Connected Studio capture (zero Mockup mode).
-              </div>
+              <div class="foot"><strong>Or ask AI / MCP</strong>Let your AI assistant create the layout and graphics automatically.</div>
             </div>
-          </div>
-        \`;
-      } else if (beat === 3) {
+          </div>\`;
+      } else if (step === 2) {
         body = \`
-          <div class="beat-studio">
-            <div class="studio-shot">
-              <div class="studio-chrome"><span>Connected WebCG Studio · Playout Console (Live Renderer)</span><span>Execution Layer</span></div>
-              <div class="studio-img"><img src="\${A.playout}" alt="Connected Playout Console" /></div>
+          <div class="split">
+            <div class="shot-col">
+              <div class="chrome"><span>2. Figma-Like Graphic Editor</span><span>Design Once</span></div>
+              <div class="shot-box"><img src="\${A.graphic}" alt="Graphic Editor" /></div>
             </div>
-            <div class="studio-aside">
+            <div class="aside">
               <div>
-                <div class="aside-tag">Step 3 · MCP Auto-Creates</div>
-                <div class="aside-title">Playout Project<br/>(PVW / PGM Console)</div>
-                <div class="aside-list">
-                  <div class="aside-item hi"><b>1. Camera Backdrop Monitors</b>Verify transparent CG framing on PVW &amp; PGM locally.</div>
-                  <div class="aside-item"><b>2. Confirmed Output Session</b>Standalone apps/renderer connected via API relay.</div>
-                  <div class="aside-item"><b>3. Multi-Layer Live Control</b>Switch steps or drive 3 simultaneous OBS layers.</div>
+                <div class="tag">Step 2 · Visual Design</div>
+                <div class="headline">Draw 1 Reusable<br/>Tip Graphic</div>
+                <div class="items">
+                  <div class="item hi"><b>Familiar Canvas Tools</b>Arrange shapes, rails, shadows, and text just like Figma.</div>
+                  <div class="item"><b>Make Text Editable</b>Turn Title, Explanation &amp; Badge into live fields — publish once!</div>
                 </div>
               </div>
-              <div class="aside-foot">
-                <code>/playout/debate-playout + apps/renderer</code>
-                Software web renderer (physical SDI verified separately).
-              </div>
+              <div class="foot"><strong>Zero Duplicate PNGs</strong>No more exporting 40 static graphics for one video.</div>
             </div>
-          </div>
-        \`;
+          </div>\`;
+      } else if (step === 3) {
+        body = \`
+          <div class="split">
+            <div class="shot-col">
+              <div class="chrome"><span>3. Cue Sheet Rundown</span><span>1 Template → 4 Tips</span></div>
+              <div class="shot-box"><img src="\${A.cuesheet}" alt="Cue Sheet" /></div>
+            </div>
+            <div class="aside">
+              <div>
+                <div class="tag">Step 3 · Stack &amp; Edit Copy</div>
+                <div class="headline">Reuse 1 Graphic<br/>With New Text</div>
+                <div class="items">
+                  <div class="item hi"><b>Stack 4 Physics Tips</b>Event Horizon · Time Dilation · Hawking Radiation · Lensing.</div>
+                  <div class="item"><b>Type &amp; Preview Live</b>Change only the text on each cue — layout and styling stay spotless.</div>
+                </div>
+              </div>
+              <div class="foot"><strong>MCP Automation Ready</strong>Feed notes or scripts to AI to fill the entire Cue Sheet for you.</div>
+            </div>
+          </div>\`;
+      } else if (step === 4) {
+        body = \`
+          <div class="split">
+            <div class="shot-col">
+              <div class="chrome"><span>4. Timeline Playout Console</span><span>PVW → PGM</span></div>
+              <div class="shot-box"><img src="\${A.playout}" alt="Playout Console" /></div>
+            </div>
+            <div class="aside">
+              <div>
+                <div class="tag">Step 4 · Live Control Room</div>
+                <div class="headline">Adobe-Style<br/>Live Timeline</div>
+                <div class="items">
+                  <div class="item hi"><b>Preview Before Air</b>Verify Tip 02 on PVW over your camera while Tip 01 stays live on PGM.</div>
+                  <div class="item"><b>One-Key Switching</b>Hit Space to TAKE each tip cleanly during your live stream.</div>
+                </div>
+              </div>
+              <div class="foot"><strong>Connect Directly to OBS</strong>Copy the transparent Renderer URL once into OBS Browser Source.</div>
+            </div>
+          </div>\`;
       } else {
-        if (variant === "aston") {
-          const clip = wipePct ? \`clip-path: inset(0 \${wipePct}% 0 0);\` : "";
-          body = \`
-            <div class="beat-onair">
-              <img class="bg" src="\${A.camA}" alt="Camera A" />
-              <img class="ov" src="\${A.ovAston}" style="\${clip}" alt="Real Renderer Aston" />
-              <div class="onair-caption">REAL APPS/RENDERER · STEP 1 ASTON · ALPHA KEY</div>
-            </div>
-          \`;
-        } else if (variant === "ots") {
-          const clip = wipePct ? \`clip-path: inset(0 0 0 \${wipePct}%);\` : "";
-          body = \`
-            <div class="beat-onair">
-              <img class="bg" src="\${A.camA}" alt="Camera A" />
-              <img class="ov" src="\${A.ovOts}" style="\${clip}" alt="Real Renderer OTS" />
-              <div class="onair-caption">REAL APPS/RENDERER · STEP 2 IEA OTS · ALPHA KEY</div>
-            </div>
-          \`;
-        } else if (variant === "quote") {
-          body = \`
-            <div class="beat-onair">
-              <img class="bg" src="\${A.panelQuote}" alt="Real Renderer Pull-Quote" />
-              <div class="onair-caption">REAL APPS/RENDERER · STEP 3 PULL-QUOTE · TWO-SHOT</div>
-            </div>
-          \`;
-        } else {
-          body = \`
-            <div class="beat-onair">
-              <img class="bg" src="\${A.panelQa}" alt="Real Renderer Viewer Q&A" />
-              <div class="onair-caption">REAL APPS/RENDERER · STEP 4 VIEWER Q&amp;A · TWO-SHOT</div>
-            </div>
-          \`;
-        }
+        const imgSrc = tip === 2 ? A.tip02 : A.tip01;
+        const clip = wipePct ? \`clip-path: inset(0 0 0 \${wipePct}%);\` : "";
+        const label = tip === 2
+          ? "<b>CUE 02 ON AIR:</b> Same template, new text (Time Dilation) — keyed cleanly in OBS!"
+          : "<b>CUE 01 ON AIR:</b> Transparent Renderer URL layered over your camera in OBS (no green screen!)";
+        body = \`
+          <div class="onair">
+            <img class="bg" src="\${A.camA}" alt="Live Studio Camera" />
+            <img class="ov" src="\${imgSrc}" style="\${clip}" alt="Live Tip Overlay" />
+            <div class="onair-badge">LIVE IN OBS · TRANSPARENT OVERLAY</div>
+            <div class="onair-note">\${label}</div>
+          </div>\`;
       }
+
       document.getElementById("root").innerHTML = \`
         <div class="strip">
-          <div class="brand">
-            <div class="brand-bars"><span></span><span></span><span></span></div>
-            <span>WebCg-k</span>
-          </div>
+          <div class="brand"><div class="bars"><span></span><span></span><span></span></div><span>WebCg-k</span></div>
           <div class="tabs">
-            <div class="\${tabCls(1)}">1. Template &amp; Brief</div>
-            <div class="\${tabCls(2)}">2. MCP → Cue Sheet</div>
-            <div class="\${tabCls(3)}">3. MCP → Playout Project</div>
-            <div class="\${tabCls(4)}">4. Live On-Air Renderer</div>
+            <div class="\${tabCls(1)}">1. Grid</div>
+            <div class="\${tabCls(2)}">2. Draw Graphic</div>
+            <div class="\${tabCls(3)}">3. Cue Sheet (×4)</div>
+            <div class="\${tabCls(4)}">4. Playout</div>
+            <div class="\${tabCls(5)}">5. Live in OBS</div>
           </div>
         </div>
-        <div class="stage">\${body}</div>
-      \`;
+        <div class="stage">\${body}</div>\`;
     };
   </script>
 </body>
 </html>`;
 
   const storyboard = [
-    { beat: 1, phase: 1, delay: 2700 },
-    { beat: 2, phase: 2, delay: 2900 },
-    { beat: 3, phase: 3, delay: 2900 },
-    { beat: 4, phase: 4, variant: "aston", wipePct: 68, delay: 130 },
-    { beat: 4, phase: 4, variant: "aston", wipePct: 24, delay: 130 },
-    { beat: 4, phase: 4, variant: "aston", wipePct: 0, delay: 2900 },
-    { beat: 4, phase: 4, variant: "ots", wipePct: 62, delay: 130 },
-    { beat: 4, phase: 4, variant: "ots", wipePct: 20, delay: 130 },
-    { beat: 4, phase: 4, variant: "ots", wipePct: 0, delay: 3000 },
-    { beat: 4, phase: 4, variant: "quote", wipePct: 0, delay: 2400 },
-    { beat: 4, phase: 4, variant: "qa", wipePct: 0, delay: 2400 },
+    { step: 1, delay: 2500 },
+    { step: 2, delay: 2800 },
+    { step: 3, delay: 3000 },
+    { step: 4, delay: 2900 },
+    { step: 5, tip: 1, wipePct: 65, delay: 130 },
+    { step: 5, tip: 1, wipePct: 22, delay: 130 },
+    { step: 5, tip: 1, wipePct: 0, delay: 2600 },
+    { step: 5, tip: 2, wipePct: 65, delay: 130 },
+    { step: 5, tip: 2, wipePct: 22, delay: 130 },
+    { step: 5, tip: 2, wipePct: 0, delay: 2800 },
   ];
 
   const page = await browser.newPage({
@@ -695,17 +1045,17 @@ async function generateWorkflowGif(
 
   const rawFrames: Buffer[] = [];
   const delays: number[] = [];
-  for (const step of storyboard) {
+  for (const frame of storyboard) {
     await page.evaluate(
       (payload) =>
         (
           window as unknown as { renderFrame: (p: unknown) => void }
         ).renderFrame(payload),
-      step,
+      frame,
     );
     const png = await page.screenshot({ type: "png" });
     rawFrames.push(await sharp(png).ensureAlpha().raw().toBuffer());
-    delays.push(step.delay);
+    delays.push(frame.delay);
   }
   await page.close();
 
@@ -727,8 +1077,7 @@ async function generateWorkflowGif(
     })
     .toBuffer();
 
-  const gifPath = join(assetsDir, "workflow-overview.gif");
-  await writeFile(gifPath, gifBuffer);
+  await writeFile(join(assetsDir, "workflow-overview.gif"), gifBuffer);
   return {
     path: "docs/assets/workflow-overview.gif",
     frames: rawFrames.length,
@@ -741,23 +1090,23 @@ async function main() {
   await mkdir(assetsDir, { recursive: true });
   process.env.WEBCG_V2_WORKLOAD_DOMAIN = `connected-visuals-${randomUUID().slice(0, 8)}`;
 
-  const [plexRegular, plexBold, camABuf, camBBuf] = await Promise.all([
+  const [plexRegular, plexBold, camABuf] = await Promise.all([
     readFile(join(root, "apps/studio/public/fonts/IBMPlexSansKR-Regular.woff2")),
     readFile(join(root, "apps/studio/public/fonts/IBMPlexSansKR-Bold.woff2")),
     readFile(camAPath),
-    readFile(camBPath),
   ]);
   const fonts = {
     plexRegular: plexRegular.toString("base64"),
     plexBold: plexBold.toString("base64"),
   };
 
-  // 1. Boot real PostgreSQL pool + Fastify API on 127.0.0.1
+  // Temporary local asset directory for registered fonts (cleaned up on exit)
+  const tempAssetRoot = await mkdtemp(join(tmpdir(), "webcg-visual-assets-"));
   const pool = createPool(fixtureDatabaseUrl());
   await migrate(pool);
 
   const actorId = randomUUID();
-  const workspaceId = `global-broadcast-${randomUUID().slice(0, 8)}`;
+  const workspaceId = `cosmos-lab-${randomUUID().slice(0, 6)}`;
   const encode = (v: unknown) =>
     Buffer.from(JSON.stringify(v)).toString("base64url");
   const token = `${encode({ alg: "HS256", typ: "JWT" })}.${encode({
@@ -787,6 +1136,8 @@ async function main() {
   const app = createApi({
     pool,
     authenticate: async (bearer) => (bearer === token ? { id: actorId } : null),
+    assetFiles: new LocalAssetFiles(tempAssetRoot),
+    registeredFonts: approvedFonts,
     htmlValidator: fixtureHtmlValidator,
   });
   await app.listen({ host: "127.0.0.1", port: API_PORT });
@@ -812,23 +1163,41 @@ async function main() {
     return text ? (JSON.parse(text) as T) : (undefined as T);
   }
 
-  // Bootstrapped actor has jobRole: "designer" + "playout.rehearse" capability,
-  // which automatically qualifies rehearsal playout & standalone renderer output.
+  // 1. Register bundled SUIT Regular & Bold fonts for crisp native canvas typography
+  const regFontRes = await api<{
+    descriptor?: FontDescriptor;
+    asset?: { descriptor: FontDescriptor };
+  }>("/assets/fonts", "POST", { registeredKey: "suit-regular-v1" });
+  const boldFontRes = await api<{
+    descriptor?: FontDescriptor;
+    asset?: { descriptor: FontDescriptor };
+  }>("/assets/fonts", "POST", { registeredKey: "suit-bold-v1" });
+  const regularFont = regFontRes.descriptor ?? regFontRes.asset?.descriptor;
+  const boldFont = boldFontRes.descriptor ?? boldFontRes.asset?.descriptor;
+  assert(
+    regularFont && boldFont,
+    `Font registration missing descriptor: ${JSON.stringify(regFontRes)}`,
+  );
 
-  // 2. Seed authentic Global AI & Energy Live Debate workspace via real API calls
+  // 2. Seed Programs, Layout Grid, Reusable Native Graphic, 4-Tip Cue Sheet, Playout Project, and HTML Showcase
   await api("/programs", "POST", {
-    id: "global-debate",
-    title: "Global AI & Energy Live Debate",
+    id: "cosmos-lab",
+    title: "Cosmos Lab · Physics Explained",
   });
 
   const safeGrid = liveLayoutToGridDocument(LIVE_CAMERA_PRESETS["solo-talk"]);
+  for (const cell of safeGrid.root.cells) {
+    if (cell.id === "top") cell.name = "Top Chapter Bug";
+    if (cell.id === "side") cell.name = "Right OTS Tip Card";
+    if (cell.id === "lower") cell.name = "Lower Third Strap";
+  }
   await api("/catalog/grid", "POST", {
     id: "broadcast-safe-grid",
     scope: "workspace",
     value: {
       kind: "grid",
-      title: "1920x1080 Broadcast Safe Grid",
-      description: "Title-safe 16:9 broadcast overlay zones for Studio A",
+      title: "1920x1080 Studio Safe Grid",
+      description: "Reusable 16:9 safe zones for Cosmos Lab explainers",
       width: 1920,
       height: 1080,
       columns: 3,
@@ -838,6 +1207,77 @@ async function main() {
     },
   });
 
+  // Create & Publish ONE reusable Figma-like Native Graphic ("Physics Fact Tip Card")
+  const tipDraft = buildPhysicsTipDraft(
+    workspaceId,
+    "cosmos-lab",
+    regularFont,
+    boldFont,
+  );
+  await api("/drafts", "POST", { draft: tipDraft });
+  const inspectResult = await api<unknown>(
+    `/drafts/${tipDraft.id}/assets/inspect`,
+    "POST",
+    { revision: 1 },
+  );
+  console.info("Draft asset inspect:", JSON.stringify(inspectResult));
+  const tipPub = (
+    await api<{ publication: GraphicPublication }>(
+      `/drafts/${tipDraft.id}/publish`,
+      "POST",
+      { expectedRevision: 1 },
+    )
+  ).publication;
+
+  // Stack THAT EXACT SAME template 4 times in the Cue Sheet with 4 different Physics Tips!
+  const cuesheetId = "physics-rundown";
+  await api("/cuesheets", "POST", {
+    id: cuesheetId,
+    title: "Ep. 14 · Inside a Black Hole (Physics Tips)",
+    airDate: "2026-09-26",
+    programId: "cosmos-lab",
+  });
+
+  const physicsUsages = PHYSICS_TIPS.map((tip) => {
+    const usage = newUsage(
+      cuesheetId,
+      workspaceId,
+      tipPub,
+      tip.id,
+      tip.cueTitle,
+    );
+    usage.data = {
+      revision: 1,
+      values: {
+        "tip-badge": tip.badge,
+        "tip-title": tip.title,
+        "tip-body": tip.body,
+        "tip-source": tip.source,
+      },
+    };
+    return usage;
+  });
+
+  await api(`/cuesheets/${cuesheetId}`, "PUT", {
+    expectedRevision: 1,
+    title: "Ep. 14 · Inside a Black Hole (Physics Tips)",
+    airDate: "2026-09-26",
+    programId: "cosmos-lab",
+    items: physicsUsages,
+  });
+
+  // Compile the 4-Tip Cue Sheet into a live Playout Project
+  const project = (
+    await api<{ project: PlayoutProject }>("/playout-projects", "POST", {
+      id: "physics-playout",
+      title: "Cosmos Lab · Live Playout",
+      outlet: "1TV",
+      cuesheet: { id: cuesheetId, expectedRevision: 2 },
+      layout: {},
+    })
+  ).project;
+
+  // Also publish our BBC/CNN HTML debate showcase for HTML Editor & broadcast contact sheet
   const debateDoc = englishDebateDocument();
   await api("/catalog/html", "POST", {
     id: "live-debate-package",
@@ -845,122 +1285,20 @@ async function main() {
     value: {
       kind: "html",
       title: "Live Debate Package · 4-Step",
-      description:
-        "BBC/CNN-grade 4-step live debate graphic package (Aston, IEA OTS, Pull-Quote, Viewer Q&A).",
+      description: "BBC/CNN-grade 4-step live debate graphic package.",
       width: 1920,
       height: 1080,
       html: debateDoc.html,
       document: debateDoc,
     },
   });
-  const debatePub = await api<HtmlGraphicPublication>(
+  await api<HtmlGraphicPublication>(
     "/catalog/html/live-debate-package/publications",
     "POST",
-    { expectedRevision: 1, programId: "global-debate" },
+    { expectedRevision: 1, programId: "cosmos-lab" },
   );
 
-  const scorebugDoc = matchScorebugShowcase();
-  await api("/catalog/html", "POST", {
-    id: "match-scorebug",
-    scope: "workspace",
-    value: {
-      kind: "html",
-      title: "Live Match Scorebug · Compact",
-      description:
-        "FIFA/EPL top-left compact scorebug with synchronized clock and stats strap.",
-      width: 1920,
-      height: 1080,
-      html: scorebugDoc.html,
-      document: scorebugDoc,
-    },
-  });
-  await api<HtmlGraphicPublication>(
-    "/catalog/html/match-scorebug/publications",
-    "POST",
-    { expectedRevision: 1, programId: null },
-  );
-
-  const cuesheetId = "debate-rundown";
-  await api("/cuesheets", "POST", {
-    id: cuesheetId,
-    title: "Global AI & Energy Live Debate · Rundown",
-    airDate: "2026-09-26",
-    programId: "global-debate",
-  });
-
-  const cueItems = [
-    {
-      schemaVersion: 1,
-      kind: "html",
-      workspaceId,
-      cuesheetId,
-      id: "cue-aston",
-      revision: 1,
-      title: "1. Speaker Name Strap · Dr. Elena Vance",
-      parentId: null,
-      ref: { id: debatePub.id, revision: debatePub.revision },
-      htmlInputs: {},
-      htmlStep: "aston",
-    },
-    {
-      schemaVersion: 1,
-      kind: "html",
-      workspaceId,
-      cuesheetId,
-      id: "cue-ots",
-      revision: 1,
-      title: "2. Background Context OTS · IEA 2030 Forecast",
-      parentId: null,
-      ref: { id: debatePub.id, revision: debatePub.revision },
-      htmlInputs: {},
-      htmlStep: "ots",
-    },
-    {
-      schemaVersion: 1,
-      kind: "html",
-      workspaceId,
-      cuesheetId,
-      id: "cue-quote",
-      revision: 1,
-      title: "3. Editorial Pull-Quote · Grid Bottleneck",
-      parentId: null,
-      ref: { id: debatePub.id, revision: debatePub.revision },
-      htmlInputs: {},
-      htmlStep: "quote",
-    },
-    {
-      schemaVersion: 1,
-      kind: "html",
-      workspaceId,
-      cuesheetId,
-      id: "cue-qa",
-      revision: 1,
-      title: "4. Viewer Q&A Strap · M. Alvarez (Berlin)",
-      parentId: null,
-      ref: { id: debatePub.id, revision: debatePub.revision },
-      htmlInputs: {},
-      htmlStep: "qa",
-    },
-  ];
-  await api(`/cuesheets/${cuesheetId}`, "PUT", {
-    expectedRevision: 1,
-    title: "Global AI & Energy Live Debate · Rundown",
-    airDate: "2026-09-26",
-    programId: "global-debate",
-    items: cueItems,
-  });
-
-  const project = (
-    await api<{ project: PlayoutProject }>("/playout-projects", "POST", {
-      id: "debate-playout",
-      title: "Global Debate · Live Playout",
-      outlet: "1TV",
-      cuesheet: { id: cuesheetId, expectedRevision: 2 },
-      layout: {},
-    })
-  ).project;
-
-  // 3. Boot REAL Connected Studio (NO --mode reference!) + REAL Standalone Renderer
+  // 3. Boot REAL Connected Studio + REAL Standalone Renderer
   const studioProc = spawnVite("@webcg/studio", STUDIO_PORT, {
     WEBCG_V2_API_PROXY: API_ORIGIN,
     VITE_WEBCG_V2_AUTH_URL: "https://auth.example.test",
@@ -973,7 +1311,7 @@ async function main() {
 
   const results: Record<string, unknown> = {
     workspaceId,
-    mode: "connected-real-db-api-renderer",
+    mode: "connected-real-db-api-renderer-physics-walkthrough",
     checks: [] as string[],
   };
   const checks = results.checks as string[];
@@ -994,7 +1332,7 @@ async function main() {
         try {
           window.localStorage.setItem("webcg:locale:v1", "en");
         } catch {
-          // Opaque-origin HTML graphic sandbox iframes intentionally forbid localStorage.
+          // Opaque-origin sandboxed HTML iframes intentionally disallow localStorage.
         }
       });
 
@@ -1002,19 +1340,17 @@ async function main() {
         id: actorId,
         aud: "authenticated",
         role: "authenticated",
-        email: "alex.park@broadcast.test",
+        email: "alex.park@cosmoslab.test",
         app_metadata: {},
         user_metadata: { full_name: "Alex Park" },
         created_at: new Date().toISOString(),
       };
       await context.route("https://auth.example.test/**", async (route) => {
         const url = new URL(route.request().url());
-        if (url.pathname.endsWith("/logout")) {
+        if (url.pathname.endsWith("/logout"))
           return route.fulfill({ status: 204 });
-        }
-        if (url.pathname.endsWith("/user")) {
+        if (url.pathname.endsWith("/user"))
           return route.fulfill({ json: syntheticUser });
-        }
         return route.fulfill({
           json: {
             access_token: token,
@@ -1032,84 +1368,123 @@ async function main() {
       page.on("pageerror", (err) => pageErrors.push(err.message));
       page.setDefaultTimeout(25_000);
 
-      // Sign in via real Connected /login/
+      // Sign in
       await page.goto(`${STUDIO_ORIGIN}/login/`, { waitUntil: "networkidle" });
-      await page.getByLabel("Email", { exact: true }).fill("alex.park@broadcast.test");
-      await page.getByLabel("Password", { exact: true }).fill("disposable-demo-pass");
+      await page
+        .getByLabel("Email", { exact: true })
+        .fill("alex.park@cosmoslab.test");
+      await page
+        .getByLabel("Password", { exact: true })
+        .fill("disposable-demo-pass");
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
       await page.waitForURL(/\/(dashboard|workspaces)/, { timeout: 20_000 });
-      checks.push("Signed into Connected Studio with real API + PostgreSQL session");
+      checks.push("Signed into Connected Studio");
 
       // ------------------------------------------------------------------
-      // CAPTURE 1: Real Connected HTML Graphic Editor (`ui-html-editor-en.webp`)
+      // STEP 1: Connected Grid Designer (`ui-grid-editor-en.webp`)
       // ------------------------------------------------------------------
       await page.goto(
-        `${STUDIO_ORIGIN}/html-graphics/live-debate-package/edit/?workspace=${workspaceId}`,
+        `${STUDIO_ORIGIN}/grids/broadcast-safe-grid/edit/?workspace=${workspaceId}`,
         { waitUntil: "domcontentloaded" },
       );
-      await expect(page.locator("iframe[sandbox='allow-scripts']").first()).toBeVisible({
+      await expect(page.getByText("Right OTS Tip Card").first()).toBeVisible({
         timeout: 20_000,
       });
-      // Load real camera-a.webp through the HTML Editor ReferenceBackdropMenu
-      const htmlBackdropInput = page
-        .locator('input[type="file"][accept*="image/webp"]')
-        .first();
-      await htmlBackdropInput.setInputFiles(camAPath);
-      await page.waitForTimeout(900);
-      await assertNoMockupBadge(page, "HTML Graphic Editor");
-      const htmlEditorPng = await page.screenshot({ type: "png" });
-      results.htmlEditor = await saveWebp(htmlEditorPng, "ui-html-editor-en.webp");
-      checks.push("Captured Connected HTML Graphic Editor with live-debate-package + camera-a backdrop");
+      // Select Right OTS Tip Card zone so its coordinates & controls appear cleanly
+      await page.getByText("Right OTS Tip Card").first().click();
+      await page.waitForTimeout(700);
+      await assertNoMockupBadge(page, "Grid Designer");
+      const gridPng = await page.screenshot({ type: "png" });
+      results.gridEditor = await saveWebp(gridPng, "ui-grid-editor-en.webp");
+      checks.push("Captured Connected Grid Designer");
 
       // ------------------------------------------------------------------
-      // CAPTURE 2: Real Connected Cue Sheet (`ui-cuesheet-en.webp`)
+      // STEP 2: Connected Figma-like Native Graphic Editor (`ui-graphic-editor-en.webp`)
+      // ------------------------------------------------------------------
+      await page.goto(
+        `${STUDIO_ORIGIN}/graphics/${tipDraft.id}/edit/?workspace=${workspaceId}`,
+        { waitUntil: "domcontentloaded" },
+      );
+      await expect(page.getByText("Concept Title").first()).toBeVisible({
+        timeout: 20_000,
+      });
+      // Click "Concept Title" layer in left panel so selection handles + inspector properties show!
+      await page.getByText("Concept Title").first().click();
+      await page.waitForTimeout(1000);
+      await assertNoMockupBadge(page, "Figma-like Graphic Editor");
+      const graphicPng = await page.screenshot({ type: "png" });
+      results.graphicEditor = await saveWebp(
+        graphicPng,
+        "ui-graphic-editor-en.webp",
+      );
+      checks.push(
+        "Captured Connected Figma-like Native Graphic Editor (Physics Fact Tip Card)",
+      );
+
+      // ------------------------------------------------------------------
+      // STEP 3: Connected Cue Sheet (`ui-cuesheet-en.webp`)
+      //         1 published template reused 4x with 4 different Physics Tips!
       // ------------------------------------------------------------------
       await page.goto(
         `${STUDIO_ORIGIN}/cuesheets/${cuesheetId}/?workspace=${workspaceId}`,
         { waitUntil: "domcontentloaded" },
       );
       await expect(
-        page.getByText("1. Speaker Name Strap · Dr. Elena Vance").first(),
-      ).toBeVisible();
+        page.getByText("Tip 02 · Gravitational Time Dilation").first(),
+      ).toBeVisible({ timeout: 20_000 });
+      // Select Cue 02 so the right inspector shows BOTH the customized live preview ("Time Dilation") AND editable text fields!
       await page
-        .getByText("1. Speaker Name Strap · Dr. Elena Vance")
+        .getByText("Tip 02 · Gravitational Time Dilation")
         .first()
         .click();
-      await expect(page.locator("iframe[sandbox='allow-scripts']").first()).toBeVisible({
-        timeout: 20_000,
-      });
-      await page.waitForTimeout(900);
+      await page.waitForTimeout(1100);
       await assertNoMockupBadge(page, "Cue Sheet");
       const cuesheetPng = await page.screenshot({ type: "png" });
       results.cuesheet = await saveWebp(cuesheetPng, "ui-cuesheet-en.webp");
-      checks.push("Captured Connected Cue Sheet with 4 live-debate-package HTML cues");
+      checks.push(
+        "Captured Connected Cue Sheet reusing 1 native Physics Tip template across 4 different tips",
+      );
 
       // ------------------------------------------------------------------
-      // CAPTURE 3: Real Connected Playout Console (`ui-playout-console-en.webp`)
+      // STEP 4 & 5: Connected Adobe-like Timeline Playout Console (`ui-playout-console-en.webp`)
+      //             + Real Standalone Renderer 1920x1080 RGBA Captures for OBS (`ui-obs-renderer-en.webp`)
       // ------------------------------------------------------------------
       await page.goto(
         `${STUDIO_ORIGIN}/playout/${project.id}/?workspace=${workspaceId}`,
         { waitUntil: "domcontentloaded" },
       );
-      await page.getByRole("button", { name: "Take control", exact: true }).click();
+      const takeCtrl = page.getByRole("button", {
+        name: "Take control",
+        exact: true,
+      });
+      await expect(takeCtrl).toBeVisible({ timeout: 20_000 });
+      await page.waitForTimeout(400);
+      await takeCtrl.click();
       await expect(
         page.getByRole("button", { name: "In control", exact: true }),
-      ).toBeVisible();
+      ).toBeVisible({ timeout: 15_000 });
 
       const rehearsalPagePromise = context.waitForEvent("page");
-      await page.getByRole("button", { name: "Output window menu", exact: true }).click();
-      await page.getByRole("menuitem", { name: "Open output window", exact: true }).click();
+      await page
+        .getByRole("button", { name: "Output window menu", exact: true })
+        .click();
+      await page
+        .getByRole("menuitem", { name: "Open output window", exact: true })
+        .click();
       const rehearsalOutput = await rehearsalPagePromise;
-      rehearsalOutput.on("pageerror", (err) => pageErrors.push(`[renderer] ${err.message}`));
+      rehearsalOutput.on("pageerror", (err) =>
+        pageErrors.push(`[renderer] ${err.message}`),
+      );
+      await rehearsalOutput.setViewportSize({ width: 1920, height: 1080 });
 
       await expect
         .poll(
           async () => {
-            const { sessions } = await api<{ sessions: PlayoutExecutionSession[] }>(
-              `/playout-projects/${project.id}/sessions`,
-            );
-            return sessions.find((s) => s.identity.kind === "rehearsal")?.renderer
-              ?.restored;
+            const { sessions } = await api<{
+              sessions: PlayoutExecutionSession[];
+            }>(`/playout-projects/${project.id}/sessions`);
+            return sessions.find((s) => s.identity.kind === "rehearsal")
+              ?.renderer?.restored;
           },
           { timeout: 20_000 },
         )
@@ -1117,7 +1492,7 @@ async function main() {
 
       await page.bringToFront();
 
-      // Load local studio camera reference backdrops into BOTH PVW and PGM monitors!
+      // Load studio camera backdrop into BOTH PVW and PGM monitors
       const pvwInput = page
         .locator('input[type="file"][accept*="image/webp"]')
         .first();
@@ -1129,13 +1504,16 @@ async function main() {
         await pgmInput.setInputFiles(camAPath);
       }
 
-      // Position preview cursor onto Block 1 (`aston`) and TAKE ON AIR!
       const firstBlock = project.sequences[0]?.blocks[0];
-      assert(firstBlock, "Playout project must have at least one timeline block");
+      const secondBlock = project.sequences[0]?.blocks[1];
+      assert(firstBlock && secondBlock, "Playout project must have >= 2 blocks");
+
       const previewSpin = page.getByRole("spinbutton", {
         name: "Preview location",
         exact: true,
       });
+
+      // TAKE Block 1 (Tip 01: Event Horizon) ON AIR!
       await previewSpin.fill(String(firstBlock.startGu));
       await previewSpin.press("Enter");
       await page.locator(".playout-playhead-handle").focus();
@@ -1143,34 +1521,117 @@ async function main() {
       await expect
         .poll(
           async () => {
-            const { sessions } = await api<{ sessions: PlayoutExecutionSession[] }>(
-              `/playout-projects/${project.id}/sessions`,
+            const { sessions } = await api<{
+              sessions: PlayoutExecutionSession[];
+            }>(`/playout-projects/${project.id}/sessions`);
+            return (
+              sessions.find((item) => item.identity.kind === "rehearsal")
+                ?.observed.snapshot.layers.length ?? 0
             );
-            const s = sessions.find((item) => item.identity.kind === "rehearsal");
-            return s?.observed.snapshot.layers.length ?? 0;
           },
           { timeout: 20_000 },
         )
         .toBeGreaterThan(0);
 
-      // Advance preview marker to Block 2's Step 2 (`ots` — IEA 2030 Forecast) so PVW shows Step 2 OTS while PGM holds Step 1 Aston ON AIR!
-      const secondBlock = project.sequences[0]?.blocks[1];
-      if (secondBlock && (await previewSpin.isVisible())) {
-        await previewSpin.fill(String(secondBlock.startGu + 2));
-        await previewSpin.press("Enter");
-      }
-      await page.waitForTimeout(1000);
+      // Extract genuine 1920x1080 transparent RGBA PNG directly from standalone apps/renderer's rendered <canvas>
+      const readRendererCanvasPng = async (targetPage: Page) => {
+        const dataUrl = await targetPage.evaluate(() => {
+          const canvases = Array.from(
+            document.querySelectorAll<HTMLCanvasElement>("#output-composite canvas"),
+          );
+          const active =
+            canvases.find((c) => c.width >= 1920 && c.height >= 1080) ??
+            canvases[0];
+          if (!active) throw new Error("Renderer canvas not found");
+          return active.toDataURL("image/png");
+        });
+        const base64 = dataUrl.replace(/^data:image\/png;base64,/, "");
+        return Buffer.from(base64, "base64");
+      };
+
+      await rehearsalOutput.waitForTimeout(700);
+      const tip01RgbaPng = await readRendererCanvasPng(rehearsalOutput);
+
+      // Move PVW to Block 2 (Tip 02: Time Dilation) while PGM holds Tip 01 (Event Horizon) ON AIR!
+      await page.bringToFront();
+      await previewSpin.fill(String(secondBlock.startGu));
+      await previewSpin.press("Enter");
+      await page.waitForTimeout(900);
       await assertNoMockupBadge(page, "Playout Console");
       const playoutPng = await page.screenshot({ type: "png" });
-      results.playout = await saveWebp(playoutPng, "ui-playout-console-en.webp");
-      checks.push(
-        "Captured Connected Playout Console with real PVW/PGM camera backdrops and live standalone apps/renderer confirmation",
+      results.playout = await saveWebp(
+        playoutPng,
+        "ui-playout-console-en.webp",
       );
+      checks.push(
+        "Captured Connected Playout Console (PVW=Tip 02 Time Dilation, PGM=Tip 01 Event Horizon over camera-a)",
+      );
+
+      // Now TAKE Block 2 (Tip 02: Time Dilation) ON AIR and capture its genuine RGBA canvas from standalone apps/renderer!
+      await page.locator(".playout-playhead-handle").focus();
+      await page.keyboard.press("Space");
+      await expect
+        .poll(
+          async () => {
+            const { sessions } = await api<{
+              sessions: PlayoutExecutionSession[];
+            }>(`/playout-projects/${project.id}/sessions`);
+            const layer = sessions.find(
+              (item) => item.identity.kind === "rehearsal",
+            )?.observed.snapshot.layers[0];
+            return layer?.blockId;
+          },
+          { timeout: 20_000 },
+        )
+        .toBe(secondBlock.id);
+      await rehearsalOutput.waitForTimeout(700);
+      const tip02RgbaPng = await readRendererCanvasPng(rehearsalOutput);
       await rehearsalOutput.close();
 
+      const tip01ObsComp = await compositeAlphaOverBackdrop(
+        camAPath,
+        tip01RgbaPng,
+      );
+      const tip02ObsComp = await compositeAlphaOverBackdrop(
+        camAPath,
+        tip02RgbaPng,
+      );
+      results.obsRenderer = await generateObsRendererShowcase(
+        browser,
+        fonts,
+        tip01RgbaPng,
+        tip01ObsComp,
+        tip02ObsComp,
+      );
+      checks.push(
+        "Captured genuine standalone apps/renderer 1920x1080 RGBA Tip 01 & Tip 02 + OBS Browser Source showcase",
+      );
+
       // ------------------------------------------------------------------
-      // CAPTURE 4: Real Connected Live Quick Studio (`ui-live-studio-en.webp`)
-      //            + LIVE 3-layer HTTP Long-Poll verification in standalone apps/renderer
+      // STEP 6: Connected HTML Editor (`ui-html-editor-en.webp`)
+      // ------------------------------------------------------------------
+      await page.goto(
+        `${STUDIO_ORIGIN}/html-graphics/live-debate-package/edit/?workspace=${workspaceId}`,
+        { waitUntil: "domcontentloaded" },
+      );
+      await expect(
+        page.locator("iframe[sandbox='allow-scripts']").first(),
+      ).toBeVisible({ timeout: 20_000 });
+      await page
+        .locator('input[type="file"][accept*="image/webp"]')
+        .first()
+        .setInputFiles(camAPath);
+      await page.waitForTimeout(900);
+      await assertNoMockupBadge(page, "HTML Editor");
+      const htmlEditorPng = await page.screenshot({ type: "png" });
+      results.htmlEditor = await saveWebp(
+        htmlEditorPng,
+        "ui-html-editor-en.webp",
+      );
+
+      // ------------------------------------------------------------------
+      // STEP 7: Connected Live Quick Studio (`ui-live-studio-en.webp`)
+      //         + Live 3-layer HTTP Long-Poll verification + Debate Contact Sheet
       // ------------------------------------------------------------------
       await page.goto(
         `${STUDIO_ORIGIN}/live-studio/?workspace=${workspaceId}`,
@@ -1180,7 +1641,6 @@ async function main() {
         page.getByRole("heading", { name: "Feed Input & AI Inbox" }),
       ).toBeVisible({ timeout: 20_000 });
 
-      // Load real two-shot studio camera backdrop via Camera Framing dialog
       await page.getByRole("button", { name: "Camera Framing" }).click();
       const cameraDialog = page.getByRole("dialog");
       await expect(cameraDialog).toBeVisible();
@@ -1191,7 +1651,6 @@ async function main() {
       await cameraDialog.getByRole("button", { name: "Close" }).first().click();
       await expect(cameraDialog).toBeHidden();
 
-      // Issue real OBS relay URL via POST /live-studio/channels inside OBS dialog
       await page.getByRole("button", { name: "Issue OBS URL" }).click();
       const obsDialog = page.getByRole("dialog");
       await expect(obsDialog).toBeVisible();
@@ -1203,38 +1662,31 @@ async function main() {
       const issuedObsUrl = await obsUrlInput.inputValue();
       await obsDialog.getByRole("button", { name: "Close" }).first().click();
       await expect(obsDialog).toBeHidden();
-      assert(
-        issuedObsUrl.startsWith(RENDERER_ORIGIN),
-        `Issued OBS URL must target standalone renderer (${RENDERER_ORIGIN}), got: ${issuedObsUrl}`,
-      );
 
-      // Open the REAL issued OBS URL in standalone apps/renderer!
       const liveOutputPage = await context.newPage();
       liveOutputPage.on("pageerror", (err) =>
         pageErrors.push(`[live-renderer] ${err.message}`),
       );
       await liveOutputPage.setViewportSize({ width: 1920, height: 1080 });
-      await liveOutputPage.goto(issuedObsUrl, { waitUntil: "domcontentloaded" });
-
+      await liveOutputPage.goto(issuedObsUrl, {
+        waitUntil: "domcontentloaded",
+      });
       await page.bringToFront();
 
-      // Feed 3 real English debate lines (top chapter + side IEA stat + lower speaker)
-      const feedArea = page.getByLabel("Feed data input");
-      await feedArea.fill(
-        [
-          "# GLOBAL AI & POWER GRIDS · LONDON",
-          "IEA Forecast: 415 TWh (2024) → 945 TWh (2030 Est.) — +128% data-center power surge across US & EU grids",
-          "Guest: Dr. Elena Vance (Chief Energy Economist, Oxford Institute)",
-        ].join("\n\n"),
-      );
+      await page
+        .getByLabel("Feed data input")
+        .fill(
+          [
+            "# COSMOS LAB · INSIDE A BLACK HOLE",
+            "Schwarzschild Radius: R = 2GM / c² — Escape velocity reaches 299,792 km/s",
+            "Guest: Dr. Elena Vance (Astrophysicist, Oxford Institute)",
+          ].join("\n\n"),
+        );
       await page.getByRole("button", { name: "Generate Proposals" }).click();
       await expect(page.locator(".ls-proposal-card").first()).toBeVisible();
       await page.getByRole("button", { name: "Confirm All" }).click();
 
-      // Confirm 3 items in queue and TAKE all 3 simultaneous zones (`top`, `side`, `lower`) ON AIR!
       const queueCards = page.locator(".ls-queue-card");
-      const qCount = await queueCards.count();
-      assert(qCount >= 3, `Expected at least 3 queued items, got ${qCount}`);
       for (let i = 0; i < 3; i++) {
         await queueCards
           .nth(i)
@@ -1245,8 +1697,6 @@ async function main() {
       await expect(page.locator(".ls-active-layer-pill")).toHaveCount(3, {
         timeout: 10_000,
       });
-
-      // LIVE E2E ASSERTION: Standalone apps/renderer must receive ALL 3 simultaneous layers over real HTTP Long-Poll!
       await expect
         .poll(
           async () =>
@@ -1254,34 +1704,26 @@ async function main() {
           { timeout: 15_000 },
         )
         .toBe(3);
-      checks.push(
-        "Verified real HTTP Long-Poll relay delivers all 3 simultaneous Live Studio layers (top + side + lower) to standalone apps/renderer",
-      );
 
       await page.waitForTimeout(600);
       await assertNoMockupBadge(page, "Live Quick Studio");
       const liveStudioPng = await page.screenshot({ type: "png" });
-      results.liveStudio = await saveWebp(liveStudioPng, "ui-live-studio-en.webp");
-      checks.push("Captured Connected Live Quick Studio with 3 simultaneous ON AIR layers + camera-a backdrop");
+      results.liveStudio = await saveWebp(
+        liveStudioPng,
+        "ui-live-studio-en.webp",
+      );
+      checks.push(
+        "Captured Connected Live Quick Studio (3 simultaneous ON AIR layers verified in standalone renderer)",
+      );
 
-      // ------------------------------------------------------------------
-      // CAPTURE 5: TRUE DOGFOODING — Render all 4 steps of `liveDebatePackageShowcase()`
-      //            (plus smoke-verify `matchScorebugShowcase()`) through REAL standalone
-      //            `apps/renderer` at 1920x1080 transparent RGBA (`omitBackground: true`)!
-      // ------------------------------------------------------------------
-      const parsedObs = new URL(issuedObsUrl);
-      const channelId = parsedObs.searchParams.get("channel");
-      assert(channelId, "Issued OBS URL missing channel query parameter");
-
-      const rawOverlays = {} as Record<"aston" | "ots" | "quote" | "qa", Buffer>;
-      const stepsToRender: Array<"aston" | "ots" | "quote" | "qa"> = [
-        "aston",
-        "ots",
-        "quote",
-        "qa",
-      ];
-
-      for (const stepId of stepsToRender) {
+      // Refresh broadcast-package-onair.webp using real standalone renderer too
+      const channelId = new URL(issuedObsUrl).searchParams.get("channel");
+      assert(channelId, "Issued OBS URL missing channel");
+      const rawDebateOverlays = {} as Record<
+        "aston" | "ots" | "quote" | "qa",
+        Buffer
+      >;
+      for (const stepId of ["aston", "ots", "quote", "qa"] as const) {
         const stepDoc = rotateStepFirst(debateDoc, stepId);
         await api(`/live-studio/channels/${channelId}/state`, "POST", {
           action: "take",
@@ -1295,95 +1737,61 @@ async function main() {
             subtext: "",
             htmlGraphic: stepDoc,
           },
-          layers: {
-            top: null,
-            side: null,
-            lower: {
-              id: `debate-${stepId}`,
-              kind: "lower-third",
-              zone: "lower",
-              headline: `Live Debate · ${stepId}`,
-              subtext: "",
-              htmlGraphic: stepDoc,
-            },
-          },
         });
-
         await expect
           .poll(
             async () =>
               liveOutputPage.evaluate(
                 () =>
                   document.body.dataset.renderEngine === "html-sandbox" &&
-                  document.querySelectorAll(".lso-html-layer iframe").length === 1,
+                  document.querySelectorAll(".lso-html-layer iframe").length ===
+                    1,
               ),
             { timeout: 15_000 },
           )
           .toBe(true);
-        // Wait for WAAPI broadcast wipe-in (340ms) + font paint to settle cleanly.
-        await liveOutputPage.waitForTimeout(800);
-        rawOverlays[stepId] = await liveOutputPage.screenshot({
+        await liveOutputPage.waitForTimeout(750);
+        rawDebateOverlays[stepId] = await liveOutputPage.screenshot({
           type: "png",
           omitBackground: true,
         });
       }
-
-      // Bonus dogfooding verification: ensure `matchScorebugShowcase()` also renders cleanly in standalone apps/renderer!
-      await api(`/live-studio/channels/${channelId}/state`, "POST", {
-        action: "take",
-        cameraPreset: "solo-talk",
-        styleTheme: "broadcast-clean",
-        card: {
-          id: "scorebug-verify",
-          kind: "data-card",
-          zone: "top",
-          headline: "Live Match Scorebug",
-          subtext: "",
-          htmlGraphic: scorebugDoc,
-        },
-      });
-      await expect
-        .poll(
-          async () =>
-            liveOutputPage.evaluate(
-              () => document.body.dataset.renderEngine === "html-sandbox",
-            ),
-          { timeout: 15_000 },
-        )
-        .toBe(true);
-      await liveOutputPage.waitForTimeout(500);
-      checks.push(
-        "Rendered all 4 live-debate-package steps + verified match-scorebug inside real standalone apps/renderer (html-sandbox, 1920x1080 RGBA)",
-      );
-
       await liveOutputPage.close();
 
-      // Alpha-composite the 4 genuine RGBA renderer outputs over camera-a / camera-b
-      const compositedPanels = {
-        aston: await compositeAlphaOverBackdrop(camAPath, rawOverlays.aston),
-        ots: await compositeAlphaOverBackdrop(camAPath, rawOverlays.ots),
-        quote: await compositeAlphaOverBackdrop(camBPath, rawOverlays.quote),
-        qa: await compositeAlphaOverBackdrop(camBPath, rawOverlays.qa),
-      };
+      results.debateSheet = await generateContactSheet(browser, fonts, {
+        aston: await compositeAlphaOverBackdrop(
+          camAPath,
+          rawDebateOverlays.aston,
+        ),
+        ots: await compositeAlphaOverBackdrop(camAPath, rawDebateOverlays.ots),
+        quote: await compositeAlphaOverBackdrop(
+          camBPath,
+          rawDebateOverlays.quote,
+        ),
+        qa: await compositeAlphaOverBackdrop(camBPath, rawDebateOverlays.qa),
+      });
 
-      results.contactSheet = await generateContactSheet(
-        browser,
-        fonts,
-        compositedPanels,
-      );
+      // Build creator-friendly 5-step animated overview GIF
       results.workflowGif = await generateWorkflowGif(
         browser,
         fonts,
-        { cuesheet: cuesheetPng, playout: playoutPng },
-        compositedPanels,
-        { camA: camABuf, camB: camBBuf },
-        rawOverlays,
+        {
+          grid: gridPng,
+          graphic: graphicPng,
+          cuesheet: cuesheetPng,
+          playout: playoutPng,
+        },
+        {
+          camA: camABuf,
+          tip01Overlay: tip01RgbaPng,
+          tip02Overlay: tip02RgbaPng,
+        },
       );
 
       assert.deepEqual(
         pageErrors,
         [],
-        `Unexpected browser page errors during Connected capture: ${pageErrors.join("; ")}`,
+        `Unexpected page errors: ${pageErrors.join("; ")}`,
       );
       console.info(JSON.stringify(results, null, 2));
     } finally {
@@ -1394,6 +1802,7 @@ async function main() {
     rendererProc.kill("SIGTERM");
     await app.close();
     await pool.end();
+    await rm(tempAssetRoot, { recursive: true, force: true });
   }
 }
 

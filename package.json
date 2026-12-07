@@ -144,9 +144,6 @@
     "services:stop": "python3 scripts/start-services.py --stop-all",
     "services:restart": "python3 scripts/start-services.py --restart",
     "test:services": "python3 scripts/test_service_manager.py",
-    "start-seed": "python3 scripts/start-seed.py",
-    "seed:check": "python3 scripts/start-seed.py --check",
-    "seed:verify": "python3 scripts/verify-start-seed.py",
     "reset-local": "python3 scripts/reset-local.py",
     "test:reset": "python3 scripts/test_reset_local.py"
   },
